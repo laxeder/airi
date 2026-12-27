@@ -110,4 +110,13 @@ describe('markdownSegmenter', () => {
     expect(pushResult).toEqual(['See [link\nlabel](https://example.com/path). '])
     expect(segmenter.end()).toEqual(['More text follows.'])
   })
+  it('starts speaking earlier at soft punctuation and word limits when early flush is enabled', () => {
+    const clause = new MarkdownSegmenter({ earlyFlush: true, minimumWords: 3, maximumWords: 10 })
+    expect(clause.push('Vou verificar a previsão do tempo, ')).toEqual([])
+    expect(clause.push('e já te digo. ')).toEqual(['Vou verificar a previsão do tempo, '])
+
+    const words = new MarkdownSegmenter({ earlyFlush: true, maximumWords: 4 })
+    expect(words.push('um dois três quatro cinco')).toEqual(['um dois três quatro '])
+  })
+
 })

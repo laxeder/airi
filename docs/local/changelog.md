@@ -2,6 +2,29 @@
 
 Registro das alterações feitas neste fork em relação ao `upstream/main`. A cada mudança relevante, adicione uma entrada no topo com data, objetivo, arquivos principais e forma de reverter.
 
+## 2026-12-27 — Fala frase a frase (início imediato do áudio)
+
+### Objetivo
+
+- A síntese só começava depois que uma frase inteira (ou uma mensagem longa sem pontuação) era fechada, e a resposta final após ferramenta podia levar todo o texto antes do primeiro áudio.
+- O áudio deve começar na primeira frase/trecho e reproduzir continuamente, sem esperar a mensagem inteira ficar pronta.
+
+### Principais alterações
+
+- **Segmentação antecipada** (`packages/core-agent/src/voice/output/speech-transformation/segmenter.ts`): `MarkdownSegmenter` aceita `{ earlyFlush, minimumWords, maximumWords }`; com `earlyFlush`, divide em vírgula/dois-pontos/travessão após 3 palavras ou em espaço após 10 palavras, retornando o primeiro limite seguro em vez do último; texto que chega de uma vez é entregue em vários segmentos.
+- **SpeechStream** (`packages/core-agent/src/voice/output/response.ts`): novos campos de `SpeechOutput` `earlySpeechFlush` e `synthesisConcurrency`; `write`/`special` drenam todos os segmentos prontos do segmentador; pipeline usa a concorrência configurada.
+- **TTS local** (`packages/stage-ui/src/stores/modules/speech.ts`): Kitsune-TTS e Kokoro local usam `earlySpeechFlush: true` e `synthesisConcurrency: 1`, garantindo ordem FIFO no servidor local (que serializa inferência) e início do áudio no primeiro trecho.
+- **Testes**: casos no segmentador e em `response.test.ts` validando o flush antecipado antes do fim da mensagem.
+
+### Validação
+
+- Teste de tempo real com Kitsune-TTS e uma mensagem única de 41 palavras sem pontuação: primeira síntese iniciou em 0,03 s, primeiro `PLAY` em **0,87 s**, com os trechos seguintes sintetizados/reproduzidos em sequência antes do fim total (4,26 s).
+- `core-agent` build/typecheck OK; 32 testes de segmentador/response passando; `stage-ui` typecheck OK; eslint sem erros.
+
+### Reversão
+
+- `git revert <commit>`. Para desligar apenas o comportamento, remova `earlySpeechFlush`/`synthesisConcurrency` de `packages/stage-ui/src/stores/modules/speech.ts`; o segmentador continua com o comportamento antigo por padrão.
+
 ## 2026-12-27 — STT local em GPU (Whisper large-v3-turbo) e fala sem preâmbulo de ferramenta
 
 ### Objetivo

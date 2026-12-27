@@ -46,6 +46,10 @@ export type SpeechOutput = {
   readonly onPlaybackEnd?: (clip: SpeechClip, end: SpeechClipEnd) => void
   /** BCP 47 code of the voice. The words around a formula or a price select its language first. */
   readonly language?: string
+  /** Splits clauses earlier so local speech starts before a long sentence ends. */
+  readonly earlySpeechFlush?: boolean
+  /** Concurrent synthesis requests for this output. Local engines that serialize benefit from 1. */
+  readonly synthesisConcurrency?: number
 } & ({
   /** The provider synthesizes each text segment. A PCM stream starts playback before the segment audio is complete. */
   readonly synthesize: SpeechPipelineOptions<SpeechAudio['audio']>['tts']
@@ -189,7 +193,7 @@ export class SpeechStream {
 
   private timer: ReturnType<typeof setTimeout> | undefined
   /** Holds the text after the last safe end of the streamed markdown. A control marker holds the place of a control. */
-  private readonly segmenter = new MarkdownSegmenter()
+  private readonly segmenter: MarkdownSegmenter
   /** Controls whose markers are still in the segmenter, in order. */
   private readonly controls: SpeechControl[] = []
   /** The spoken text of the last segment, for the language of a formula that starts the next one. */
@@ -200,7 +204,9 @@ export class SpeechStream {
   readonly signal = this.abort.signal
   readonly done = this.completion.promise
 
-  constructor(readonly response: VoiceResponse, readonly purpose: string, private readonly output: SpeechOutput) {}
+  constructor(readonly response: VoiceResponse, readonly purpose: string, private readonly output: SpeechOutput) {
+    this.segmenter = new MarkdownSegmenter({ earlyFlush: output.earlySpeechFlush })
+  }
 
   /** The response registers this stream before it starts synthesis or playback. Setup errors settle `done`. */
   start(previous: Promise<unknown>, deadlineMs?: number) {
@@ -235,9 +241,10 @@ export class SpeechStream {
     }
     const pending = new Set<PlaybackItem<SpeechAudio['audio']>>()
 
-    const slots = new Semaphore(SYNTHESIS_SLOTS)
+    const synthesisConcurrency = Math.max(1, this.output.synthesisConcurrency ?? SYNTHESIS_SLOTS)
+    const slots = new Semaphore(synthesisConcurrency)
     const pipeline = createSpeechPipeline<SpeechAudio['audio']>({
-      ttsMaxConcurrent: SYNTHESIS_SLOTS,
+      ttsMaxConcurrent: synthesisConcurrency,
       tts: async (request, signal) => {
         const { segmentId } = request
         response.emit({ type: 'tts-request', segmentId, text: request.text, reason: request.reason })
@@ -456,7 +463,11 @@ export class SpeechStream {
       return
 
     this.controls.push({ type: 'special', value })
-    this.deliver(this.segmenter.push(controlMarker))
+    let segments = this.segmenter.push(controlMarker)
+    while (segments.length) {
+      this.deliver(segments)
+      segments = this.segmenter.push('')
+    }
   }
 
   /** Sends the text so far, unless a formula or another construct is still open. Then the flush follows its end. */
@@ -472,7 +483,11 @@ export class SpeechStream {
     if (this.sealed || this.response.signal.aborted)
       return { status: 'closed' }
 
-    this.deliver(this.segmenter.push(text.replaceAll(controlMarker, '')))
+    let segments = this.segmenter.push(text.replaceAll(controlMarker, ''))
+    while (segments.length) {
+      this.deliver(segments)
+      segments = this.segmenter.push('')
+    }
     return { status: 'accepted' }
   }
 

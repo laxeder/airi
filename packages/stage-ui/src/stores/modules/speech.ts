@@ -791,7 +791,10 @@ export const useSpeechStore = defineStore('speech', () => {
     if (!model || !voiceId)
       throw new Error('Speech requires a model and voice')
     const provider = providersStore.getProviderInstance<SpeechProvider>(providerId)
-    return { ...output, language, synthesize: async (request, signal) => {
+    const localPhraseOptions = providerId === 'kitsune-tts' || providerId === 'kokoro-local'
+      ? { earlySpeechFlush: true, synthesisConcurrency: 1 }
+      : {}
+    return { ...output, language, ...localPhraseOptions, synthesize: async (request, signal) => {
       signal = AbortSignal.any([signal, synthesisSignal])
       signal.throwIfAborted()
       const client = await provider

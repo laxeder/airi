@@ -365,6 +365,24 @@ describe('voiceController output', () => {
     await controller.close()
   })
 
+  it('flushes the first phrase before the message ends when earlySpeechFlush is enabled', async () => {
+    const requested: string[] = []
+    const playback = new Playback({ nowMs: () => 0, play: () => ({ done: Promise.resolve({ throughMs: 1 }), stop: async () => ({ throughMs: 0 }) }) })
+    const controller = new VoiceController({ speech: () => ({ playback, earlySpeechFlush: true, synthesisConcurrency: 1, synthesize: async (request) => {
+      requested.push(request.text)
+      return new Blob([request.text])
+    } }) })
+    const response = controller.openResponse({ sessionId: 'alice', turnId: 'phrases' })
+    const speech = response.openSpeech({ purpose: 'answer' })
+    speech.write('Vou verificar a previsão do tempo para você agora e já te digo o resultado completo sem esperar a mensagem inteira.')
+    await vi.waitFor(() => expect(requested.length).toBeGreaterThan(0))
+    expect(requested[0]).toBe('Vou verificar a previsão do tempo para você agora e')
+    speech.end()
+    expect(await response.finish()).toBe('finished')
+    expect(requested.length).toBeGreaterThan(1)
+    await controller.close()
+  })
+
   it('synthesizes the first sentence before the model ends, and holds an open formula', async () => {
     const requested: string[] = []
     const playback = new Playback({ nowMs: () => 0, play: () => ({ done: Promise.resolve({ throughMs: 1 }), stop: async () => ({ throughMs: 0 }) }) })

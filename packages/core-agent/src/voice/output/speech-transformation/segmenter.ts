@@ -2,6 +2,8 @@
 const cjkSentenceEnds = new Set(['。', '！', '？'])
 /** Sentence ends of Latin text. A segment can end after them when a space follows. */
 const latinSentenceEnds = new Set(['.', '!', '?'])
+/** Soft punctuation where a clause can end early when early flushing is enabled. */
+const softSentenceEnds = new Set([',', ';', ':', '—', '–'])
 /** Closing quotes and brackets that stay with the sentence before them, as in `他说：“好。”`. */
 const closers = new Set(['"', '\'', '”', '’', '」', '』', '）', ')', '】'])
 /**
@@ -50,8 +52,22 @@ function isOpen(state: ScanState): boolean {
  * segmenter.push('2$. Next') // => ['The area is $x^2$. ']
  * segmenter.end() // => ['Next']
  */
+export interface MarkdownSegmenterOptions {
+  /**
+   * Ends a segment at a clause boundary or after a word limit before a sentence ends.
+   * Speech then starts while a long sentence is still being generated.
+   */
+  earlyFlush?: boolean
+  /** Minimum words before soft punctuation can end an early segment. @default 3 */
+  minimumWords?: number
+  /** Maximum words before an early segment ends at a whitespace boundary. @default 10 */
+  maximumWords?: number
+}
+
 export class MarkdownSegmenter {
   private buffer = ''
+
+  constructor(private readonly options: MarkdownSegmenterOptions = {}) {}
 
   /** Adds streamed text. Returns the segments that ended. */
   push(text: string): string[] {
@@ -88,11 +104,23 @@ export class MarkdownSegmenter {
   private safeEnd(atEnd: boolean): number {
     const text = this.buffer
     const state: ScanState = { brackets: 0, url: false, emphasis: false, strong: false, table: false }
+    const { earlyFlush = false, minimumWords = 3, maximumWords = 10 } = this.options
     let last = 0
     let lineStart = true
+    let words = 0
+    let inWord = false
 
     for (let index = 0; index < text.length; index++) {
       const char = text[index]!
+      if (earlyFlush) {
+        if (/\s/.test(char)) {
+          inWord = false
+        }
+        else if (!inWord) {
+          inWord = true
+          words++
+        }
+      }
 
       if (lineStart) {
         lineStart = false
@@ -224,6 +252,10 @@ export class MarkdownSegmenter {
         end = index + 1
       else if (latinSentenceEnds.has(terminal) && (text[index + 1] === ' ' || text[index + 1] === '\t') && !/^\s*\d+$/.test(text.slice(text.lastIndexOf('\n', index) + 1, index)))
         end = index + 1
+      else if (earlyFlush && softSentenceEnds.has(char) && words >= minimumWords)
+        end = index + 1
+      else if (earlyFlush && words >= maximumWords && (char === ' ' || char === '\t'))
+        end = index
       if (end === undefined)
         continue
       while (closers.has(text[end] ?? ''))
@@ -231,8 +263,14 @@ export class MarkdownSegmenter {
       while (text[end] === ' ' || text[end] === '\t')
         end++
       // The end of the buffer cannot show a closing quote yet, so it waits for more text.
-      if (end < text.length)
+      if (end < text.length) {
+        if (earlyFlush)
+          return end
         last = end
+      }
+      else if (earlyFlush && words >= maximumWords && (char === ' ' || char === '\t')) {
+        return end
+      }
     }
 
     if (atEnd && !isOpen(state) && state.fence === undefined && text.length > 0)
