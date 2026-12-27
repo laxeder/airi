@@ -109,15 +109,17 @@ export async function resolveTaskEvidence(events: readonly TaskEvidenceEvent[], 
 
 /** Host-selected exact quotations are context data, not developer instructions, receipts or proof of truth. */
 export function taskEvidenceTurn(id: string, evidence: Awaited<ReturnType<typeof resolveTaskEvidence>>): SystemTurn | undefined {
-  return evidence.references.length
-    ? {
-        type: 'system',
-        authority: 'context',
-        id: `task-exact-${id}`,
-        content: [{ type: 'state-snapshot', stateType: 'Current exact task references', payload: {
-          usage: getPromptText('context.task-exact-usage'),
-          references: evidence.references,
-        } }],
-      }
-    : undefined
+  if (!evidence.references.length)
+    return undefined
+
+  const usage = getPromptText('context.task-exact-usage')
+  return {
+    type: 'system',
+    authority: 'context',
+    id: `task-exact-${id}`,
+    content: [{ type: 'state-snapshot', stateType: 'Current exact task references', payload: {
+      ...(usage.trim().length > 0 ? { usage } : {}),
+      references: evidence.references,
+    } }],
+  }
 }

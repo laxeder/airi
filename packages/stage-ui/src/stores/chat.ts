@@ -365,14 +365,17 @@ export const useChatStore = defineStore('chat', () => {
    */
   function sessionSystemPrompt(sessionId: string, scoped = false) {
     const persona = personaOf(sessionId)
-    const identity = composeSystemPrompt(cardStore.getSystemPrompt(persona), promptOverrides.resolve)
-      + (!scoped && memory.enabled ? composeMemoryPrompt(memory.indexFor(persona), { approvals: asksApprovals(sessionId), recipes: isOwnerSession(sessionId) }) : '')
-      + (!scoped && drawsCards(sessionId) ? composeDrawCardPrompt(toolCards.replyCardFrequency, { askQuestions: asksQuestions(sessionId) }) : '')
-      + (!scoped && asksQuestions(sessionId) ? composeAskQuestionsPrompt() : '')
-      + (!scoped && isOwnerSession(sessionId) && !isTaskSession(sessionId) ? composeRecipeProposalPrompt() : '')
+    const identity = [
+      composeSystemPrompt(cardStore.getSystemPrompt(persona), promptOverrides.resolve),
+      !scoped && memory.enabled ? composeMemoryPrompt(memory.indexFor(persona), { approvals: asksApprovals(sessionId), recipes: isOwnerSession(sessionId) }) : '',
+      !scoped && drawsCards(sessionId) ? composeDrawCardPrompt(toolCards.replyCardFrequency, { askQuestions: asksQuestions(sessionId) }) : '',
+      !scoped && asksQuestions(sessionId) ? composeAskQuestionsPrompt() : '',
+      !scoped && isOwnerSession(sessionId) && !isTaskSession(sessionId) ? composeRecipeProposalPrompt() : '',
+    ].filter(part => part.trim().length > 0).join('')
     const recipeId = chatSession.sessionMetas[sessionId]?.recipeId
     const recipe = recipeId ? recipes.recipes.find(entry => entry.id === recipeId) : undefined
-    return recipe ? identity + composeRecipeSpacePrompt(recipe, promptOverrides.resolve) : identity
+    const recipeSpace = recipe ? composeRecipeSpacePrompt(recipe, promptOverrides.resolve) : ''
+    return recipeSpace.trim().length > 0 ? identity + recipeSpace : identity
   }
   const wakeWords = useWakeWordsStore()
   const stickersStore = useStickersStore()
@@ -1403,8 +1406,11 @@ export const useChatStore = defineStore('chat', () => {
             }
             const controller = new AbortController()
             let summary = ''
+            const compactInstructions = promptOverrides.resolve('chat.task-compact-instructions')
             await llmStore.stream(target.model, { generation: () => request }, { turns: [
-              { type: 'system', id: 'compact-instructions', authority: 'system', content: [{ type: 'text', text: promptOverrides.resolve('chat.task-compact-instructions') }] },
+              ...(compactInstructions.trim().length > 0
+                ? [{ type: 'system' as const, id: 'compact-instructions', authority: 'system' as const, content: [{ type: 'text' as const, text: compactInstructions }] }]
+                : []),
               ...snapshot.turns.filter(turn => turn.type !== 'system' || turn.authority === 'context'),
             ] }, {
               taskTools: [],
@@ -2169,7 +2175,7 @@ export const useChatStore = defineStore('chat', () => {
     if (voice && !scoped)
       supplements.push(composeInterruptionPrompt(chatSession.sessionMetas[payload.sessionId]?.controlEvents))
 
-    const systemPromptSupplement = supplements.filter(Boolean).join('\n\n')
+    const systemPromptSupplement = supplements.filter(part => part.trim().length > 0).join('\n\n')
 
     // The active-selection readiness check does not cover the session character's selection.
     if (!isChatSelectionReady(providerId, modelId))

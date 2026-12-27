@@ -22,7 +22,7 @@ function renderToolsetPrompts(prompts: LlmToolsetPromptContribution[], resolvePr
     return ''
   }
 
-  const lines = [header, '']
+  const lines = header.trim().length > 0 ? [header, ''] : []
 
   for (const prompt of activePrompts) {
     if (prompt.title) {

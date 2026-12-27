@@ -710,7 +710,14 @@ export function createChatOrchestratorRuntime(deps: ChatOrchestratorRuntimeDeps)
       // A report already says that it is a notice, so only a message that a card sent for the owner gets this line.
       const cardPrefix = message.role === 'user' && message.sentByCard && !message.notice ? getPromptText('chat.card-button-prefix', { source: message.sentByCard.source }) : ''
       // A conversation can show more than one card of a kind, so each line names its part, as the card event tool takes it.
-      const partsPrefix = !scope && message.role === 'user' && message.cards?.length ? getPromptText('chat.cards-changed-prefix', { cards: message.cards.map(card => getPromptText('chat.cards-changed-item', { kind: card.kind, id: card.id, text: card.text })).join('\n') }) : ''
+      const changedCardLines = !scope && message.role === 'user' && message.cards?.length
+        ? message.cards
+            .map(card => getPromptText('chat.cards-changed-item', { kind: card.kind, id: card.id, text: card.text }))
+            .filter(line => line.trim().length > 0)
+        : []
+      const partsPrefix = changedCardLines.length > 0
+        ? getPromptText('chat.cards-changed-prefix', { cards: changedCardLines.join('\n') })
+        : ''
       const source = message.role === 'user'
         ? prependTextToContent(unwrapMessage(message), `${formatTimePrefix(getStablePromptTimestamp(message, nowTs))}${noticePrefix}${cardPrefix}${partsPrefix}${formatReplyPromptPrefix(message.replyToMessageId, messagesById, scope?.exactReplyKeys)}`)
         : unwrapMessage(message)
@@ -725,8 +732,11 @@ export function createChatOrchestratorRuntime(deps: ChatOrchestratorRuntimeDeps)
       const invoked = message.role === 'user' ? invocationsOf(message).filter(entry => entry.kind !== 'decision' || entry.recipeId) : []
       if (invoked.length) {
         const userTurn = turns.find(turn => turn.type === 'user')
-        if (userTurn?.type === 'user')
-          userTurn.content.push(...invoked.map(entry => ({ type: 'text' as const, text: getPromptText('chat.invoked-recipe', { name: entry.name, instructions: entry.instructions, reference: 'reference' in entry && entry.reference ? `\n\n${entry.reference}` : '' }) })))
+        const invokedTexts = invoked
+          .map(entry => getPromptText('chat.invoked-recipe', { name: entry.name, instructions: entry.instructions, reference: 'reference' in entry && entry.reference ? `\n\n${entry.reference}` : '' }))
+          .filter(text => text.trim().length > 0)
+        if (userTurn?.type === 'user' && invokedTexts.length > 0)
+          userTurn.content.push(...invokedTexts.map(text => ({ type: 'text' as const, text })))
       }
       return turns
     })
@@ -1169,8 +1179,9 @@ export function createChatOrchestratorRuntime(deps: ChatOrchestratorRuntimeDeps)
       // The stored notice ends the history. Only this request tells the model that it can stay quiet about it.
       if (options.notice) {
         const lastTurn = context.turns.at(-1)
-        if (lastTurn?.type === 'user')
-          lastTurn.content.push({ type: 'text', text: getPromptText('chat.notice-suffix') })
+        const noticeSuffix = getPromptText('chat.notice-suffix')
+        if (lastTurn?.type === 'user' && noticeSuffix.trim().length > 0)
+          lastTurn.content.push({ type: 'text', text: noticeSuffix })
       }
       if (systemPrompt?.trim())
         context.turns.unshift({ id: 'system-identity', type: 'system', authority: 'system', content: [{ type: 'text', text: systemPrompt }] })

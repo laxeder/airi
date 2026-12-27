@@ -26,7 +26,9 @@ export function parseRephrasedSegments(reply: string): string[] {
 /** Builds the model request that rewrites the given transcript segments. */
 export function createVoiceTranscriptionRephraseConversation(segments: readonly string[], instructions = VOICE_TRANSCRIPTION_REPHRASE_INSTRUCTIONS): Conversation {
   return { turns: [
-    { id: 'voice-transcription-rephrase-instructions', type: 'system', authority: 'system', content: [{ type: 'text', text: instructions }] },
+    ...(instructions.trim().length > 0
+      ? [{ id: 'voice-transcription-rephrase-instructions', type: 'system' as const, authority: 'system' as const, content: [{ type: 'text' as const, text: instructions }] }]
+      : []),
     { id: 'voice-transcription-rephrase-transcript', type: 'user', content: [{ type: 'text', text: JSON.stringify(segments) }] },
   ] }
 }

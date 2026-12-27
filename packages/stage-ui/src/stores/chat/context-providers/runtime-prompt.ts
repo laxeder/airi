@@ -7,7 +7,7 @@ const RUNTIME_PROMPT_CONTEXT_ID = 'system:airi-runtime-prompt'
 
 /** Creates a user-role context for the current runtime prompt. */
 export function createRuntimePromptContext(prompt: string): ContextMessage | undefined {
-  if (!prompt)
+  if (!prompt.trim())
     return undefined
 
   return {

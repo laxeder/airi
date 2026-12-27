@@ -32,3 +32,11 @@ Registro das alterações feitas neste fork em relação ao `upstream/main`. A c
 
 - Para reverter uma alteração específica, use `git log` na branch `local` e `git revert <commit>`.
 - Para comparar com o original: `git diff upstream/main..local`.
+
+
+## Prompts vazios desativam a injeção
+
+- Um override salvo como string vazia (`""`) agora significa **prompt desativado**: o backend retorna texto vazio e os pontos de injeção ignoram essa seção em vez de cair no padrão em pt-BR.
+- A distinção é feita entre chave ausente (usa o padrão) e chave presente vazia/só espaços (desativa). A página **Configurações → Prompts** permite salvar o campo vazio, mostra o selo **Desativado — não será injetado** e persiste `""` em `prompts.overrides`; **Restaurar padrão** remove o override.
+- Foram ajustados para ignorar prompts vazios: system prompt do chat e espaço de receita, compactação, contexto de voz/interrupções, cartas, contextos dinâmicos (conta, Minecraft, runtime, referências de tarefa), bloco de contexto/segmentos renderizados, toolset (cabeçalho e prompts), busca na web, visão, diretor de arte, Spark Notify, autoaprovação e instruções dos agentes (voz, fatos de perfil e cartas de ferramenta).
+- Testes adicionados em `packages/stage-shared/src/prompts/index.test.ts` e `packages/stage-ui/src/stores/prompts.test.ts`; salvamento vazio validado na UI (`stored: {"chat.format-rules": ""}`, recarga e restauração).

@@ -37,7 +37,9 @@ export function parseEndJudgement(reply: string): EndJudgement {
 /** Builds the model request that judges one paused transcript. */
 export function createVoiceEndJudgeConversation(transcript: string, context: ConversationContext, instructions = VOICE_END_JUDGE_INSTRUCTIONS): Conversation {
   return { turns: [
-    { id: 'voice-end-judge-instructions', type: 'system', authority: 'system', content: [{ type: 'text', text: instructions }] },
+    ...(instructions.trim().length > 0
+      ? [{ id: 'voice-end-judge-instructions', type: 'system' as const, authority: 'system' as const, content: [{ type: 'text' as const, text: instructions }] }]
+      : []),
     { id: 'voice-end-judge-transcript', type: 'user', content: [{ type: 'text', text: JSON.stringify({ previousMessages: context.messages.slice(-CONTEXT_MESSAGES), transcript }) }] },
   ] }
 }

@@ -37,8 +37,16 @@ function renderHistoryAction(item: HistoryItem) {
 
 /** Renders domain context as text without assigning a provider role or wire format. */
 export function renderSegmentText(segment: MessageSegment): string {
-  if (segment.type === 'runtime-context')
-    return segment.entries.length ? `\n${getPromptText('context.block-header')}\n${segment.entries.map(entry => getPromptText('context.block-entry', { source: entry.source, text: entry.text })).join('\n')}` : ''
+  if (segment.type === 'runtime-context') {
+    const lines = segment.entries
+      .map(entry => getPromptText('context.block-entry', { source: entry.source, text: entry.text }))
+      .filter(line => line.trim().length > 0)
+    if (lines.length === 0)
+      return ''
+    const header = getPromptText('context.block-header')
+    const block = [header, ...lines].filter(line => line.trim().length > 0).join('\n')
+    return block.trim().length > 0 ? `\n${block}` : ''
+  }
 
   if (segment.type === 'text')
     return segment.text

@@ -21,6 +21,20 @@ export function readPromptOverrides(): PromptOverrides {
   }
 }
 
+function hasOwnOverride(id: string, overrides: PromptOverrides) {
+  return Object.hasOwn(overrides, id) && typeof overrides[id] === 'string'
+}
+
+/** Returns true when an explicit override exists, including an empty one that disables the prompt. */
+export function hasPromptOverride(id: string, overrides: PromptOverrides = readPromptOverrides()): boolean {
+  return hasOwnOverride(id, overrides)
+}
+
+/** Returns true when the owner saved an empty override, meaning the prompt must not be injected. */
+export function isPromptDisabled(id: string, overrides: PromptOverrides = readPromptOverrides()): boolean {
+  return hasOwnOverride(id, overrides) && overrides[id].trim().length === 0
+}
+
 /** Returns the default text of a prompt, or an empty string when the id is unknown. */
 export function getDefaultPromptText(id: string): string {
   return PROMPT_DEFINITION_BY_ID.get(id)?.defaultText ?? ''
@@ -35,16 +49,21 @@ export function renderPromptTemplate(template: string, variables: PromptVariable
 }
 
 /**
- * Resolves a prompt at an injection site: the owner override when it is non-empty, otherwise the pt-BR default.
- * Accepts precomputed variables so dynamic fragments stay configurable without extra string concatenation.
+ * Resolves a prompt at an injection site.
+ *
+ * An explicit override is authoritative even when empty: an empty (or whitespace-only) override
+ * means the owner disabled this injection, so an empty string is returned and callers must skip it.
+ * A missing override falls back to the pt-BR default.
  */
 export function getPromptText(id: string, variables?: PromptVariables, overrides: PromptOverrides = readPromptOverrides()): string {
   const definition = PROMPT_DEFINITION_BY_ID.get(id)
-  const override = overrides[id]
-  const template = typeof override === 'string' && override.trim().length > 0
-    ? override
+  const template = hasOwnOverride(id, overrides)
+    ? overrides[id]
     : definition?.defaultText ?? ''
-  return renderPromptTemplate(template, variables)
+  if (template.trim().length === 0)
+    return ''
+  const rendered = renderPromptTemplate(template, variables)
+  return rendered.trim().length > 0 ? rendered : ''
 }
 
 /** Returns a copy of the defaults for every prompt, used by the settings page and reset action. */
@@ -52,9 +71,8 @@ export function getDefaultPromptOverrides(): PromptOverrides {
   return Object.fromEntries(PROMPT_DEFINITIONS.map(definition => [definition.id, definition.defaultText]))
 }
 
-/** Returns true when an override differs from its default and is non-empty. */
+/** Returns true when an explicit override differs from its default, including an empty disabling override. */
 export function isPromptOverridden(id: string, overrides: PromptOverrides = readPromptOverrides()): boolean {
-  const override = overrides[id]
   const definition = PROMPT_DEFINITION_BY_ID.get(id)
-  return Boolean(definition && typeof override === 'string' && override.trim().length > 0 && override !== definition.defaultText)
+  return Boolean(definition && hasOwnOverride(id, overrides) && overrides[id] !== definition.defaultText)
 }

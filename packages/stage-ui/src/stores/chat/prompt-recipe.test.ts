@@ -24,4 +24,11 @@ describe('chat prompt recipe', () => {
     expect(composeRecipeSpacePrompt({ ...recipe, description: 'Checks on the owner late at night.' }))
       .toContain('Propósito: Checks on the owner late at night.')
   })
+
+  it('ignores prompts disabled with an empty override', () => {
+    const recipe = { id: 'user:look', name: 'Look', description: 'Checa a tela.', instructions: 'Read the screen slot.', keywords: [], source: 'user' as const, enabled: true, approved: true }
+
+    expect(composeSystemPrompt('Identidade da persona', () => '')).toBe('Identidade da persona')
+    expect(composeRecipeSpacePrompt(recipe, () => '')).toBe('')
+  })
 })

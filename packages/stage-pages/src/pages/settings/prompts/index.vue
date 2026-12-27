@@ -45,6 +45,7 @@ const grouped = computed(() => {
 
 const selected = computed(() => prompts.definitions.find(definition => definition.id === selectedId.value))
 const hasOverride = computed(() => Boolean(selected.value && prompts.overriddenIds.has(selected.value.id)))
+const promptDisabled = computed(() => Boolean(selected.value && prompts.isDisabled(selected.value.id)))
 const isDirty = computed(() => {
   if (!selected.value)
     return false
@@ -64,10 +65,12 @@ function loadDraft() {
   if (!selected.value)
     return
   draft.value = prompts.getOverride(selected.value.id) ?? selected.value.defaultText
-  savedNotice.value = ''
 }
 
-watch(selectedId, loadDraft, { immediate: true })
+watch(selectedId, () => {
+  savedNotice.value = ''
+  loadDraft()
+}, { immediate: true })
 watch(() => prompts.overrides, () => {
   if (!isDirty.value)
     loadDraft()
@@ -78,7 +81,9 @@ function save() {
     return
   prompts.setOverride(selected.value.id, draft.value)
   loadDraft()
-  savedNotice.value = 'Prompt salvo. As próximas requisições já usam o novo texto.'
+  savedNotice.value = promptDisabled.value
+    ? 'Prompt salvo vazio: essa injeção será ignorada nas próximas requisições.'
+    : 'Prompt salvo. As próximas requisições já usam o novo texto.'
 }
 
 function restoreOne() {
@@ -106,7 +111,8 @@ function restoreAll() {
     <p class="text-sm text-neutral-600 dark:text-neutral-300">
       Edite qualquer prompt injetado no modelo. Os textos padrão estão em português do Brasil e as variáveis
       <code class="rounded bg-neutral-200 px-1 dark:bg-neutral-700">&#123;&#123;nome&#125;&#125;</code>
-      são preenchidas em tempo de execução. Deixe um campo vazio ou restaure para voltar ao padrão.
+      são preenchidas em tempo de execução. Salve um prompt vazio para desativar completamente essa injeção; use
+      <strong>Restaurar padrão</strong> para voltar ao texto padrão em português.
     </p>
 
     <div class="flex flex-wrap items-center gap-2">
@@ -141,7 +147,12 @@ function restoreAll() {
           >
             <span class="flex items-center gap-1.5">
               <span class="truncate">{{ definition.title }}</span>
-              <span v-if="prompts.overriddenIds.has(definition.id)" class="size-1.5 shrink-0 rounded-full bg-amber-500" title="Alterado" />
+              <span
+                v-if="prompts.overriddenIds.has(definition.id)"
+                class="size-1.5 shrink-0 rounded-full"
+                :class="prompts.isDisabled(definition.id) ? 'bg-red-500' : 'bg-amber-500'"
+                :title="prompts.isDisabled(definition.id) ? 'Desativado' : 'Alterado'"
+              />
             </span>
             <span class="truncate text-xs text-neutral-500">{{ definition.id }}</span>
           </button>
@@ -166,9 +177,12 @@ function restoreAll() {
           </div>
           <span
             v-if="hasOverride"
-            class="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800 dark:bg-amber-900/50 dark:text-amber-200"
+            class="shrink-0 rounded-full px-2 py-0.5 text-xs"
+            :class="promptDisabled
+              ? 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-200'
+              : 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200'"
           >
-            Alterado
+            {{ promptDisabled ? 'Desativado — não será injetado' : 'Alterado' }}
           </span>
         </div>
 

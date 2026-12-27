@@ -63,14 +63,19 @@ export function useCardAsk() {
     const stepsBlock = steps ? promptOverrides.resolve('chat.card-ask.steps', { steps }) : ''
     const system = [
       composeSystemPrompt(resolved?.systemPrompt ?? '', promptOverrides.resolve),
-      '',
       promptOverrides.resolve('chat.card-ask.system', { recipeName: request.recipe.name, stepsBlock }),
-    ].join('\n')
+    ].filter(part => part.trim().length > 0).join('\n\n')
+    const userText = promptOverrides.resolve('chat.card-ask.user', { card: request.card, text: request.text, prompt: request.prompt })
     try {
-      const reply = await generateText({ providerId: consciousness.provider, model: consciousness.model })({ turns: [
-        { id: 'card-ask-instructions', type: 'system', authority: 'system', content: [{ type: 'text', text: system }] },
-        { id: 'card-ask-request', type: 'user', content: [{ type: 'text', text: promptOverrides.resolve('chat.card-ask.user', { card: request.card, text: request.text, prompt: request.prompt }) }] },
-      ] }, signal ?? new AbortController().signal)
+      const turns = [
+        ...(system.trim().length > 0
+          ? [{ id: 'card-ask-instructions', type: 'system' as const, authority: 'system' as const, content: [{ type: 'text' as const, text: system }] }]
+          : []),
+        ...(userText.trim().length > 0
+          ? [{ id: 'card-ask-request', type: 'user' as const, content: [{ type: 'text' as const, text: userText }] }]
+          : []),
+      ]
+      const reply = await generateText({ providerId: consciousness.provider, model: consciousness.model })({ turns }, signal ?? new AbortController().signal)
       return { value: answerOf(reply) }
     }
     catch (error) {

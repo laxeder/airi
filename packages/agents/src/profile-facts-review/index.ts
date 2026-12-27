@@ -113,7 +113,9 @@ export function applyProfileFactsChanges(facts: readonly ProfileFact[], changes:
 export function createProfileFactsReviewConversation(facts: readonly ProfileFact[], indexes: readonly number[], instructions = PROFILE_FACTS_REVIEW_INSTRUCTIONS): Conversation {
   const items = indexes.map(index => ({ i: index, c: facts[index]!.category, t: facts[index]!.text, ...(facts[index]!.evidence ? { e: facts[index]!.evidence } : {}) }))
   return { turns: [
-    { id: 'profile-facts-review-instructions', type: 'system', authority: 'system', content: [{ type: 'text', text: instructions }] },
+    ...(instructions.trim().length > 0
+      ? [{ id: 'profile-facts-review-instructions', type: 'system' as const, authority: 'system' as const, content: [{ type: 'text' as const, text: instructions }] }]
+      : []),
     { id: 'profile-facts-review-facts', type: 'user', content: [{ type: 'text', text: JSON.stringify(items) }] },
   ] }
 }

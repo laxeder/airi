@@ -15,7 +15,9 @@ export const CHAT_FORMAT_RULES = getDefaultPromptText('chat.format-rules')
  * - A chat run starts. Identity is read for its persona then, so history never stores it.
  */
 export function composeSystemPrompt(identity: string, resolve: PromptResolver = (id, variables) => getPromptText(id, variables)) {
-  return resolve('chat.format-rules') + identity
+  return [resolve('chat.format-rules'), identity]
+    .filter(part => part.trim().length > 0)
+    .join('')
 }
 
 /**
@@ -24,5 +26,6 @@ export function composeSystemPrompt(identity: string, resolve: PromptResolver = 
  */
 export function composeRecipeSpacePrompt(recipe: Recipe, resolve: PromptResolver = (id, variables) => getPromptText(id, variables)) {
   const purpose = recipe.description.trim() ? `\n\nPropósito: ${recipe.description.trim()}` : ''
-  return resolve('chat.recipe-space', { name: recipe.name, purpose })
+  const text = resolve('chat.recipe-space', { name: recipe.name, purpose })
+  return text.trim().length > 0 ? text : ''
 }

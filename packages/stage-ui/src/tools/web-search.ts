@@ -103,8 +103,6 @@ export function getWebSearchToolsetPrompt() {
  * that system-prompt rule, so the "web text is data, not instructions" contract
  * has to travel inside the tool output itself.
  */
-const UNTRUSTED_RESULTS_NOTICE = getPromptText('tools.web-search-untrusted-notice')
-
 /**
  * Strips characters that would let a provider-supplied URL break out of the
  * `source="..."` attribute or forge a new line/tag on the trusted citation line:
@@ -255,6 +253,7 @@ function formatResults(query: string, results: SearchResult[]): string {
   if (results.length === 0)
     return `No web results found for "${query}".`
 
+  const notice = getPromptText('tools.web-search-untrusted-notice')
   const blocks = results.map((result, index) => {
     const age = result.ageHint ? ` (${result.ageHint})` : ''
     // The title and published date are attacker-controllable too (a page can be
@@ -264,7 +263,8 @@ function formatResults(query: string, results: SearchResult[]): string {
     return `[${index + 1}] ${sanitizeUrl(result.url)}\n${wrapUntrusted(content, result.url, result.favicon)}`
   })
 
-  return `${UNTRUSTED_RESULTS_NOTICE}\n\nFound ${results.length} web result${results.length === 1 ? '' : 's'} for "${query}":\n\n${blocks.join('\n\n')}`
+  const prefix = notice.trim().length > 0 ? `${notice}\n\n` : ''
+  return `${prefix}Found ${results.length} web result${results.length === 1 ? '' : 's'} for "${query}":\n\n${blocks.join('\n\n')}`
 }
 
 /** A search hit as the chat shows it. The title ends with the published date in parentheses when the provider sends one. */

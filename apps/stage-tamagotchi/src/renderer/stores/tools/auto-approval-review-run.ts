@@ -58,9 +58,15 @@ export async function runAutoApprovalReview(options: AutoApprovalReviewRunOption
     throw new Error('Auto review needs a configured consciousness model.')
   const excerpt = buildAutoReviewTranscript(options.messages)
   const card = sanitizeAutoApprovalCard(options.request.card)
+  const instructions = autoApprovalReviewPrompt(card, options.request.stage)
+  const userMessage = formatAutoReviewUserMessage(card, excerpt.transcript)
   const conversation: Conversation = { turns: [
-    { id: 'auto-approval-instructions', type: 'system', authority: 'system', content: [{ type: 'text', text: autoApprovalReviewPrompt(card, options.request.stage) }] },
-    { id: 'auto-approval-card', type: 'user', content: [{ type: 'text', text: formatAutoReviewUserMessage(card, excerpt.transcript) }] },
+    ...(instructions.trim().length > 0
+      ? [{ id: 'auto-approval-instructions', type: 'system' as const, authority: 'system' as const, content: [{ type: 'text' as const, text: instructions }] }]
+      : []),
+    ...(userMessage.trim().length > 0
+      ? [{ id: 'auto-approval-card', type: 'user' as const, content: [{ type: 'text' as const, text: userMessage }] }]
+      : []),
   ] }
   const reply = await options.generateText(conversation, options.signal)
   const cleaned = stripPairedReasoningBlocks(reply)

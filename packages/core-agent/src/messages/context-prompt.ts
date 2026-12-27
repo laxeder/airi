@@ -41,12 +41,14 @@ export function formatContextPromptText(contextsSnapshot: ContextSnapshot) {
 
   const lines = entries.flatMap(([contextId, messages]) =>
     messages.map(m => getPromptText('context.block-entry', { source: contextId, text: m.text })),
-  )
+  ).filter(line => line.trim().length > 0)
 
   if (lines.length === 0)
     return ''
 
-  return [getPromptText('context.block-header'), ...lines].join('\n')
+  return [getPromptText('context.block-header'), ...lines]
+    .filter(line => line.trim().length > 0)
+    .join('\n')
 }
 
 /**

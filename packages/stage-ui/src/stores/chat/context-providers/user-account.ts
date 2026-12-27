@@ -15,6 +15,8 @@ export function createUserAccountContext(auth: Pick<ReturnType<typeof useAuthSto
 
   const contextId = 'system:user-account'
   const text = getPromptText('context.user-account', { name: JSON.stringify(auth.user.name) })
+  if (text.trim().length === 0)
+    return null
 
   return {
     id: nanoid(),

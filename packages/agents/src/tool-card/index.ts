@@ -90,8 +90,12 @@ function describeCall(request: ToolCardRequest) {
 /** Builds the request that makes one card. */
 export function createToolCardConversation(request: ToolCardRequest, instructions = TOOL_CARD_INSTRUCTIONS): Conversation {
   return { turns: [
-    { id: 'tool-card-catalog', type: 'system', authority: 'system', content: [{ type: 'text', text: request.catalogPrompt }] },
-    { id: 'tool-card-instructions', type: 'system', authority: 'system', content: [{ type: 'text', text: instructions }] },
+    ...(request.catalogPrompt.trim().length > 0
+      ? [{ id: 'tool-card-catalog', type: 'system' as const, authority: 'system' as const, content: [{ type: 'text' as const, text: request.catalogPrompt }] }]
+      : []),
+    ...(instructions.trim().length > 0
+      ? [{ id: 'tool-card-instructions', type: 'system' as const, authority: 'system' as const, content: [{ type: 'text' as const, text: instructions }] }]
+      : []),
     { id: 'tool-card-call', type: 'user', content: [{ type: 'text', text: describeCall(request) }] },
   ] }
 }

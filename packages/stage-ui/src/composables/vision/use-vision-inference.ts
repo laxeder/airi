@@ -75,7 +75,10 @@ export function useVisionInference() {
     const context: Conversation = { turns: [{
       id: 'vision-input',
       type: 'user',
-      content: [{ type: 'text', text: prompt }, { type: 'image', url }],
+      content: [
+        ...(prompt.trim().length > 0 ? [{ type: 'text' as const, text: prompt }] : []),
+        { type: 'image', url },
+      ],
     }] }
 
     let buffer = ''

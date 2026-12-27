@@ -62,24 +62,27 @@ function compactHistoryBlock(
   const keptItems = keepRecentHistoryItems(segment.items, recentTurnLimit)
   const removedTurnCount = historyTurnCount - recentTurnLimit
 
+  const summaryText = summarizeCompactedHistory?.({
+    removedTurnCount,
+    originalItems: segment.items,
+    keptItems,
+  }) ?? getPromptText('chat.compacted-summary', { count: removedTurnCount })
   return {
     type: 'history-block',
     compacted: true,
     items: [
-      {
-        type: 'summary',
-        text: summarizeCompactedHistory?.({
-          removedTurnCount,
-          originalItems: segment.items,
-          keptItems,
-        }) ?? getPromptText('chat.compacted-summary', { count: removedTurnCount }),
-        fromTurnIndex: segment.items.find(item => item.type === 'turn')?.type === 'turn'
-          ? (segment.items.find(item => item.type === 'turn')?.turnIndex ?? undefined)
-          : undefined,
-        toTurnIndex: keptItems.findLast(item => item.type === 'turn')?.type === 'turn'
-          ? keptItems.findLast(item => item.type === 'turn')?.turnIndex
-          : undefined,
-      },
+      ...(summaryText.trim().length > 0
+        ? [{
+            type: 'summary' as const,
+            text: summaryText,
+            fromTurnIndex: segment.items.find(item => item.type === 'turn')?.type === 'turn'
+              ? (segment.items.find(item => item.type === 'turn')?.turnIndex ?? undefined)
+              : undefined,
+            toTurnIndex: keptItems.findLast(item => item.type === 'turn')?.type === 'turn'
+              ? keptItems.findLast(item => item.type === 'turn')?.turnIndex
+              : undefined,
+          }]
+        : []),
       ...keptItems,
     ],
   }

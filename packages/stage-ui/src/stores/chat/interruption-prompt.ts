@@ -28,13 +28,20 @@ export function composeInterruptionPrompt(records: readonly StoredVoiceInterrupt
   const recent = records.slice(-DESCRIBED_INTERRUPTIONS)
   const omitted = records.length - recent.length
   const notice = getPromptText('chat.interruption.notice')
-  const lines = [notice, getPromptText('chat.interruption.recent'), ...recent.map(describeInterruption)]
+  const lines = [
+    notice,
+    getPromptText('chat.interruption.recent'),
+    ...recent.map(describeInterruption),
+  ].filter(line => line.trim().length > 0)
   if (omitted > 0)
     lines.push(getPromptText('chat.interruption.omitted', { count: omitted }))
 
-  const summary = lines.join('\n')
+  const nonEmptyLines = lines.filter(line => line.trim().length > 0)
+  const summary = nonEmptyLines.join('\n')
   if (new TextEncoder().encode(summary).byteLength <= MAX_PROMPT_BYTES)
     return summary
 
-  return `${notice}\n${getPromptText('chat.interruption.overflow', { count: records.length })}`
+  return [notice, getPromptText('chat.interruption.overflow', { count: records.length })]
+    .filter(line => line.trim().length > 0)
+    .join('\n')
 }

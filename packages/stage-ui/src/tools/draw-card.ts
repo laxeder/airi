@@ -63,7 +63,10 @@ export type ReplyCardFrequency = (typeof REPLY_CARD_FREQUENCIES)[number]
  * differ only in what can have a card. What stays text is the same at every frequency.
  */
 function whenToDraw(frequency: ReplyCardFrequency) {
-  return `${getPromptText(`tools.draw-card.frequency.${frequency}`)} ${getPromptText('tools.draw-card.stays-text')}`
+  return [
+    getPromptText(`tools.draw-card.frequency.${frequency}`),
+    getPromptText('tools.draw-card.stays-text'),
+  ].filter(part => part.trim().length > 0).join(' ')
 }
 
 /**

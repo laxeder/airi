@@ -106,11 +106,8 @@ export const useAutonomousArtistryStore = defineStore('artistry-autonomous', () 
       })
 
       const messages: Message[] = [
-        { role: 'system', content: systemPrompt },
-        {
-          role: 'user',
-          content: analysisPrompt,
-        },
+        ...(systemPrompt.trim().length > 0 ? [{ role: 'system' as const, content: systemPrompt }] : []),
+        ...(analysisPrompt.trim().length > 0 ? [{ role: 'user' as const, content: analysisPrompt }] : []),
       ]
 
       const modelId = selection.model

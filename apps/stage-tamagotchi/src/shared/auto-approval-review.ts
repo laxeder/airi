@@ -69,7 +69,9 @@ export function autoApprovalReviewPrompt(card: AutoApprovalCard, stage: AutoAppr
     : getPromptText('auto-review.rule-desktop')
   const stageRules = getPromptText(stage === 'fast' ? 'auto-review.fast-rules' : 'auto-review.thinking-rules')
   const common = getPromptText('auto-review.common')
-  return [stageRules, common, classRule].join(' ')
+  return [stageRules, common, classRule]
+    .filter(rule => rule.trim().length > 0)
+    .join('\n\n')
 }
 
 /**

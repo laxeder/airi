@@ -195,22 +195,26 @@ export function createSparkNotifyAgent(options: CreateSparkNotifyAgentOptions): 
       ? sessions.flatMap(session => session.tools ?? [])
       : []
 
+    const systemText = [
+      request.systemPrompt,
+      getSparkNotifyHandlingAgentInstruction(getEventSourceKey(request.event)),
+      ...(request.control?.messageOverride?.appendSystemInstructions ?? []),
+      ...systemInstructions,
+    ].filter(section => typeof section === 'string' && section.trim().length > 0).join('\n\n')
+    const userText = renderSparkNotifyUserMessage(request, userSections)
     const turns: Turn[] = [
-      {
-        id: 'spark-system',
-        type: 'system',
-        authority: 'system',
-        content: [{ type: 'text', text: [
-          request.systemPrompt,
-          getSparkNotifyHandlingAgentInstruction(getEventSourceKey(request.event)),
-          ...(request.control?.messageOverride?.appendSystemInstructions ?? []),
-          ...systemInstructions,
-        ].filter(Boolean).join('\n\n') }],
-      },
+      ...(systemText.trim().length > 0
+        ? [{
+            id: 'spark-system',
+            type: 'system' as const,
+            authority: 'system' as const,
+            content: [{ type: 'text' as const, text: systemText }],
+          }]
+        : []),
       {
         id: request.event.data.eventId,
         type: 'user',
-        content: [{ type: 'text', text: renderSparkNotifyUserMessage(request, userSections) }],
+        content: [{ type: 'text', text: userText }],
       },
     ]
 
