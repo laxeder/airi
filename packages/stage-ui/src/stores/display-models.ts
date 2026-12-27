@@ -56,6 +56,10 @@ export interface DisplayModelFile {
   name: string
   previewImage?: string
   importedAt: number
+  /** The catalog entry that installed this model, when it came from the online catalog. */
+  catalogId?: string
+  /** Public source page of a catalog model. */
+  sourceUrl?: string
   /** The account whose cloud directory holds this model. Absent for device-only imports. */
   cloudOwnerId?: string
   /** The name that this device last agreed on with the account. A difference on one side is a rename on that side. */
@@ -223,11 +227,14 @@ export const useDisplayModelsStore = defineStore('display-models', () => {
     return undefined
   }
 
-  async function addDisplayModel(format: DisplayModelFormat, file: File) {
+  async function addDisplayModel(format: DisplayModelFormat, file: File, metadata?: Pick<DisplayModelFile, 'catalogId' | 'sourceUrl'>) {
     await until(displayModelsFromIndexedDBLoading).toBe(false)
-    const newDisplayModel: DisplayModelFile = { id: `display-model-${nanoid()}`, format, type: 'file', file, name: file.name, importedAt: Date.now() }
+    const newDisplayModel: DisplayModelFile = { id: `display-model-${nanoid()}`, format, type: 'file', file, name: file.name, importedAt: Date.now(), ...metadata }
 
-    newDisplayModel.previewImage = await generatePreview(format, file)
+    newDisplayModel.previewImage = await generatePreview(format, file).catch((err) => {
+      console.error('[display-models] preview generation failed for an imported model:', err)
+      return undefined
+    })
 
     displayModels.value.unshift(newDisplayModel)
 

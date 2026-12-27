@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { Button } from '@proj-airi/ui'
 import { storeToRefs } from 'pinia'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import ModelCard from '../../dialogs/model-selector/model-card.vue'
 import ModelImportMenu from '../../dialogs/model-selector/model-import-menu.vue'
+import ModelCatalog from './model-catalog.vue'
 
 import { useDisplayModelsStore } from '../../../../stores/display-models'
 import { useAiriCardStore } from '../../../../stores/modules/airi-card'
@@ -18,6 +19,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const view = ref<'installed' | 'catalog'>('installed')
 const { listedModels, loading } = useListedDisplayModels()
 const { cards } = storeToRefs(useAiriCardStore())
 const { stageModelSelected } = storeToRefs(useSettings())
@@ -53,42 +55,71 @@ function usageOf(modelId: string) {
     No model can be picked here: a character selects its model in the character settings.
   -->
   <div :class="['flex flex-col gap-4']">
-    <div :class="['flex justify-end']">
-      <ModelImportMenu />
-    </div>
-    <div v-if="loading" :class="['text-sm text-neutral-500 dark:text-neutral-400']">
-      {{ t('settings.pages.models.library.loading') }}
-    </div>
-    <div :class="['grid grid-cols-2 w-full gap-3 lg:grid-cols-4 md:grid-cols-3']">
-      <ModelCard
-        v-for="model of listedModels"
-        :key="model.id"
-        :model="model"
-        preview-class="w-full"
-        :class="['min-w-0 flex flex-col']"
-      >
-        <template #details>
-          <div :class="['flex items-start gap-1 text-sm text-neutral-500 dark:text-neutral-400']">
-            <div :class="['i-solar:user-rounded-bold mt-0.5 shrink-0']" />
-            <div :class="['line-clamp-2 min-w-0']">
-              {{ usageOf(model.id) }}
-            </div>
-          </div>
-        </template>
-        <!-- A model of the account downloads on its own only when a character needs it. The user can also ask for it. -->
-        <Button
-          v-if="model.cloudOnly"
-          :disabled="syncStatuses[model.id] === 'downloading'"
-          icon="i-solar:cloud-download-bold-duotone"
-          @click="displayModelStore.downloadDisplayModel(model.id)"
+    <div :class="['flex flex-wrap items-center justify-between gap-2']">
+      <div :class="['flex gap-1 rounded-lg bg-neutral-100 p-1 dark:bg-neutral-900']">
+        <button
+          type="button"
+          :class="[
+            'rounded-md px-3 py-1.5 text-sm transition-colors',
+            view === 'installed'
+              ? 'bg-white text-neutral-900 shadow-sm dark:bg-neutral-800 dark:text-white'
+              : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white',
+          ]"
+          @click="view = 'installed'"
         >
-          {{ t('settings.model-select.select-model.sync.download') }}
-        </Button>
-        <!-- The settings editor shows the model of the stage. Only that model offers it. -->
-        <Button v-if="stageModelSelected === model.id" @click="emit('edit', model.id)">
-          {{ t('settings.pages.models.library.edit') }}
-        </Button>
-      </ModelCard>
+          {{ t('settings.pages.models.library.tabs.installed') }}
+        </button>
+        <button
+          type="button"
+          :class="[
+            'rounded-md px-3 py-1.5 text-sm transition-colors',
+            view === 'catalog'
+              ? 'bg-white text-neutral-900 shadow-sm dark:bg-neutral-800 dark:text-white'
+              : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white',
+          ]"
+          @click="view = 'catalog'"
+        >
+          {{ t('settings.pages.models.library.tabs.catalog') }}
+        </button>
+      </div>
+      <ModelImportMenu v-if="view === 'installed'" />
     </div>
+    <template v-if="view === 'installed'">
+      <div v-if="loading" :class="['text-sm text-neutral-500 dark:text-neutral-400']">
+        {{ t('settings.pages.models.library.loading') }}
+      </div>
+      <div :class="['grid grid-cols-2 w-full gap-3 lg:grid-cols-4 md:grid-cols-3']">
+        <ModelCard
+          v-for="model of listedModels"
+          :key="model.id"
+          :model="model"
+          preview-class="w-full"
+          :class="['min-w-0 flex flex-col']"
+        >
+          <template #details>
+            <div :class="['flex items-start gap-1 text-sm text-neutral-500 dark:text-neutral-400']">
+              <div :class="['i-solar:user-rounded-bold mt-0.5 shrink-0']" />
+              <div :class="['line-clamp-2 min-w-0']">
+                {{ usageOf(model.id) }}
+              </div>
+            </div>
+          </template>
+          <!-- A model of the account downloads on its own only when a character needs it. The user can also ask for it. -->
+          <Button
+            v-if="model.cloudOnly"
+            :disabled="syncStatuses[model.id] === 'downloading'"
+            icon="i-solar:cloud-download-bold-duotone"
+            @click="displayModelStore.downloadDisplayModel(model.id)"
+          >
+            {{ t('settings.model-select.select-model.sync.download') }}
+          </Button>
+          <!-- The settings editor shows the model of the stage. Only that model offers it. -->
+          <Button v-if="stageModelSelected === model.id" @click="emit('edit', model.id)">
+            {{ t('settings.pages.models.library.edit') }}
+          </Button>
+        </ModelCard>
+      </div>
+    </template>
+    <ModelCatalog v-else @installed="view = 'installed'" />
   </div>
 </template>

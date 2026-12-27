@@ -954,6 +954,26 @@ pages:
       used-by: 'Used by {names}'
       unused: No character uses this model
       edit: Adjust on stage
+      tabs:
+        installed: Installed
+        catalog: Online catalog
+    catalog:
+      hint: Free models from public sources. Nothing is downloaded until you click Install; the file is saved only on this device.
+      search-placeholder: Search models, authors, or tags…
+      empty: No models found.
+      install: Install
+      installed: Installed
+      installing: Downloading {percent}%
+      cancel: Cancel
+      by: by {author}
+      source: Source
+      error: 'Failed to install: {error}'
+      categories:
+        all: All
+        anime: Anime
+        vroid: VRoid
+        fantasy: Fantasy
+        other: Other
     editor:
       model:
         all-models: All models

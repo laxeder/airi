@@ -2,6 +2,34 @@
 
 Registro das alterações feitas neste fork em relação ao `upstream/main`. A cada mudança relevante, adicione uma entrada no topo com data, objetivo, arquivos principais e forma de reverter.
 
+## 2026-12-27 — Catálogo online de modelos VRM
+
+### Objetivo
+
+- Facilitar a importação de avatares: mostrar uma lista de modelos VRM públicos e instalar com um clique, sem empacotar binários de modelos no repositório.
+- O usuário só baixa o arquivo ao clicar em **Instalar**; os metadados e URLs ficam no código, e os bytes são salvos no armazenamento local do app (IndexedDB).
+
+### Principais alterações
+
+- **Catálogo** em `packages/stage-ui/src/libs/display-model-catalog.ts`: 19 entradas VRM com nome, descrição, autor/fonte, categoria, tags, tamanho, preview opcional, URL de download e nome do arquivo. Fontes públicas usadas: `founden-bot/free-vrm-avatars`, `tegnike/deepseek-chan-vrm`, `madjin/vrm-samples` e `MJMoonbow/VRMavatars` (raw.githubusercontent.com, com CORS).
+- **Downloader/validação** `downloadCatalogModel`: baixa em streaming com progresso, aceita cancelamento, rejeita HTTP de erro/arquivo vazio e valida a assinatura `glTF` antes de importar.
+- **Store** `packages/stage-ui/src/stores/display-model-catalog.ts`: estados `installingIds`, `progress`, `errors`, `installedIds`; impede instalação duplicada; salva `catalogId` e `sourceUrl` no modelo importado.
+- **UI** `packages/stage-ui/src/components/scenarios/settings/model-library/model-catalog.vue`: busca, filtros por categoria, cards com preview/tamanho/tags/autoria, botão **Instalar**, progresso percentual, cancelar, estado **Instalado** e erro com nova tentativa.
+- **Biblioteca de modelos** (`model-library.vue`) e **seletor de modelos** (`model-selector.vue`) ganharam abas **Instalados** / **Catálogo online**; ao instalar pelo seletor o modelo fica marcado na lista de instalados.
+- **Display models**: `DisplayModelFile` aceita `catalogId`/`sourceUrl` opcionais; `addDisplayModel` recebe metadados opcionais e tolera falha na geração de preview sem abortar a instalação.
+- **i18n** pt-BR/en das abas, catálogo, categorias e mensagens.
+
+### Validação
+
+- Testes novos em `packages/stage-ui/src/libs/display-model-catalog.test.ts` e `packages/stage-ui/src/stores/display-model-catalog.test.ts` (catálogo sem binários, URLs HTTPS, download com progresso, erro HTTP, arquivo inválido, duplicidade e retry).
+- Testes de `display-models` + catálogo: 44 passando; typecheck de `stage-ui` e `stage-pages` OK; eslint sem erros.
+- Playwright/Brave em `/settings/model-library`: 19 cards, 10 previews remotas carregando, filtro “skinnie” retorna 3, instalação real de `skinnie4.vrm` (789.936 bytes) baixou de `raw.githubusercontent.com`, exibiu progresso, gerou preview local e marcou como **Instalado**; remoção também validada.
+
+### Reversão
+
+- `git revert <commit>`.
+- Para desligar só o catálogo mantendo o código: remover a aba `ModelCatalog` de `model-library.vue`/`model-selector.vue`; nenhum modelo é baixado sem ação do usuário.
+
 ## 2026-12-27 — Suporte local ao Kitsune-TTS com voz Nyra
 
 ### Objetivo

@@ -920,6 +920,26 @@ pages:
       used-by: Usado por {names}
       unused: Nenhum personagem usa este modelo
       edit: Ajustar no palco
+      tabs:
+        installed: Instalados
+        catalog: Catálogo online
+    catalog:
+      hint: Modelos gratuitos de fontes públicas. Nada é baixado até você clicar em Instalar; o arquivo fica salvo apenas neste dispositivo.
+      search-placeholder: Buscar modelos, autores ou tags…
+      empty: Nenhum modelo encontrado.
+      install: Instalar
+      installed: Instalado
+      installing: Baixando {percent}%
+      cancel: Cancelar
+      by: por {author}
+      source: Fonte
+      error: 'Falha ao instalar: {error}'
+      categories:
+        all: Todos
+        anime: Anime
+        vroid: VRoid
+        fantasy: Fantasia
+        other: Outros
     editor:
       model:
         all-models: Todos os modelos
