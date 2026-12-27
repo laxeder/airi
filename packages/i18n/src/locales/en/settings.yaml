@@ -3155,6 +3155,9 @@ pages:
             description: Turning this off drops the summaries that are not ready yet.
             synchronous: 'Synchronous: wait before the next request'
             background: 'Background: summarize while you chat, and wait only at the size limit'
+        task_working_sets:
+          title: Experimental task working sets panel
+          description: Show the task working sets panel in the chat composer. Off by default; each chat keeps the task working set off until you enable it there.
         fullscreen_workspace:
           title: Fullscreen workspace
           description: Open settings and the chat in a workspace that covers the screen, with the character on the left. Off by default.

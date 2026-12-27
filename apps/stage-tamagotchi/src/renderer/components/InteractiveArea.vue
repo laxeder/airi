@@ -16,12 +16,14 @@ import { NoCharacterState } from '@proj-airi/stage-ui/components/scenarios/chara
 import { ChatApprovalCard, ChatArchivedSessionCallout, ChatCommandMenu, ChatComposerImages, ChatComposerItemRow, ChatComposerNotices, chatOwnerSendKey, ChatProviderSetupCallout, ChatReplyPreview, ChatSendButton, ChatSendFlight, ChatTaskContextPanel, useChatComposer, useChatImages, VoiceInputButton } from '@proj-airi/stage-ui/components/scenarios/chat'
 import { LIST_ROW_TRANSITION, useAnalytics, useListReorderMotion } from '@proj-airi/stage-ui/composables'
 import { cardWindowsKey } from '@proj-airi/stage-ui/libs/bubble-cards/card-windows'
+import { TASK_WORKING_SETS_FLAG } from '@proj-airi/stage-ui/libs/feature-flags'
 import { useLlmToolsStore } from '@proj-airi/stage-ui/stores/ai/chat-llm/tools'
 import { useBackgroundStore } from '@proj-airi/stage-ui/stores/background'
 import { useWindowCharacterStore } from '@proj-airi/stage-ui/stores/character'
 import { useChatStore } from '@proj-airi/stage-ui/stores/chat'
 import { useChatSessionStore } from '@proj-airi/stage-ui/stores/chat/session-store'
 import { useChatStreamStore } from '@proj-airi/stage-ui/stores/chat/stream-store'
+import { useFeatureFlagsStore } from '@proj-airi/stage-ui/stores/feature-flags'
 import { useJournalPreviewStore } from '@proj-airi/stage-ui/stores/journal-preview'
 import { useAiriCardStore } from '@proj-airi/stage-ui/stores/modules/airi-card'
 import { Alert, AnimatedHeight, BasicTextarea, DropdownMenu, GhostButton, MenuItem, MenuSeparator, TransitionVertical } from '@proj-airi/ui'
@@ -148,6 +150,8 @@ const voiceActive = shallowRef(false)
 const lastEnterTime = ref(0)
 
 const chatStore = useChatStore()
+const featureFlags = useFeatureFlagsStore()
+const showTaskContexts = computed(() => featureFlags.isEnabled(TASK_WORKING_SETS_FLAG.key) || chatStore.taskContexts.enabled)
 const chatSession = useChatSessionStore()
 const chatStream = useChatStreamStore()
 const backgroundStore = useBackgroundStore()
@@ -698,6 +702,7 @@ defineExpose({
           </TransitionVertical>
           <div :class="['px-1']">
             <ChatTaskContextPanel
+              v-if="showTaskContexts"
               :key="activeSessionId"
               :session-id="activeSessionId"
               :state="chatStore.taskContexts"

@@ -87,6 +87,16 @@ export const FULLSCREEN_WORKSPACE_FLAG = {
   },
 } as const satisfies FeatureFlag
 
+/** Shows the experimental task working sets panel in the desktop chat composer. Off by default. */
+export const TASK_WORKING_SETS_FLAG: FeatureFlag = {
+  key: 'task-working-sets',
+  titleKey: 'settings.pages.system.experimental.features.task_working_sets.title',
+  descriptionKey: 'settings.pages.system.experimental.features.task_working_sets.description',
+  defaultEnabled: false,
+  availability: 'local',
+  desktopOnly: true,
+}
+
 /** Device opt-in selects one scheduler. Disabling the experiment leaves the request byte gate active. */
 export const CONVERSATION_COMPACT_FLAG: FeatureFlag = {
   key: 'conversation-compact',
@@ -163,7 +173,7 @@ export const MEMORY_SYNC_FLAG: FeatureFlag = {
 }
 
 /** Only implemented experiments belong here. An empty catalog produces an empty settings page. */
-export const featureFlags: readonly FeatureFlag[] = [FULLSCREEN_WORKSPACE_FLAG, CONVERSATION_COMPACT_FLAG, CLOUD_ANNOUNCEMENTS_FLAG, CHAT_MIGRATION_FLAG, MARKET_CHARACTER_TEMPLATE_FLAG, MEMORY_SYNC_FLAG, ACCOUNT_SYNC_FLAG]
+export const featureFlags: readonly FeatureFlag[] = [FULLSCREEN_WORKSPACE_FLAG, CONVERSATION_COMPACT_FLAG, TASK_WORKING_SETS_FLAG, CLOUD_ANNOUNCEMENTS_FLAG, CHAT_MIGRATION_FLAG, MARKET_CHARACTER_TEMPLATE_FLAG, MEMORY_SYNC_FLAG, ACCOUNT_SYNC_FLAG]
 
 /** The variant of a feature: the saved one while the feature still offers it, otherwise the first one. */
 export function resolveFeatureVariant(feature: FeatureFlag | undefined, saved: string | undefined): string | undefined {

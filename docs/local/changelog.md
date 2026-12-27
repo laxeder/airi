@@ -46,3 +46,9 @@ Registro das alterações feitas neste fork em relação ao `upstream/main`. A c
 
 - Cards já migrados guardavam o texto traduzido `## Instrução: Criação de widgets (legado/manual)` em `modules.artistry.widgetInstruction`. A detecção de padrão legado só reconhecia os prefixos em inglês, então o texto continuava sendo injetado no system prompt mesmo com o prompt do catálogo desativado.
 - `isLegacyDefaultArtistryWidget` agora reconhece também os prefixos em pt-BR (`legado/manual` e `geração de imagem`) e ignora espaços iniciais; o texto legado é normalizado para o override atual (vazio = não injetar).
+
+
+## Painel experimental de tarefas oculto por padrão
+
+- O painel "Conjuntos de trabalho da tarefa · Experimental" aparecia sempre no compositor do chat quando o recurso estava disponível, mesmo desligado.
+- Adicionada a feature flag local `task-working-sets` (desligada por padrão, desktop) em Configurações → Sistema → Experimental. O painel só aparece com a flag ligada ou se já houver uma tarefa ativa no chat; assim, um chat sem o experimento fica limpo.

@@ -3063,6 +3063,9 @@ pages:
             description: Desligar isso impede que os resumos que ainda não estão prontos sejam feitos.
             synchronous: 'Síncrono: espere antes da próxima solicitação'
             background: 'Em segundo plano: resuma enquanto você conversa e espere apenas no limite de tamanho'
+        task_working_sets:
+          title: Painel experimental de tarefas no chat
+          description: Mostra o painel de conjuntos de trabalho da tarefa no compositor do chat. Desligado por padrão; cada conversa mantém a tarefa desativada até você ativá-la nela.
         fullscreen_workspace:
           title: Espaço de trabalho em tela cheia
           description: Abrir configurações e o chat em um espaço de trabalho que cobre a tela, com o personagem à esquerda. Desligado por padrão.
