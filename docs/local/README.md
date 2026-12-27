@@ -45,10 +45,11 @@ Se o merge na `local` gerar conflito, resolva na `local` e commite normalmente. 
 
 ### Serviços locais usados pelo AIRI
 
-- **TTS local**: Kokoro-FastAPI em `http://127.0.0.1:8880/v1/` (container `kokoro-tts`), vozes pt-BR `pf_dora`, `pm_alex`, `pm_santa`.
+- **TTS local**: Kitsune-TTS/Nyra-TTS nativo do AIRI em `http://127.0.0.1:8765/` (serviço `kitsune-tts`, provider **Kitsune TTS (Local)**, modelo `nyra-250k`, voz `nyra`, pt-BR). Implementação/servidor em `scripts/local/kitsune-tts/`.
+- **TTS local alternativo**: Kokoro-FastAPI em `http://127.0.0.1:8880/v1/` (container `kokoro-tts`), vozes pt-BR `pf_dora`, `pm_alex`, `pm_santa`, via provider **OpenAI Compatible**.
 - **STT local**: Speaches/Whisper em `http://127.0.0.1:8000/v1/` (container `whisper-stt`), modelo `Systran/faster-whisper-small`.
 - **LLM local**: Ollama `gemma4:e2b` com `num_ctx 131072` em `http://127.0.0.1:11434/`.
-- No AIRI, use o provider **OpenAI Compatible** para TTS e STT (aceita Base URL, modelo e voz customizados). As Base URLs devem terminar com `/`.
+- No AIRI, use o provider **Kitsune TTS (Local)** para o TTS nativo; o provider **OpenAI Compatible** continua disponível para TTS (Kokoro) e STT (Speaches). As Base URLs devem terminar com `/`.
 - O Speaches precisa de CORS liberado para a origem do app (`ALLOW_ORIGINS`), por exemplo `["http://localhost:5173","http://127.0.0.1:5173"]`.
 
 ### Correções locais herdadas

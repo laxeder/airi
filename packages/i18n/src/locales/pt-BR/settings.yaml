@@ -2670,6 +2670,16 @@ pages:
           validation:
             error-missing-api-key: Por favor, insira uma chave de API para testar a voz.
         title: ElevenLabs
+      kitsune-tts:
+        description: Motor local Kitsune-TTS com a voz Nyra em pt-BR.
+        fields:
+          field:
+            noise-scale:
+              label: Expressividade
+              description: Variação da prosódia; valores maiores deixam a fala mais variada.
+        playground:
+          default-text: Oi! Eu sou a Nyra. Esta é a minha voz em português do Brasil.
+        title: Kitsune TTS (Local)
       kokoro-local:
         description: Texto para fala local usando Kokoro-82M.
         fields:

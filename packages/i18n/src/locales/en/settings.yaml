@@ -2754,6 +2754,16 @@ pages:
           validation:
             error-missing-api-key: Please enter an API key to test the voice.
         title: ElevenLabs
+      kitsune-tts:
+        description: Local Kitsune-TTS engine with the Nyra voice in Brazilian Portuguese.
+        fields:
+          field:
+            noise-scale:
+              label: Expressiveness
+              description: Prosody variation; higher values make speech more varied.
+        playground:
+          default-text: Hi! I am Nyra. This is my voice in Brazilian Portuguese.
+        title: Kitsune TTS (Local)
       kokoro-local:
         description: Local text-to-speech using Kokoro-82M.
         fields:

@@ -2,6 +2,27 @@
 
 Registro das alterações feitas neste fork em relação ao `upstream/main`. A cada mudança relevante, adicione uma entrada no topo com data, objetivo, arquivos principais e forma de reverter.
 
+## 2026-12-27 — Suporte local ao Kitsune-TTS com voz Nyra
+
+### Objetivo
+
+- Adicionar suporte nativo ao motor Kitsune-TTS (Nyra-TTS, pt-BR) no módulo de fala do AIRI.
+- Rodar o motor localmente e configurar a voz Nyra como TTS global.
+
+### Principais alterações
+
+- **Servidor local** em `scripts/local/kitsune-tts/`: `server.py` expõe `/health`, `/voices`, `/v1/models` e `/v1/audio/speech` (WAV/PCM) usando o pacote de inferência Nyra-TTS/Kitsune-TTS; `start.sh` e `README.md` documentam o runtime externo (pesos e venv em `$HOME/.local/share/airi-local/kitsune-tts`).
+- **Provider portátil** `kitsune-tts` em `packages/provider-inference/src/providers/local/kitsune-tts/`: configuração `baseUrl` (`http://127.0.0.1:8765/`), controles `speed` e `noiseScale`, modelo `nyra-250k`, catálogo de vozes vindo do servidor, validação de URL e conectividade.
+- **Registro**: provider adicionado ao registro portátil, atributos de catálogo (`freeLocal`), testes de runtime matrix/definições e testes unitários do provider.
+- **Página de configurações** `packages/stage-pages/src/pages/settings/providers/speech/kitsune-tts.vue`, com sliders de velocidade/expressividade, validação e playground de voz.
+- **i18n**: chaves do provider em `packages/i18n/src/locales/{pt-BR,en}/settings.yaml`.
+- **Configuração global**: perfil local com provider `kitsune-tts` configurado em `http://127.0.0.1:8765/`, modelo `nyra-250k` e voz `nyra`; serviço de usuário systemd `kitsune-tts.service` habilitado.
+
+### Reversão
+
+- Reverter o commit desta alteração com `git revert <commit>`.
+- Desabilitar/remover o serviço local: `systemctl --user disable --now kitsune-tts.service` e remover `~/.config/systemd/user/kitsune-tts.service`; os dados do runtime ficam em `$HOME/.local/share/airi-local/kitsune-tts`.
+
 ## 2026-12-27 — Migração para o fork local, pt-BR e prompts configuráveis
 
 ### Objetivo

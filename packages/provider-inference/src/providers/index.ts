@@ -56,6 +56,7 @@ import { providerXAI } from './cloud/xai'
 import { providerZai } from './cloud/zai'
 import { providerBrowserWebSpeechApi } from './local/browser-web-speech-api'
 import { providerIndexTtsVllm } from './local/index-tts-vllm'
+import { providerKitsuneTts } from './local/kitsune-tts'
 import { providerLmStudio } from './local/lm-studio'
 import { providerOllama } from './local/ollama'
 import { providerPlayer2Speech } from './local/player2-speech'
@@ -145,6 +146,7 @@ export const portableProviderDefinitions = eraseProviderDefinitions(
   providerZai,
   providerBrowserWebSpeechApi,
   providerIndexTtsVllm,
+  providerKitsuneTts,
   providerLmStudio,
   providerOllama,
   providerPlayer2Speech,

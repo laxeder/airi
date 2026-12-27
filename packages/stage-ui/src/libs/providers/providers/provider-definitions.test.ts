@@ -112,6 +112,7 @@ describe('migrated provider definitions', () => {
       'comet-api-transcription',
       'mimo-audio-transcription',
       'player2-speech',
+      'kitsune-tts',
       'kokoro-local',
       'google-gemini-audio-speech',
       'google-gemini-transcription',
