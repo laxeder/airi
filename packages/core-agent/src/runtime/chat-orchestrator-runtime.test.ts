@@ -2325,3 +2325,40 @@ it('isolates sticker catalogs, providers, and supplements across concurrent and 
     categorization: { speech: 'Reply ' },
   })
 })
+
+it('notifies tool-call-start hooks once per tool call id', async () => {
+  const harness = createHarness()
+  const starts: string[] = []
+  harness.runtime.hooks.onToolCallStart(async (context) => {
+    starts.push(context.turnId)
+  })
+  harness.stream.mockImplementationOnce(async (_model, _provider, _context, options) => {
+    await options?.onStreamEvent?.({ type: 'text-delta', text: 'Vou consultar o tempo. ' })
+    await options?.onStreamEvent?.({ type: 'tool-call-start', toolCallId: 'call-weather', toolName: 'weather' })
+    await options?.onStreamEvent?.({ type: 'tool-call', toolCallId: 'call-weather', toolCallType: 'function', toolName: 'weather', args: '{}' })
+    await options?.onStreamEvent?.({ type: 'tool-result', toolCallId: 'call-weather', result: 'sunny' })
+    await options?.onStreamEvent?.({ type: 'text-delta', text: 'Está ensolarado.' })
+    await options?.onStreamEvent?.({ type: 'finish' })
+  })
+
+  await harness.runtime.ingest('Como está o tempo?', { model: 'gpt-test', chatProvider: provider })
+
+  expect(starts).toEqual(['user-id'])
+})
+
+it('notifies tool-call-start hooks when a provider only emits tool-call', async () => {
+  const harness = createHarness()
+  const starts: string[] = []
+  harness.runtime.hooks.onToolCallStart(async () => {
+    starts.push('started')
+  })
+  harness.stream.mockImplementationOnce(async (_model, _provider, _context, options) => {
+    await options?.onStreamEvent?.({ type: 'tool-call', toolCallId: 'call-weather', toolCallType: 'function', toolName: 'weather', args: '{}' })
+    await options?.onStreamEvent?.({ type: 'tool-result', toolCallId: 'call-weather', result: 'sunny' })
+    await options?.onStreamEvent?.({ type: 'finish' })
+  })
+
+  await harness.runtime.ingest('Clima?', { model: 'gpt-test', chatProvider: provider })
+
+  expect(starts).toEqual(['started'])
+})

@@ -1387,7 +1387,8 @@ pages:
               error: 'The wake word model is not available: {error}'
           end-judge:
             title: End of speech
-            description: After you pause, a chat model reads the transcript and decides if you finished. If you did not finish, AIRI waits 3 more seconds for you to continue.
+            description: After you pause, a chat model reads the transcript and decides if you finished. If you did not finish, AIRI waits 1.8 more seconds for you to continue.
+            requires-streaming: Requires a streaming transcription provider (the current provider only delivers text after speech ends).
             enabled: Check if I finished speaking
             enabled-description: The transcript of each pause is sent to the rewrite model. When this is off, AIRI ends your speech after a short pause.
           rephrase:

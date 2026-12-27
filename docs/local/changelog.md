@@ -2,6 +2,33 @@
 
 Registro das alterações feitas neste fork em relação ao `upstream/main`. A cada mudança relevante, adicione uma entrada no topo com data, objetivo, arquivos principais e forma de reverter.
 
+## 2026-12-27 — STT local em GPU (Whisper large-v3-turbo) e fala sem preâmbulo de ferramenta
+
+### Objetivo
+
+- Reduzir a latência do ciclo de voz: o STT anterior (Speaches CPU, `faster-whisper-small`) descia o modelo após 5 min ociosos, levava ~1,7 s por fala e o app esperava ~4,2 s de silêncio antes de transcrever; a reescrita e o julgamento de fim de fala adicionavam chamadas extras.
+- Evitar que a AIRI fale o preâmbulo de uma rodada que vai chamar ferramenta (ex.: "vou consultar"), que fica obsoleto quando o resultado chega.
+- Mover o STT local para Whisper **large-v3-turbo** com faster-whisper em CUDA, mantendo o endpoint OpenAI-compatible.
+
+### Principais alterações
+
+- **Servidor STT local** (`scripts/local/whisper-stt/server.py` + `start.sh`): FastAPI/uvicorn OpenAI-compatible (`/v1/audio/transcriptions`, `/v1/models`, `/health`) com `faster-whisper` em CUDA (`int8_float16`, fallback CPU), modelo `large-v3-turbo` carregado uma vez e mantido em memória; decode WAV/PCM em numpy e fallback PyAV para outros contêineres; CORS liberado; logs com tempo de transcrição. Serviço systemd de usuário `faster-whisper-stt.service`; runtime fora do repo em `~/.local/share/airi-local/whisper-stt`.
+- **Endpointing** (`packages/stage-ui/src/stores/voice.ts`, `modules/hearing.ts`): `supportsInterimTranscription` identifica provedores com saída em streaming; o juiz de fim de fala só roda quando há transcrição interina (com STT em lote o texto pausado é vazio), e a espera de silêncio cai de `pauseMs + graceMs = 4,2 s` para ~`1,0 s` (grace 1,8 s apenas com streaming).
+- **UI de Audição** (`packages/stage-pages/src/pages/settings/modules/hearing/index.vue`): checkbox de fim de fala desabilitado com aviso quando o provedor não é streaming.
+- **Fala com ferramentas** (`packages/core-agent` hooks + `stage-ui`): novo hook `onToolCallStart` emitido em `tool-call-start` (e como fallback em `tool-call`); `VoiceStore.restartSpeech` cancela a fala enfileirada da rodada atual e abre um novo produtor para a resposta final; `Stage.vue` registra o hook. Assim o preâmbulo antes da ferramenta não é falado (ou é interrompido antes de tocar) e apenas o resultado final é sintetizado.
+- **i18n**: textos de fim de fala ajustados (pt-BR/en) para o novo tempo e aviso de streaming.
+- **Perfil local**: STT ativo atualizado para `large-v3-turbo`; `rephraseEnabled` e `endJudgeEnabled` desligados para o provedor em lote.
+
+### Validação
+
+- Servidor novo: `/health` reporta `large-v3-turbo` em CUDA; fala de 5,45 s transcrita em **~0,57 s** (modelo quente ~0,32 s) contra ~1,7 s do Speaches CPU; teste direto retornou `"Olá, tudo bem, qual é a previsão do tempo para amanhã em São Paulo?"`.
+- `core-agent` build/typecheck OK; testes novos de `onToolCallStart` passam (os 3 testes de prompt em inglês já falham por causa do fallback pt-BR). `stage-ui`/`stage-pages` typecheck OK; teste browser `restarts speech after a tool call and keeps the final answer speakable` passou; eslint sem erros.
+- Serviço `faster-whisper-stt` habilitado/ativo em `127.0.0.1:8000`; container `whisper-stt` parado e com restart desabilitado.
+
+### Reversão
+
+- `git revert <commit>` e reativar o container antigo (`docker update --restart=unless-stopped whisper-stt && docker start whisper-stt`), parando `systemctl --user disable --now faster-whisper-stt.service`. O runtime/modelo fora do repo pode ser removido de `~/.local/share/airi-local/whisper-stt`.
+
 ## 2026-12-27 — Velocidade da fala visível na página Fala
 
 ### Objetivo

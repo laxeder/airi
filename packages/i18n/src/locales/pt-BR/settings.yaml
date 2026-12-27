@@ -1337,7 +1337,8 @@ pages:
               error: 'O modelo de palavras de ativação não está disponível: {error}'
           end-judge:
             title: Fim da fala
-            description: Após você pausar, um modelo de chat lê a transcrição e decide se você terminou. Se você não terminou, o AIRI espera mais 3 segundos para você continuar.
+            description: Após você pausar, um modelo de chat lê a transcrição e decide se você terminou. Se você não terminou, o AIRI espera mais 1,8 segundo para você continuar.
+            requires-streaming: Requer um provedor de transcrição em streaming (o provedor atual só entrega o texto depois que a fala termina).
             enabled: Verificar se terminei de falar
             enabled-description: A transcrição de cada pausa é enviada ao modelo de reescrita. Quando isso estiver desligado, o AIRI encerra sua fala após uma breve pausa.
           rephrase:

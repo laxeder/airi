@@ -51,7 +51,7 @@ const VOICE_REPHRASE_TIMEOUT_MS = 10_000
  * - `graceMs`: with the end judge, the silence limit grows by this much, so a speaker can stop to think.
  *   The judge ends a finished message at the pause, so only an unfinished or unjudged message waits for the grace.
  */
-const VOICE_END_SILENCE = { pauseMs: 1200, graceMs: 3000 } as const
+const VOICE_END_SILENCE = { pauseMs: 1000, graceMs: 1800 } as const
 
 /** Application wiring owns presentation and durable chat adapters. The controller owns voice lifecycles. */
 export const useVoiceStore = defineStore('voice', () => {
@@ -155,9 +155,13 @@ export const useVoiceStore = defineStore('voice', () => {
     }),
     { onError: event => report(event.error) },
   )
+  // A batch transcriber publishes no text until the utterance ends, so a paused transcript is always empty.
+  // The judge only shortens the wait when the provider streams interim text.
+  const endJudgeEnabled = () => hearing.endJudgeEnabled && hearing.supportsInterimTranscription
+
   const { judge } = useVoiceEndJudge()
   controller.use(
-    createVoiceEndJudgePlugin({ enabled: () => hearing.endJudgeEnabled, judge, pauseMs: VOICE_END_SILENCE.pauseMs }),
+    createVoiceEndJudgePlugin({ enabled: endJudgeEnabled, judge, pauseMs: VOICE_END_SILENCE.pauseMs }),
     { grants: ['input-control'], onError: event => report(event.error) },
   )
 
@@ -307,6 +311,19 @@ export const useVoiceStore = defineStore('voice', () => {
 
   function getSpeech(turn: TurnRef) {
     return responses.get(turnKey(turn))?.speech
+  }
+
+  /**
+   * Drops queued speech of the current round and opens a fresh producer for the answer that follows a tool call.
+   * Preamble text before a tool call is stale by the time the tool returns, so it is cancelled before playback.
+   */
+  function restartSpeech(turn: TurnRef) {
+    const entry = responses.get(turnKey(turn))
+    if (!entry || entry.response.closed)
+      return undefined
+    entry.speech?.cancel('Tool call started')
+    entry.speech = entry.response.openSpeech({ purpose: 'answer' })
+    return entry.speech
   }
 
   async function finishResponse(turn: TurnRef) {
@@ -636,7 +653,7 @@ export const useVoiceStore = defineStore('voice', () => {
       // A capture lease, for example a voiceprint enrollment, records speech that can contain a wake word. It must not start an input.
       // A muted call also stops here, which cancels the speech that it was capturing.
       enabled: () => !voiceMessages.isRecording && !captureLease.held && (!callActive.value || !callMuted.value),
-      silenceMs: () => hearing.endJudgeEnabled ? VOICE_END_SILENCE.pauseMs + VOICE_END_SILENCE.graceMs : VOICE_END_SILENCE.pauseMs,
+      silenceMs: () => endJudgeEnabled() ? VOICE_END_SILENCE.pauseMs + VOICE_END_SILENCE.graceMs : VOICE_END_SILENCE.pauseMs,
       // Automatic barge-in requires platform echo cancellation or an external echo classifier.
       acceptSpeech: options.acceptSpeech ?? (async () => !speaking.nowSpeaking || devices.source.echoCancellation),
       // Wake word mode returns no target, so VAD alone cannot start an input. A wake supplies its own target.
@@ -748,5 +765,5 @@ export const useVoiceStore = defineStore('voice', () => {
     void stopListening()
   })
 
-  return { controller, state, transcript, error, drafts, activeTurns, callActive, callMuted, startCall, endCall, setCallMuted, beginInput, beginManual, endInput, cancelInput, sendDraft, discardDraft, startResponse, getSpeech, finishResponse, interrupt, connectOutput, connectSpeechNode, connectTools, startListening, stopListening, resolveWakeTarget }
+  return { controller, state, transcript, error, drafts, activeTurns, callActive, callMuted, startCall, endCall, setCallMuted, beginInput, beginManual, endInput, cancelInput, sendDraft, discardDraft, startResponse, getSpeech, restartSpeech, finishResponse, interrupt, connectOutput, connectSpeechNode, connectTools, startListening, stopListening, resolveWakeTarget }
 })

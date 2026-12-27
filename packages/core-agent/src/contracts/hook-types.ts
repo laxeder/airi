@@ -21,6 +21,7 @@ export interface ChatHookRegistry {
   onAfterSend: (cb: (message: string, context: ChatStreamEventContext) => Promise<void>) => () => void
   onTokenLiteral: (cb: (literal: string, context: ChatStreamEventContext) => Promise<void>) => () => void
   onTokenSpecial: (cb: (special: string, context: ChatStreamEventContext) => Promise<void>) => () => void
+  onToolCallStart: (cb: (context: ChatStreamEventContext) => Promise<void>) => () => void
   onStreamEnd: (cb: (context: ChatStreamEventContext) => Promise<void>) => () => void
   onAssistantResponseEnd: (cb: (message: string, context: ChatStreamEventContext) => Promise<void>) => () => void
   onAssistantMessage: (cb: (message: StreamingAssistantMessage, messageText: string, context: ChatStreamEventContext) => Promise<void>) => () => void
@@ -31,6 +32,7 @@ export interface ChatHookRegistry {
   emitAfterSendHooks: (message: string, context: ChatStreamEventContext) => Promise<void>
   emitTokenLiteralHooks: (literal: string, context: ChatStreamEventContext) => Promise<void>
   emitTokenSpecialHooks: (special: string, context: ChatStreamEventContext) => Promise<void>
+  emitToolCallStartHooks: (context: ChatStreamEventContext) => Promise<void>
   emitStreamEndHooks: (context: ChatStreamEventContext) => Promise<void>
   emitAssistantResponseEndHooks: (message: string, context: ChatStreamEventContext) => Promise<void>
   emitAssistantMessageHooks: (message: StreamingAssistantMessage, messageText: string, context: ChatStreamEventContext) => Promise<void>
@@ -48,6 +50,7 @@ export interface AgentHookRegistry<TContext, TAssistantMessage, TToolCall> {
   onAfterSend: (cb: (message: string, context: TContext) => Promise<void>) => HookUnsubscribe
   onTokenLiteral: (cb: (literal: string, context: TContext) => Promise<void>) => HookUnsubscribe
   onTokenSpecial: (cb: (special: string, context: TContext) => Promise<void>) => HookUnsubscribe
+  onToolCallStart: (cb: (context: TContext) => Promise<void>) => HookUnsubscribe
   onStreamEnd: (cb: (context: TContext) => Promise<void>) => HookUnsubscribe
   onAssistantResponseEnd: (cb: (message: string, context: TContext) => Promise<void>) => HookUnsubscribe
   onAssistantMessage: (cb: (message: TAssistantMessage, messageText: string, context: TContext) => Promise<void>) => HookUnsubscribe
@@ -59,6 +62,7 @@ export interface AgentHookRegistry<TContext, TAssistantMessage, TToolCall> {
   emitAfterSendHooks: (message: string, context: TContext) => Promise<void>
   emitTokenLiteralHooks: (literal: string, context: TContext) => Promise<void>
   emitTokenSpecialHooks: (special: string, context: TContext) => Promise<void>
+  emitToolCallStartHooks: (context: TContext) => Promise<void>
   emitStreamEndHooks: (context: TContext) => Promise<void>
   emitAssistantResponseEndHooks: (message: string, context: TContext) => Promise<void>
   emitAssistantMessageHooks: (message: TAssistantMessage, messageText: string, context: TContext) => Promise<void>

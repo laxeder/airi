@@ -47,12 +47,13 @@ Se o merge na `local` gerar conflito, resolva na `local` e commite normalmente. 
 
 - **TTS local**: Kitsune-TTS/Nyra-TTS nativo do AIRI em `http://127.0.0.1:8765/` (serviço `kitsune-tts`, provider **Kitsune TTS (Local)**, modelos `nyra-250k` (voz `nyra`) e `kitsune-v1` (vozes `emilia`, `frieren`, `zerotwo`, `violet`, `hiro`), pt-BR). Implementação/servidor em `scripts/local/kitsune-tts/`.
 - **TTS local alternativo**: Kokoro-FastAPI em `http://127.0.0.1:8880/v1/` (container `kokoro-tts`), vozes pt-BR `pf_dora`, `pm_alex`, `pm_santa`, via provider **OpenAI Compatible**.
-- **STT local**: Speaches/Whisper em `http://127.0.0.1:8000/v1/` (container `whisper-stt`), modelo `Systran/faster-whisper-small`.
+- **STT local**: faster-whisper com **Whisper large-v3-turbo** em CUDA em `http://127.0.0.1:8000/v1/` (serviço `faster-whisper-stt`, implementação em `scripts/local/whisper-stt/`), modelo `large-v3-turbo`, pt-BR; runtime (venv, bibliotecas CUDA e pesos) em `~/.local/share/airi-local/whisper-stt`. O container Speaches antigo (`whisper-stt`) ficou parado como fallback.
 - **Catálogo online de modelos**: em Configurações → Biblioteca de modelos → **Catálogo online** (também no seletor de modelo), ~50 opções entre VRM e Live2D, com busca, filtros de categoria/formato/tags e fonte remota automática (`uviapp/uvi-avatars`); os arquivos só são baixados ao clicar em **Instalar** e nenhum binário fica no repositório. Metadados/URLs em `packages/stage-ui/src/libs/display-model-catalog.ts`.
 
 - **LLM local**: Ollama `gemma4:e2b` com `num_ctx 131072` em `http://127.0.0.1:11434/`.
-- No AIRI, use o provider **Kitsune TTS (Local)** para o TTS nativo; o provider **OpenAI Compatible** continua disponível para TTS (Kokoro) e STT (Speaches). As Base URLs devem terminar com `/`.
-- O Speaches precisa de CORS liberado para a origem do app (`ALLOW_ORIGINS`), por exemplo `["http://localhost:5173","http://127.0.0.1:5173"]`.
+- No AIRI, use o provider **Kitsune TTS (Local)** para o TTS nativo; o provider **OpenAI Compatible** continua disponível para TTS (Kokoro) e STT (`faster-whisper`, modelo `large-v3-turbo`). As Base URLs devem terminar com `/`.
+- O servidor local de STT libera CORS para as origens do app (`http://localhost:5173`, `http://127.0.0.1:5173` etc.).
+- Para menor latência com STT em lote (não-streaming), deixe **Fim da fala** desligado (ou use um provedor com transcrição em streaming) e **Reescrita da transcrição** desligada; o AIRI encerra a fala após ~1s de silêncio.
 
 ### Correções locais herdadas
 

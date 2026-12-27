@@ -901,6 +901,7 @@ export function createChatOrchestratorRuntime(deps: ChatOrchestratorRuntimeDeps)
     const openContentCalls = new Set<string>()
     // The calls of other tools that the model started, by id, until their slices join the reply.
     const startedCalls = new Map<string, string>()
+    const announcedToolCalls = new Set<string>()
 
     function markStartedCalls() {
       if (startedCalls.size)
@@ -1300,6 +1301,11 @@ export function createChatOrchestratorRuntime(deps: ChatOrchestratorRuntimeDeps)
               updateStream(sessionId, buildingMessage)
               break
             case 'tool-call-start': {
+              if (!announcedToolCalls.has(event.toolCallId)) {
+                announcedToolCalls.add(event.toolCallId)
+                // Run the first synchronous part of speech hooks before the call is queued, without yielding to later text.
+                void hooks.emitToolCallStartHooks(streamingMessageContext).catch(error => console.error('Tool call start hook failed:', error))
+              }
               const content = deps.toolContents?.[event.toolName]
               if (content) {
                 openContentCalls.add(event.toolCallId)
@@ -1313,6 +1319,11 @@ export function createChatOrchestratorRuntime(deps: ChatOrchestratorRuntimeDeps)
               break
             }
             case 'tool-call': {
+              if (!announcedToolCalls.has(event.toolCallId)) {
+                announcedToolCalls.add(event.toolCallId)
+                // Run the first synchronous part of speech hooks before the call is queued, without yielding to later text.
+                void hooks.emitToolCallStartHooks(streamingMessageContext).catch(error => console.error('Tool call start hook failed:', error))
+              }
               const content = deps.toolContents?.[event.toolName]
               if (content) {
                 // The content joins when the result arrives, after the flush, so the text before the call stays in front of it.

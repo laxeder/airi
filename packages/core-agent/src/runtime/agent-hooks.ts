@@ -10,6 +10,7 @@ export function createChatHooks(): ChatHookRegistry {
   const onAfterSendHooks: Array<(message: string, context: ChatStreamEventContext) => Promise<void>> = []
   const onTokenLiteralHooks: Array<(literal: string, context: ChatStreamEventContext) => Promise<void>> = []
   const onTokenSpecialHooks: Array<(special: string, context: ChatStreamEventContext) => Promise<void>> = []
+  const onToolCallStartHooks: Array<(context: ChatStreamEventContext) => Promise<void>> = []
   const onStreamEndHooks: Array<(context: ChatStreamEventContext) => Promise<void>> = []
   const onAssistantResponseEndHooks: Array<(message: string, context: ChatStreamEventContext) => Promise<void>> = []
   const onAssistantMessageHooks: Array<(message: StreamingAssistantMessage, messageText: string, context: ChatStreamEventContext) => Promise<void>> = []
@@ -87,6 +88,15 @@ export function createChatHooks(): ChatHookRegistry {
     }
   }
 
+  function onToolCallStart(cb: (context: ChatStreamEventContext) => Promise<void>) {
+    onToolCallStartHooks.push(cb)
+    return () => {
+      const index = onToolCallStartHooks.indexOf(cb)
+      if (index >= 0)
+        onToolCallStartHooks.splice(index, 1)
+    }
+  }
+
   function onStreamEnd(cb: (context: ChatStreamEventContext) => Promise<void>) {
     onStreamEndHooks.push(cb)
     return () => {
@@ -132,6 +142,8 @@ export function createChatHooks(): ChatHookRegistry {
     onAfterSendHooks.length = 0
     onTokenLiteralHooks.length = 0
     onTokenSpecialHooks.length = 0
+    onToolCallStartHooks.length = 0
+    onToolCallStartHooks.length = 0
     onStreamEndHooks.length = 0
     onAssistantResponseEndHooks.length = 0
     onAssistantMessageHooks.length = 0
@@ -178,6 +190,11 @@ export function createChatHooks(): ChatHookRegistry {
       await hook(special, context)
   }
 
+  async function emitToolCallStartHooks(context: ChatStreamEventContext) {
+    for (const hook of onToolCallStartHooks)
+      await hook(context)
+  }
+
   async function emitStreamEndHooks(context: ChatStreamEventContext) {
     for (const hook of onStreamEndHooks)
       await hook(context)
@@ -209,6 +226,7 @@ export function createChatHooks(): ChatHookRegistry {
     onAfterSend,
     onTokenLiteral,
     onTokenSpecial,
+    onToolCallStart,
     onStreamEnd,
     onAssistantResponseEnd,
     onAssistantMessage,
@@ -219,6 +237,7 @@ export function createChatHooks(): ChatHookRegistry {
     emitAfterSendHooks,
     emitTokenLiteralHooks,
     emitTokenSpecialHooks,
+    emitToolCallStartHooks,
     emitStreamEndHooks,
     emitAssistantResponseEndHooks,
     emitAssistantMessageHooks,
@@ -234,6 +253,7 @@ export function createAgentHooks<TContext, TAssistantMessage, TToolCall>(): Agen
   const onAfterSendHooks: Array<(message: string, context: TContext) => Promise<void>> = []
   const onTokenLiteralHooks: Array<(literal: string, context: TContext) => Promise<void>> = []
   const onTokenSpecialHooks: Array<(special: string, context: TContext) => Promise<void>> = []
+  const onToolCallStartHooks: Array<(context: TContext) => Promise<void>> = []
   const onStreamEndHooks: Array<(context: TContext) => Promise<void>> = []
   const onAssistantResponseEndHooks: Array<(message: string, context: TContext) => Promise<void>> = []
   const onAssistantMessageHooks: Array<(message: TAssistantMessage, messageText: string, context: TContext) => Promise<void>> = []
@@ -273,6 +293,7 @@ export function createAgentHooks<TContext, TAssistantMessage, TToolCall>(): Agen
     onAfterSend: cb => createSubscribe(onAfterSendHooks, cb),
     onTokenLiteral: cb => createSubscribe(onTokenLiteralHooks, cb),
     onTokenSpecial: cb => createSubscribe(onTokenSpecialHooks, cb),
+    onToolCallStart: cb => createSubscribe(onToolCallStartHooks, cb),
     onStreamEnd: cb => createSubscribe(onStreamEndHooks, cb),
     onAssistantResponseEnd: cb => createSubscribe(onAssistantResponseEndHooks, cb),
     onAssistantMessage: cb => createSubscribe(onAssistantMessageHooks, cb),
@@ -284,6 +305,7 @@ export function createAgentHooks<TContext, TAssistantMessage, TToolCall>(): Agen
     emitAfterSendHooks: (message, context) => emitHooks(onAfterSendHooks, message, context),
     emitTokenLiteralHooks: (literal, context) => emitHooks(onTokenLiteralHooks, literal, context),
     emitTokenSpecialHooks: (special, context) => emitHooks(onTokenSpecialHooks, special, context),
+    emitToolCallStartHooks: context => emitHooks(onToolCallStartHooks, context),
     emitStreamEndHooks: context => emitHooks(onStreamEndHooks, context),
     emitAssistantResponseEndHooks: (message, context) => emitHooks(onAssistantResponseEndHooks, message, context),
     emitAssistantMessageHooks: (message, messageText, context) => emitHooks(onAssistantMessageHooks, message, messageText, context),

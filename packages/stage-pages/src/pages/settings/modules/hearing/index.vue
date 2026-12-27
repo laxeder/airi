@@ -130,9 +130,16 @@ const pages = computed(() => [
           </div>
           <FieldCheckbox
             v-model="endJudgeEnabled"
+            :disabled="!hearingStore.supportsInterimTranscription"
             :label="t('settings.pages.modules.hearing.sections.section.end-judge.enabled')"
             :description="t('settings.pages.modules.hearing.sections.section.end-judge.enabled-description')"
           />
+          <p
+            v-if="!hearingStore.supportsInterimTranscription"
+            :class="['text-xs text-amber-600 dark:text-amber-400']"
+          >
+            {{ t('settings.pages.modules.hearing.sections.section.end-judge.requires-streaming') }}
+          </p>
         </div>
 
         <div :class="['border-t border-neutral-200 pt-4 dark:border-neutral-700', 'flex flex-col gap-4']">

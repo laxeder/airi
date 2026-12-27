@@ -409,6 +409,16 @@ export const useHearingStore = defineStore('hearing-store', () => {
     return providersStore.getModelsForProvider(activeTranscriptionProvider.value)
   })
 
+  /** Providers that stream interim text make the paused transcript available before the input ends. */
+  const supportsInterimTranscription = computed(() => {
+    const providerId = activeTranscriptionProvider.value
+    if (!providerId)
+      return false
+    if (providerId === 'browser-web-speech-api')
+      return true
+    return providersStore.getTranscriptionFeatures(providerId).supportsStreamOutput
+  })
+
   const isLoadingActiveProviderModels = computed(() => {
     return providersStore.isLoadingModels[activeTranscriptionProvider.value] || false
   })
@@ -756,6 +766,7 @@ export const useHearingStore = defineStore('hearing-store', () => {
     verboseJsonNotSupported,
 
     supportsModelListing,
+    supportsInterimTranscription,
     providerModels,
     isLoadingActiveProviderModels,
     activeProviderModelError,
