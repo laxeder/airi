@@ -8,6 +8,7 @@ export interface KitsuneVoice {
   id: string
   language?: string
   languages?: Array<{ code: string, title?: string }>
+  model?: string
   name?: string
 }
 
@@ -24,6 +25,7 @@ export interface KitsuneHealth {
 
 export interface KitsuneSpeechOptions {
   input: string
+  model?: string
   noiseScale?: number
   signal?: AbortSignal
   speed?: number
@@ -97,7 +99,7 @@ export async function synthesizeKitsuneSpeech(
 ): Promise<ArrayBuffer> {
   const body = {
     input: options.input,
-    model: 'nyra-250k',
+    model: options.model ?? 'nyra-250k',
     noise_scale: options.noiseScale ?? 0.667,
     response_format: 'wav',
     speed: options.speed ?? 1,
@@ -128,6 +130,7 @@ export function toKitsuneVoiceInfo(voice: KitsuneVoice, providerId: string): Voi
     provider: providerId,
     description: voice.description,
     gender: voice.gender,
+    compatibleModels: voice.model ? [voice.model] : undefined,
     languages,
   }
 }

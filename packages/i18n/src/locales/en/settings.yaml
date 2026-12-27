@@ -2755,7 +2755,7 @@ pages:
             error-missing-api-key: Please enter an API key to test the voice.
         title: ElevenLabs
       kitsune-tts:
-        description: Local Kitsune-TTS engine with the Nyra voice in Brazilian Portuguese.
+        description: Local Kitsune-TTS engine with Nyra and the Kitsune V1 voices (Emilia, Frieren, Zero Two, Violet and Hiro) in Brazilian Portuguese.
         fields:
           field:
             noise-scale:

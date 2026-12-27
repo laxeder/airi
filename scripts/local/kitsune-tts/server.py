@@ -9,6 +9,10 @@ The server exposes a small OpenAI-compatible speech API used by the AIRI
 - ``GET /voices`` and ``GET /v1/voices``
 - ``POST /v1/audio/speech`` (``response_format``: ``wav`` or ``pcm``)
 
+It can load more than one checkpoint at once. By default it loads the Nyra-TTS
+voice (``nyra-250k``) and the multi-speaker Kitsune-TTS V1 checkpoint
+(``kitsune-v1`` with Emilia, Frieren, Zero Two, Violet and Hiro).
+
 The model, repository and Python environment live outside the AIRI checkout so
 that weights and virtual environments are never committed.
 """
@@ -23,6 +27,7 @@ import sys
 import threading
 import time
 import wave
+from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -59,32 +64,131 @@ def _wav_bytes(audio: np.ndarray, sample_rate: int) -> bytes:
     return output.getvalue()
 
 
-class KitsuneServer(ThreadingHTTPServer):
-    daemon_threads = True
+VOICE_LABELS = {
+    "nyra": {
+        "name": "Nyra",
+        "gender": "female",
+        "description": "Voz Nyra — Kitsune-TTS (pt-BR)",
+    },
+    "emilia": {
+        "name": "Emilia",
+        "gender": "female",
+        "description": "Emilia — voz suave, doce e gentil",
+    },
+    "frieren": {
+        "name": "Frieren",
+        "gender": "female",
+        "description": "Frieren — voz calma, serena e estável",
+    },
+    "zerotwo": {
+        "name": "Zero Two",
+        "gender": "female",
+        "description": "Zero Two — voz energética, provocadora e brincalhona",
+    },
+    "violet": {
+        "name": "Violet",
+        "gender": "female",
+        "description": "Violet — voz formal, disciplinada e expressiva",
+    },
+    "hiro": {
+        "name": "Hiro",
+        "gender": "male",
+        "description": "Hiro — voz jovem e calma (masculina)",
+    },
+}
 
-    def __init__(self, address: tuple[str, int], synthesizer: Any, *, model_id: str):
-        super().__init__(address, KitsuneRequestHandler)
-        self.synthesizer = synthesizer
-        self.model_id = model_id
-        self.inference_lock = threading.Lock()
-        self.started_at = int(time.time())
-        speakers = synthesizer.list_speakers() or ["nyra"]
-        self.voices = [_voice_info(speaker) for speaker in speakers]
 
-
-def _voice_info(voice_id: str) -> dict[str, Any]:
-    labels = {
-        "nyra": {"name": "Nyra", "gender": "female"},
-    }
-    label = labels.get(voice_id, {"name": voice_id.capitalize(), "gender": "female"})
+def _voice_info(voice_id: str, model_id: str) -> dict[str, Any]:
+    label = VOICE_LABELS.get(voice_id, {"name": voice_id.capitalize(), "gender": "female", "description": voice_id})
     return {
         "id": voice_id,
         "name": label["name"],
-        "description": "Voz Nyra — Kitsune-TTS (pt-BR)" if voice_id == "nyra" else label["name"],
+        "description": label["description"],
         "gender": label["gender"],
         "language": "pt-BR",
         "languages": [{"code": "pt-BR", "title": "Português (Brasil)"}],
+        "model": model_id,
     }
+
+
+@dataclass
+class LoadedModel:
+    model_id: str
+    checkpoint: Path
+    synthesizer: Any
+    voices: list[dict[str, Any]]
+
+    @property
+    def sample_rate(self) -> int:
+        return int(self.synthesizer.sample_rate)
+
+    @property
+    def device(self) -> str:
+        return str(getattr(self.synthesizer, "device", "cpu"))
+
+    @property
+    def fast_cpu(self) -> bool:
+        return bool(getattr(self.synthesizer, "fast_cpu", False))
+
+    def as_payload(self) -> dict[str, Any]:
+        return {
+            "id": self.model_id,
+            "model": self.model_id,
+            "checkpoint": self.checkpoint.name,
+            "sample_rate": self.sample_rate,
+            "speakers": [voice["id"] for voice in self.voices],
+            "voices": self.voices,
+            "device": self.device,
+            "fast_cpu": self.fast_cpu,
+        }
+
+
+class KitsuneServer(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def __init__(self, address: tuple[str, int], models: list[LoadedModel]):
+        if not models:
+            raise ValueError("At least one Kitsune-TTS model must be loaded")
+        super().__init__(address, KitsuneRequestHandler)
+        self.models = {model.model_id: model for model in models}
+        self.model_order = [model.model_id for model in models]
+        self.voices = [voice for model in models for voice in model.voices]
+        self.voice_models = {voice["id"]: voice["model"] for voice in self.voices}
+        self.inference_lock = threading.Lock()
+        self.started_at = int(time.time())
+
+    def resolve_model_and_voice(self, requested_model: str, requested_voice: str) -> tuple[LoadedModel, str]:
+        model_id = requested_model.strip().lower()
+        voice = requested_voice.strip().lower()
+
+        if model_id in self.models:
+            model = self.models[model_id]
+            available = [item["id"] for item in model.voices]
+            if not voice:
+                voice = available[0]
+            if voice not in available:
+                raise ValueError(
+                    f"Voice '{voice}' is not available in model '{model_id}'. "
+                    f"Available: {', '.join(available)}"
+                )
+            return model, voice
+
+        # OpenAI-compatible clients can send a generic model name such as
+        # "tts-1"; the voice uniquely identifies the loaded model in that case.
+        if voice:
+            owner = self.voice_models.get(voice)
+            if owner:
+                return self.models[owner], voice
+            raise ValueError(
+                f"Unknown voice '{voice}'. Available: {', '.join(self.voice_models)}"
+            )
+
+        if model_id:
+            available = ", ".join(self.model_order)
+            raise ValueError(f"Unknown model '{requested_model}'. Available: {available}")
+
+        first = self.models[self.model_order[0]]
+        return first, first.voices[0]["id"]
 
 
 class KitsuneRequestHandler(BaseHTTPRequestHandler):
@@ -116,19 +220,21 @@ class KitsuneRequestHandler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         path = self.path.split("?", 1)[0].rstrip("/") or "/"
-        synthesizer = self.server.synthesizer
+        models = [self.server.models[model_id] for model_id in self.server.model_order]
+        first = models[0]
 
         if path in ("/", "/health", "/v1/health"):
             self._send_json(200, {
                 "status": "ok",
                 "engine": "kitsune-tts",
-                "model": self.server.model_id,
-                "sample_rate": synthesizer.sample_rate,
+                "model": first.model_id,
+                "models": [model.as_payload() for model in models],
+                "sample_rate": first.sample_rate,
                 "speakers": [voice["id"] for voice in self.server.voices],
                 "voices": self.server.voices,
                 "backend": "torch",
-                "device": str(getattr(synthesizer, "device", "cpu")),
-                "fast_cpu": bool(getattr(synthesizer, "fast_cpu", False)),
+                "device": first.device,
+                "fast_cpu": first.fast_cpu,
             })
             return
 
@@ -136,11 +242,13 @@ class KitsuneRequestHandler(BaseHTTPRequestHandler):
             self._send_json(200, {
                 "object": "list",
                 "data": [{
-                    "id": self.server.model_id,
+                    "id": model.model_id,
                     "object": "model",
                     "created": self.server.started_at,
                     "owned_by": "local",
-                }],
+                    "name": "Nyra TTS (Kitsune-TTS)" if model.model_id == "nyra-250k" else "Kitsune TTS V1",
+                    "voices": [voice["id"] for voice in model.voices],
+                } for model in models],
             })
             return
 
@@ -177,11 +285,10 @@ class KitsuneRequestHandler(BaseHTTPRequestHandler):
             if not input_text:
                 raise ValueError("'input' must not be empty")
 
-            synthesizer = self.server.synthesizer
-            speakers = [voice["id"] for voice in self.server.voices]
-            voice = str(body.get("voice", body.get("speaker", speakers[0]))).strip().lower()
-            if voice not in speakers:
-                raise ValueError(f"Unknown voice '{voice}'. Available: {', '.join(speakers)}")
+            requested_model = str(body.get("model", ""))
+            requested_voice = str(body.get("voice", body.get("speaker", "")))
+            model, voice = self.server.resolve_model_and_voice(requested_model, requested_voice)
+            synthesizer = model.synthesizer
 
             speed = _float_option(body, "speed", 1.0)
             if speed <= 0:
@@ -207,7 +314,7 @@ class KitsuneRequestHandler(BaseHTTPRequestHandler):
                 pcm = (np.clip(audio, -1.0, 1.0) * 32767).astype("<i2")
                 self._send_bytes(200, pcm.tobytes(), "audio/pcm")
             else:
-                self._send_bytes(200, _wav_bytes(audio, synthesizer.sample_rate), "audio/wav")
+                self._send_bytes(200, _wav_bytes(audio, model.sample_rate), "audio/wav")
         except ValueError as error:
             self._send_json(400, {"error": str(error)})
         except Exception as error:
@@ -225,7 +332,18 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--config", type=Path, default=Path(os.environ.get("KITSUNE_TTS_CONFIG", runtime / "weights/config.json")))
     parser.add_argument("--device", default=os.environ.get("KITSUNE_TTS_DEVICE", "cpu"))
     parser.add_argument("--no-fast-cpu", action="store_true", default=os.environ.get("KITSUNE_TTS_FAST_CPU", "1") == "0")
-    parser.add_argument("--model-id", default=os.environ.get("KITSUNE_TTS_MODEL_ID", ""))
+    parser.add_argument("--model-id", default=os.environ.get("KITSUNE_TTS_MODEL_ID", "nyra-250k"))
+    parser.add_argument(
+        "--kitsune-checkpoint",
+        type=Path,
+        default=Path(os.environ.get("KITSUNE_TTS_KITSUNE_CHECKPOINT", runtime / "weights/kitsune/latest_model_fp16.pth")),
+    )
+    parser.add_argument(
+        "--kitsune-config",
+        type=Path,
+        default=Path(os.environ.get("KITSUNE_TTS_KITSUNE_CONFIG", runtime / "weights/kitsune/model_config.json")),
+    )
+    parser.add_argument("--kitsune-model-id", default=os.environ.get("KITSUNE_TTS_KITSUNE_MODEL_ID", "kitsune-v1"))
     return parser.parse_args()
 
 
@@ -238,6 +356,16 @@ def main() -> int:
         print(f"Model files not found: {args.checkpoint} / {args.config}", file=sys.stderr)
         return 1
 
+    specs: list[tuple[str, Path, Path]] = [(args.model_id, args.checkpoint, args.config)]
+    if args.kitsune_checkpoint.is_file() and args.kitsune_config.is_file():
+        specs.append((args.kitsune_model_id, args.kitsune_checkpoint, args.kitsune_config))
+    else:
+        print(
+            f"Kitsune-TTS V1 files not found at {args.kitsune_checkpoint} / {args.kitsune_config}; "
+            "serving only the Nyra voice.",
+            file=sys.stderr,
+        )
+
     import espeakng_loader
 
     os.environ.setdefault("PHONEMIZER_ESPEAK_LIBRARY", espeakng_loader.get_library_path())
@@ -246,22 +374,34 @@ def main() -> int:
 
     from kitsune import KitsuneSynthesizer
 
-    model_id = args.model_id or args.checkpoint.stem
-    print(
-        f"Loading Kitsune-TTS model {args.checkpoint.name} on {args.device} "
-        f"(fast_cpu={not args.no_fast_cpu})...",
-        flush=True,
+    loaded: list[LoadedModel] = []
+    for model_id, checkpoint, config in specs:
+        print(
+            f"Loading Kitsune-TTS model {checkpoint.name} as '{model_id}' on {args.device} "
+            f"(fast_cpu={not args.no_fast_cpu})...",
+            flush=True,
+        )
+        synthesizer = KitsuneSynthesizer(
+            checkpoint=str(checkpoint),
+            config=str(config),
+            device=args.device,
+            fast_cpu=not args.no_fast_cpu,
+        )
+        speakers = synthesizer.list_speakers() or [model_id]
+        loaded.append(LoadedModel(
+            model_id=model_id,
+            checkpoint=checkpoint,
+            synthesizer=synthesizer,
+            voices=[_voice_info(speaker, model_id) for speaker in speakers],
+        ))
+
+    server = KitsuneServer((args.host, args.port), loaded)
+    summaries = ", ".join(
+        f"{model_id}={', '.join(voice['id'] for voice in model.voices)}"
+        for model_id, model in server.models.items()
     )
-    synthesizer = KitsuneSynthesizer(
-        checkpoint=str(args.checkpoint),
-        config=str(args.config),
-        device=args.device,
-        fast_cpu=not args.no_fast_cpu,
-    )
-    server = KitsuneServer((args.host, args.port), synthesizer, model_id=model_id)
     print(
-        f"Kitsune-TTS listening on http://{args.host}:{args.port}/ "
-        f"(voices: {', '.join(voice['id'] for voice in server.voices)})",
+        f"Kitsune-TTS listening on http://{args.host}:{args.port}/ ({summaries})",
         flush=True,
     )
     try:

@@ -42,9 +42,11 @@ async function handleGenerateSpeech(input: string, voiceId: string) {
     throw new Error('Failed to initialize speech provider')
 
   const config = providerStore.getProviderConfig(providerId)
+  const selectedVoice = availableVoices.value.find(voice => voice.id === voiceId)
+  const model = selectedVoice?.compatibleModels?.[0] ?? defaultModel
   return await speechStore.speech(
     provider,
-    defaultModel,
+    model,
     input,
     voiceId,
     { ...config },

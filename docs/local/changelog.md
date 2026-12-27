@@ -18,6 +18,13 @@ Registro das alterações feitas neste fork em relação ao `upstream/main`. A c
 - **i18n**: chaves do provider em `packages/i18n/src/locales/{pt-BR,en}/settings.yaml`.
 - **Configuração global**: perfil local com provider `kitsune-tts` configurado em `http://127.0.0.1:8765/`, modelo `nyra-250k` e voz `nyra`; serviço de usuário systemd `kitsune-tts.service` habilitado.
 
+### Vozes do Kitsune V1
+
+- O servidor local agora carrega também o checkpoint oficial **Kitsune-TTS V1** (`latest_model_fp16.pth` + `model_config.json` em `weights/kitsune/`) e expõe o modelo `kitsune-v1` com as vozes `emilia`, `frieren`, `zerotwo` (Zero Two), `violet` e `hiro`.
+- `GET /v1/models` lista `nyra-250k` e `kitsune-v1`; `GET /voices` retorna todas as vozes com o campo `model`; `POST /v1/audio/speech` resolve o checkpoint pelo `model` ou pela voz (aceita modelos genéricos como `tts-1` para clientes OpenAI Compatible) e rejeita voz incompatível com o modelo informado.
+- O provider `kitsune-tts` lista os dois modelos e marca cada voz com `compatibleModels`; no AIRI, selecione **Kitsune TTS V1 (5 vozes)** em Configurações → Fala para ver e escolher Emilia, Frieren, Zero Two, Violet ou Hiro.
+- A página do provider resolve o modelo pela voz escolhida no playground, então qualquer voz funciona no preview mesmo sem trocar o modelo global.
+
 ### Reversão
 
 - Reverter o commit desta alteração com `git revert <commit>`.

@@ -2671,7 +2671,7 @@ pages:
             error-missing-api-key: Por favor, insira uma chave de API para testar a voz.
         title: ElevenLabs
       kitsune-tts:
-        description: Motor local Kitsune-TTS com a voz Nyra em pt-BR.
+        description: Motor local Kitsune-TTS com a voz Nyra e as vozes do Kitsune V1 (Emilia, Frieren, Zero Two, Violet e Hiro) em pt-BR.
         fields:
           field:
             noise-scale:

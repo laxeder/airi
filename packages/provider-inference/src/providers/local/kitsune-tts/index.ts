@@ -15,7 +15,10 @@ import {
 
 const REACHABILITY_TIMEOUT_MS = 5_000
 const REACHABILITY_INTERVAL_MS = 15_000
-const MODEL_ID = 'nyra-250k'
+const MODEL_IDS = {
+  kitsune: 'kitsune-v1',
+  nyra: 'nyra-250k',
+} as const
 const DEFAULT_VOICE_SETTINGS = { noiseScale: 0.667, speed: 1 }
 
 const voiceSettingsSchema = z.object({
@@ -51,7 +54,7 @@ export const providerKitsuneTts = defineProvider<KitsuneTtsConfig, 'kitsune-tts'
   id: 'kitsune-tts',
   name: 'Kitsune TTS (Local)',
   nameLocalize: ({ t }) => t('settings.pages.providers.provider.kitsune-tts.title'),
-  description: 'Local Kitsune-TTS speech engine with the Nyra voice (pt-BR).',
+  description: 'Local Kitsune-TTS speech engine with Nyra and the Kitsune V1 voices (pt-BR).',
   descriptionLocalize: ({ t }) => t('settings.pages.providers.provider.kitsune-tts.description'),
   tasks: ['text-to-speech'],
   icon: 'i-lobe-icons:speaker',
@@ -65,13 +68,14 @@ export const providerKitsuneTts = defineProvider<KitsuneTtsConfig, 'kitsune-tts'
     }
 
     return {
-      speech: (): SpeechModel => async (options) => {
+      speech: (model): SpeechModel => async (options) => {
         if (!options.voice)
           throw new Error('No voice selected. Pick a voice in the speech settings.')
 
         try {
           const wav = await synthesizeKitsuneSpeech(baseUrl, {
             input: options.input ?? '',
+            model: model || MODEL_IDS.nyra,
             noiseScale: voiceSettings.noiseScale,
             signal: options.signal,
             speed: voiceSettings.speed,
@@ -132,10 +136,17 @@ export const providerKitsuneTts = defineProvider<KitsuneTtsConfig, 'kitsune-tts'
   },
   extraMethods: {
     listModels: async () => [{
-      id: MODEL_ID,
+      id: MODEL_IDS.nyra,
       name: 'Nyra TTS (Kitsune-TTS)',
       provider: 'kitsune-tts',
-      description: 'Kitsune-TTS VITS2-Slim — voz Nyra, pt-BR, 22.05 kHz.',
+      description: 'Voz Nyra — Kitsune-TTS VITS2-Slim, pt-BR, 22.05 kHz.',
+      contextLength: 0,
+      deprecated: false,
+    }, {
+      id: MODEL_IDS.kitsune,
+      name: 'Kitsune TTS V1 (5 vozes)',
+      provider: 'kitsune-tts',
+      description: 'Vozes Emilia, Frieren, Zero Two, Violet e Hiro — pt-BR, 22.05 kHz.',
       contextLength: 0,
       deprecated: false,
     }],

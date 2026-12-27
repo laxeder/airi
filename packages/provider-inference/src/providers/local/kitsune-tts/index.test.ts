@@ -30,7 +30,14 @@ function installEngine(): EngineCall[] {
             gender: 'female',
             id: 'nyra',
             languages: [{ code: 'pt-BR', title: 'Português (Brasil)' }],
+            model: 'nyra-250k',
             name: 'Nyra',
+          }, {
+            gender: 'female',
+            id: 'frieren',
+            languages: [{ code: 'pt-BR', title: 'Português (Brasil)' }],
+            model: 'kitsune-v1',
+            name: 'Frieren',
           }],
         })
       case '/v1/audio/speech':
@@ -105,6 +112,14 @@ describe('kitsune tts provider definition', () => {
     expect(result?.reason).toContain('Base URL matches its port')
   })
 
+  it('lists the Nyra and Kitsune V1 models', async () => {
+    const models = await providerKitsuneTts.extraMethods?.listModels?.(
+      { baseUrl: 'http://127.0.0.1:8765/' },
+      await providerKitsuneTts.createProvider({ baseUrl: 'http://127.0.0.1:8765/' }),
+    )
+    expect(models?.map(model => model.id)).toEqual(['nyra-250k', 'kitsune-v1'])
+  })
+
   it('loads the voices from the local engine', async () => {
     installEngine()
     const config = { baseUrl: 'http://127.0.0.1:8765/' }
@@ -114,11 +129,20 @@ describe('kitsune tts provider definition', () => {
     )
 
     expect(voices).toEqual([{
+      compatibleModels: ['nyra-250k'],
       description: 'Voz Nyra — Kitsune-TTS (pt-BR)',
       gender: 'female',
       id: 'nyra',
       languages: [{ code: 'pt-BR', title: 'Português (Brasil)' }],
       name: 'Nyra',
+      provider: 'kitsune-tts',
+    }, {
+      compatibleModels: ['kitsune-v1'],
+      description: undefined,
+      gender: 'female',
+      id: 'frieren',
+      languages: [{ code: 'pt-BR', title: 'Português (Brasil)' }],
+      name: 'Frieren',
       provider: 'kitsune-tts',
     }])
   })
@@ -132,18 +156,19 @@ describe('kitsune tts speech provider', () => {
       voiceSettings: { noiseScale: 0.8, speed: 1.25 },
     }) as SpeechProvider
 
-    const audio = await generateSpeech(provider.speech('nyra-250k'), {
-      input: 'Oi! Eu sou a Nyra.',
-      voice: 'nyra',
+    const audio = await generateSpeech(provider.speech('kitsune-v1'), {
+      input: 'Oi! Eu sou a Frieren.',
+      voice: 'frieren',
     })
 
     expect(calls[0].url.pathname).toBe('/v1/audio/speech')
     expect(JSON.parse(String(calls[0].init.body))).toMatchObject({
-      input: 'Oi! Eu sou a Nyra.',
+      input: 'Oi! Eu sou a Frieren.',
+      model: 'kitsune-v1',
       noise_scale: 0.8,
       response_format: 'wav',
       speed: 1.25,
-      voice: 'nyra',
+      voice: 'frieren',
     })
     expect(Array.from(new Uint8Array(await audio.arrayBuffer()))).toEqual([82, 73, 70, 70])
   })
