@@ -2,6 +2,32 @@
 
 Registro das alterações feitas neste fork em relação ao `upstream/main`. A cada mudança relevante, adicione uma entrada no topo com data, objetivo, arquivos principais e forma de reverter.
 
+## 2026-12-27 — Catálogo ampliado: Live2D, filtros e fonte remota
+
+### Objetivo
+
+- Aumentar o catálogo de modelos e incluir Live2D, mantendo o repositório sem binários de modelos.
+- Adicionar filtro por tags e por formato (VRM/Live2D), além da busca e categorias existentes.
+
+### Principais alterações
+
+- **Live2D** em `packages/stage-ui/src/libs/display-model-catalog.ts`: modelos oficiais do `Live2D/CubismWebSamples` (Haru, Hiyori, Mao, Mark, Natori, Ren, Rice e Wanko) e Senko (`Eikanya/Live2d-model`), montados em ZIP no momento da instalação a partir de listas de arquivos públicas; o ZIP é validado com `validateLive2DZip` antes de ser importado como `live2d-zip`.
+- **Catálogo VRM ampliado** com `Pink Claw-Clip Girl` (CC0), `Mio/Rin/Kai` do projeto Anima, `Anime Girl/Anime Man` do Soul of Waifu e `UMP45`.
+- **Fonte remota automática**: o store busca `https://raw.githubusercontent.com/uviapp/uvi-avatars/main/index.json` ao abrir o catálogo e mescla os 15 avatares VRoid com previews, autores e URLs; em caso de falha mantém o catálogo local e oferece **Tentar novamente**.
+- **Filtros**: chips de categoria, chips de formato (Todos/VRM/Live2D), chips de tags com seleção múltipla (AND), tags clicáveis nos cards, contador de resultados e **Limpar filtros**; busca inclui tags.
+- **Downloader**: `downloadCatalogModel` aceita VRM direto, ZIP Live2D direto ou fonte de arquivos (baixa cada arquivo, monta ZIP com JSZip e reporta progresso).
+- **UI**: badge de formato e tamanho nos cards, ícone específico de Live2D, estado de carregamento/erro da fonte remota; i18n pt-BR/en atualizado.
+- **Testes**: casos para metadados VRM/Live2D, montagem de ZIP Live2D, validação de assinatura, mapeamento do manifesto remoto e fallback de erro.
+
+### Validação
+
+- 12 testes de catálogo/store passando; typecheck de `stage-ui`/`stage-pages` OK; eslint sem erros.
+- Playwright/Brave em `/settings/model-library`: 50 modelos carregados (35 estáticos + 15 remotos), filtro Live2D = 9, Live2D + tag `oficial` = 8, instalação real de `Mark (Live2D)` (12 arquivos, ZIP validado, preview gerado) e de `Epsilon` remoto (12.161.204 bytes, preview gerado).
+
+### Reversão
+
+- `git revert <commit>`. O catálogo remoto pode ser desligado removendo a chamada `loadRemoteCatalog` no componente do catálogo; os modelos Live2D podem ser removidos entrando no array `displayModelCatalog`.
+
 ## 2026-12-27 — Catálogo online de modelos VRM
 
 ### Objetivo

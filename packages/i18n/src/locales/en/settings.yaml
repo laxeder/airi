@@ -968,12 +968,24 @@ pages:
       by: by {author}
       source: Source
       error: 'Failed to install: {error}'
+      category-label: Category
+      format-label: Format
+      tags-label: Tags
+      clear-filters: Clear filters
+      results: '{shown} of {total} models'
+      loading-extra: Loading extra sources…
+      remote-error: Could not load extra sources.
+      retry: Try again
       categories:
         all: All
         anime: Anime
         vroid: VRoid
         fantasy: Fantasy
         other: Other
+      formats:
+        all: All
+        vrm: VRM
+        live2d: Live2D
     editor:
       model:
         all-models: All models

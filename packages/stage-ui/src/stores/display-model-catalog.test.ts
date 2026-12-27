@@ -1,7 +1,7 @@
 import { createPinia, disposePinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { displayModelCatalog } from '../libs/display-model-catalog'
+import { displayModelCatalog, UVI_AVATARS_MANIFEST_URL } from '../libs/display-model-catalog'
 import { useDisplayModelCatalogStore } from './display-model-catalog'
 import { DisplayModelFormat, useDisplayModelsStore } from './display-models'
 
@@ -82,5 +82,30 @@ describe('display model catalog store', () => {
 
     expect(fetch).toHaveBeenCalledTimes(1)
     expect(addDisplayModel).toHaveBeenCalledTimes(1)
+  })
+  it('loads extra entries from the remote manifest', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json({
+      schemaVersion: 2,
+      avatars: [{ id: 'remote-1', name: 'Remote One', vrm: 'avatars/remote-1/model.vrm' }],
+    }))
+    const store = useDisplayModelCatalogStore()
+
+    await store.loadRemoteCatalog()
+
+    expect(fetch).toHaveBeenCalledWith(UVI_AVATARS_MANIFEST_URL)
+    expect(store.remoteStatus).toBe('ready')
+    expect(store.catalog).toHaveLength(displayModelCatalog.length + 1)
+    expect(store.catalog.at(-1)).toMatchObject({ id: 'uvi-remote-1', format: 'vrm' })
+  })
+
+  it('keeps the static catalog when the remote manifest fails', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(new Response('offline', { status: 503 }))
+    const store = useDisplayModelCatalogStore()
+
+    await store.loadRemoteCatalog()
+
+    expect(store.remoteStatus).toBe('error')
+    expect(store.remoteError).toBe('HTTP 503')
+    expect(store.catalog).toHaveLength(displayModelCatalog.length)
   })
 })

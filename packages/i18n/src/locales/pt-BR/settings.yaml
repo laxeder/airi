@@ -934,12 +934,24 @@ pages:
       by: por {author}
       source: Fonte
       error: 'Falha ao instalar: {error}'
+      category-label: Categoria
+      format-label: Formato
+      tags-label: Tags
+      clear-filters: Limpar filtros
+      results: '{shown} de {total} modelos'
+      loading-extra: Carregando fontes extras…
+      remote-error: Não foi possível carregar fontes extras.
+      retry: Tentar novamente
       categories:
         all: Todos
         anime: Anime
         vroid: VRoid
         fantasy: Fantasia
         other: Outros
+      formats:
+        all: Todos
+        vrm: VRM
+        live2d: Live2D
     editor:
       model:
         all-models: Todos os modelos

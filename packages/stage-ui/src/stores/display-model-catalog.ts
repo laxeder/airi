@@ -4,16 +4,23 @@ import { errorMessageFrom } from '@moeru/std'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
-import { displayModelCatalog, downloadCatalogModel } from '../libs/display-model-catalog'
+import { displayModelCatalog, downloadCatalogModel, mapUviAvatarsManifest, UVI_AVATARS_MANIFEST_URL } from '../libs/display-model-catalog'
 import { DisplayModelFormat, useDisplayModelsStore } from './display-models'
+
+export type CatalogRemoteStatus = 'idle' | 'loading' | 'ready' | 'error'
 
 export const useDisplayModelCatalogStore = defineStore('display-model-catalog', () => {
   const displayModelsStore = useDisplayModelsStore()
-  const catalog = displayModelCatalog
+  const remoteCatalog = ref<CatalogDisplayModel[]>([])
+  const remoteStatus = ref<CatalogRemoteStatus>('idle')
+  const remoteError = ref<string>()
   const installingIds = ref<string[]>([])
   const progress = ref<Record<string, number>>({})
   const errors = ref<Record<string, string>>({})
   const controllers = new Map<string, AbortController>()
+  let remotePromise: Promise<void> | undefined
+
+  const catalog = computed(() => [...displayModelCatalog, ...remoteCatalog.value])
 
   const installedIds = computed(() => new Set(
     displayModelsStore.displayModels
@@ -39,6 +46,33 @@ export const useDisplayModelCatalogStore = defineStore('display-model-catalog', 
     controllers.get(id)?.abort()
   }
 
+  function loadRemoteCatalog(force = false) {
+    if (remotePromise && !force)
+      return remotePromise
+
+    remoteStatus.value = 'loading'
+    remoteError.value = undefined
+    remotePromise = (async () => {
+      try {
+        const response = await fetch(UVI_AVATARS_MANIFEST_URL)
+        if (!response.ok)
+          throw new Error(`HTTP ${response.status}`)
+        const manifest: unknown = await response.json()
+        const existingIds = new Set(displayModelCatalog.map(entry => entry.id))
+        remoteCatalog.value = mapUviAvatarsManifest(manifest).filter(entry => !existingIds.has(entry.id))
+        remoteStatus.value = 'ready'
+      }
+      catch (error) {
+        remoteError.value = errorMessageFrom(error) ?? 'falha desconhecida'
+        remoteStatus.value = 'error'
+      }
+      finally {
+        remotePromise = undefined
+      }
+    })()
+    return remotePromise
+  }
+
   async function install(entry: CatalogDisplayModel) {
     if (isInstalled(entry.id) || isInstalling(entry.id))
       return undefined
@@ -58,7 +92,18 @@ export const useDisplayModelCatalogStore = defineStore('display-model-catalog', 
             progress.value = { ...progress.value, [entry.id]: percent }
         },
       })
-      const model = await displayModelsStore.addDisplayModel(DisplayModelFormat.VRM, file, {
+
+      if (entry.format === 'live2d-zip') {
+        const { validateLive2DZip } = await import('@proj-airi/stage-ui-live2d')
+        const report = await validateLive2DZip(file)
+        if (report.status === 'INVALID') {
+          const issue = report.issues.find(item => item.severity === 'error')
+          throw new Error(issue?.message ?? 'Live2D inválido')
+        }
+      }
+
+      const format = entry.format === 'live2d-zip' ? DisplayModelFormat.Live2dZip : DisplayModelFormat.VRM
+      const model = await displayModelsStore.addDisplayModel(format, file, {
         catalogId: entry.id,
         sourceUrl: entry.sourceUrl,
       })
@@ -80,6 +125,8 @@ export const useDisplayModelCatalogStore = defineStore('display-model-catalog', 
 
   return {
     catalog,
+    remoteStatus,
+    remoteError,
     installingIds,
     progress,
     errors,
@@ -89,5 +136,6 @@ export const useDisplayModelCatalogStore = defineStore('display-model-catalog', 
     install,
     cancelInstall,
     clearError,
+    loadRemoteCatalog,
   }
 })
