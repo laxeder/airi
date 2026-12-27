@@ -10,6 +10,7 @@ import { createApp, nextTick, toRaw } from 'vue'
 import { DEFAULT_ARTISTRY_WIDGET_SPAWNING_PROMPT } from '../../constants/prompts/character-defaults'
 import { OFFICIAL_SPEECH_PROVIDER_ID, OFFICIAL_TRANSCRIPTION_PROVIDER_ID } from '../../libs/providers/providers/official'
 import { useAuthStore } from '../auth'
+import { usePromptOverridesStore } from '../prompts'
 import { useProviderStore } from '../providers/provider'
 import { useAiriCardStore } from './airi-card'
 import { useArtistryStore } from './artistry'
@@ -132,6 +133,27 @@ describe('card inheritance with real module stores', () => {
     await cards.initialize()
     expect(cards.activeCard?.extensions.airi.modules.artistry?.widgetInstruction).toBe(DEFAULT_ARTISTRY_WIDGET_SPAWNING_PROMPT)
     expect(cards.systemPrompt).toContain(DEFAULT_ARTISTRY_WIDGET_SPAWNING_PROMPT)
+  })
+
+  it('drops the translated legacy artistry instruction when its prompt is disabled', async () => {
+    const prompts = usePromptOverridesStore()
+    prompts.setOverride('character.default-artistry-widget-spawning', '')
+    try {
+      const cards = useAiriCardStore()
+      await cards.initialize()
+      const legacy = card()
+      legacy.extensions.airi.modules.artistry = {
+        widgetInstruction: '## Instrução: Criação de widgets (legado/manual)\nVocê pode mostrar imagens geradas na tela.',
+      }
+      const id = await cards.addCard(legacy, 'import')
+      await cards.activateCard(id)
+
+      expect(cards.getCard(id)?.extensions.airi.modules.artistry?.widgetInstruction).toBe('')
+      expect(cards.systemPrompt).not.toContain('Criação de widgets')
+    }
+    finally {
+      prompts.resetOverride('character.default-artistry-widget-spawning')
+    }
   })
 
   it('restores defaults when an active override is cleared in the editor', async () => {

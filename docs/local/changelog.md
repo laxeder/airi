@@ -40,3 +40,9 @@ Registro das alterações feitas neste fork em relação ao `upstream/main`. A c
 - A distinção é feita entre chave ausente (usa o padrão) e chave presente vazia/só espaços (desativa). A página **Configurações → Prompts** permite salvar o campo vazio, mostra o selo **Desativado — não será injetado** e persiste `""` em `prompts.overrides`; **Restaurar padrão** remove o override.
 - Foram ajustados para ignorar prompts vazios: system prompt do chat e espaço de receita, compactação, contexto de voz/interrupções, cartas, contextos dinâmicos (conta, Minecraft, runtime, referências de tarefa), bloco de contexto/segmentos renderizados, toolset (cabeçalho e prompts), busca na web, visão, diretor de arte, Spark Notify, autoaprovação e instruções dos agentes (voz, fatos de perfil e cartas de ferramenta).
 - Testes adicionados em `packages/stage-shared/src/prompts/index.test.ts` e `packages/stage-ui/src/stores/prompts.test.ts`; salvamento vazio validado na UI (`stored: {"chat.format-rules": ""}`, recarga e restauração).
+
+
+## Correção: prompt legado de widgets em pt-BR
+
+- Cards já migrados guardavam o texto traduzido `## Instrução: Criação de widgets (legado/manual)` em `modules.artistry.widgetInstruction`. A detecção de padrão legado só reconhecia os prefixos em inglês, então o texto continuava sendo injetado no system prompt mesmo com o prompt do catálogo desativado.
+- `isLegacyDefaultArtistryWidget` agora reconhece também os prefixos em pt-BR (`legado/manual` e `geração de imagem`) e ignora espaços iniciais; o texto legado é normalizado para o override atual (vazio = não injetar).

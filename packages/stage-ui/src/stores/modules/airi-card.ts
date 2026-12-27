@@ -174,9 +174,14 @@ function legacyDisplayModelIdOf(card: AiriCard): string | undefined {
   return typeof value === 'string' && value.length > 0 ? value : undefined
 }
 
-const LEGACY_DEFAULT_ARTISTRY_WIDGET_PREFIXES = ['## Instruction: Widget Spawning (Legacy/Manual)', '## Instruction: Widget Spawning (Image Generation)']
+const LEGACY_DEFAULT_ARTISTRY_WIDGET_PREFIXES = [
+  '## Instruction: Widget Spawning (Legacy/Manual)',
+  '## Instruction: Widget Spawning (Image Generation)',
+  '## Instrução: Criação de widgets (legado/manual)',
+  '## Instrução: Criação de widgets (geração de imagem)',
+]
 function isLegacyDefaultArtistryWidget(value: unknown): boolean {
-  return typeof value === 'string' && LEGACY_DEFAULT_ARTISTRY_WIDGET_PREFIXES.some(prefix => value.startsWith(prefix))
+  return typeof value === 'string' && LEGACY_DEFAULT_ARTISTRY_WIDGET_PREFIXES.some(prefix => value.trimStart().startsWith(prefix))
 }
 
 function resolveSystemPrompt(
