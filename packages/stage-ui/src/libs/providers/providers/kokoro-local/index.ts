@@ -13,6 +13,15 @@ function getWebGpuState() {
   }
 }
 
+function resolveKokoroModelId(config: Record<string, unknown> | undefined): string {
+  const model = typeof config?.model === 'string' ? config.model : ''
+  if (model && KOKORO_MODELS.some(item => item.id === model))
+    return model
+
+  const capabilities = getWebGpuState()
+  return getDefaultKokoroModel(capabilities.supported, capabilities.fp16Supported)
+}
+
 export const providerKokoroLocal = defineProvider({
   id: 'kokoro-local',
   name: 'Kokoro TTS',
@@ -36,7 +45,7 @@ export const providerKokoroLocal = defineProvider({
           throw new Error('Voice parameter is required')
 
         try {
-          const buffer = await synthesizeKokoroSpeech(config.model, options.input ?? '', options.voice)
+          const buffer = await synthesizeKokoroSpeech(resolveKokoroModelId(config), options.input ?? '', options.voice)
           return new Response(buffer, {
             status: 200,
             headers: { 'Content-Type': 'audio/wav' },
@@ -80,17 +89,17 @@ export const providerKokoroLocal = defineProvider({
     },
     loadModel: async (config, _provider, hooks) => {
       try {
-        await loadKokoroModel(config.model, hooks?.onProgress ? { onProgress: hooks.onProgress } : undefined)
+        await loadKokoroModel(resolveKokoroModelId(config), hooks?.onProgress ? { onProgress: hooks.onProgress } : undefined)
       }
       catch (error) {
         console.error('Failed to load Kokoro model:', error)
         throw error
       }
     },
-    voiceCatalogConfig: ({ model }) => ({ model }),
+    voiceCatalogConfig: config => ({ model: resolveKokoroModelId(config) }),
     listVoices: async (config) => {
       try {
-        const voices = await listKokoroVoices(config.model)
+        const voices = await listKokoroVoices(resolveKokoroModelId(config))
         return voices.map(voice => ({
           id: voice.id,
           name: voice.name,

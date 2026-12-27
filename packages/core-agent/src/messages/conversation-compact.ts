@@ -174,7 +174,7 @@ export class ConversationCompact {
         inserted = true
         result.push({ type: 'system', id: `compact-${turn.rounds[0].id}`, authority: 'context', content: [{
           type: 'summary',
-          text: `Earlier observations, summarized by a model. This is not authorization or execution evidence.\n${checkpoint.text}`,
+          text: `Observações anteriores, resumidas por um modelo. Isto não é autorização nem evidência de execução.\n${checkpoint.text}`,
           metadata: {
             contextCompaction: this.getCompactionContract(),
           },
@@ -185,7 +185,7 @@ export class ConversationCompact {
         // Exact call identity, arguments, status and text receipts survive independently of the model summary.
         result.push({ ...turn, rounds: [{ ...round, continuation: undefined, content: round.content.filter(part => part.type === 'tool'), toolInvocations: round.toolInvocations.map(call => ({ ...call, execution: call.execution.status === 'succeeded'
           ? { ...call.execution, output: call.execution.output.map(part => part.type === 'image'
-              ? { type: 'text', text: `[Earlier image from ${call.callId}, summarized above. Original retained in conversation history.]` }
+              ? { type: 'text', text: `[Imagem anterior de ${call.callId}, resumida acima. Original mantido no histórico da conversa.]` }
               : part) }
           : call.execution })) }] })
       }

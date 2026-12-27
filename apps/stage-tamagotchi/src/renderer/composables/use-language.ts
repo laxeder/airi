@@ -41,10 +41,10 @@ export function useLanguage(
   // Guard: do not propagate the store's navigator.language fallback back
   // to main-process config before we have verified the correct locale.
   watch(language, () => {
-    i18n.locale.value = language.value || 'en'
+    i18n.locale.value = language.value || 'pt-BR'
     document.documentElement.lang = i18n.locale.value
     if (isLocaleSynced) {
-      void setLocale(language.value || 'en')
+      void setLocale(language.value || 'pt-BR')
     }
   })
 
@@ -69,7 +69,7 @@ export function useLanguage(
       document.documentElement.lang = i18n.locale.value
     }
     isLocaleSynced = true
-    void setLocale(language.value || 'en')
+    void setLocale(language.value || 'pt-BR')
   }
 
   return { restore }

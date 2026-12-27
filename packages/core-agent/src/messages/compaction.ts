@@ -1,6 +1,8 @@
 import type { ProjectionEntry } from './turns'
 import type { HistoryItem, MessageHistoryBlockSegment, RawMessage } from './types'
 
+import { getPromptText } from '@proj-airi/stage-shared/prompts'
+
 /**
  * Options for compacting projected conversation history.
  */
@@ -70,7 +72,7 @@ function compactHistoryBlock(
           removedTurnCount,
           originalItems: segment.items,
           keptItems,
-        }) ?? `Compacted ${removedTurnCount} older turns with paired reactions.`,
+        }) ?? getPromptText('chat.compacted-summary', { count: removedTurnCount }),
         fromTurnIndex: segment.items.find(item => item.type === 'turn')?.type === 'turn'
           ? (segment.items.find(item => item.type === 'turn')?.turnIndex ?? undefined)
           : undefined,

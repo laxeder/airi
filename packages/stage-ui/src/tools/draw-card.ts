@@ -1,6 +1,7 @@
 import type { ChatSlicesCard, ToolContent } from '@proj-airi/core-agent'
 import type { ExecutableTool, JSONSchema7 } from '@xsai/text'
 
+import { getPromptText } from '@proj-airi/stage-shared/prompts'
 import { tool } from '@xsai/text'
 import { array, description, literal, nullable, object, parseJson, pipe, safeParse, strictObject, string, union } from 'valibot'
 import { toJsonSchema } from 'xsschema'
@@ -25,8 +26,8 @@ export type DrawCardResult
 // A strict OpenAI-compatible provider rejects a tool whose properties are not all required, so `text` is nullable
 // instead of optional.
 const drawCardParameters = strictObject({
-  program: pipe(string(), description('The openui-lang program of the card, with every value written in it. Empty on your first card of the conversation, to get the rules.')),
-  text: nullable(pipe(string(), description('The card as plain text: the answer and its key values, in a sentence or two. Copy, cloud sync, and export show it in place of the card. Null while you only get the rules.'))),
+  program: pipe(string(), description('O programa openui-lang da carta, com todo valor escrito nele. Vazio na sua primeira carta da conversa, para obter as regras.')),
+  text: nullable(pipe(string(), description('A carta como texto simples: a resposta e seus valores principais, em uma ou duas frases. Copiar, sincronização em nuvem e exportação mostram isso no lugar da carta. Null enquanto você só recebe as regras.'))),
 })
 
 const drawCardResultSchema = union([
@@ -61,17 +62,8 @@ export type ReplyCardFrequency = (typeof REPLY_CARD_FREQUENCIES)[number]
  * When to draw a card at each frequency. The system prompt and the tool description say the same. The frequencies
  * differ only in what can have a card. What stays text is the same at every frequency.
  */
-const WHEN_TO_DRAW: Record<ReplyCardFrequency, string> = {
-  low: 'Draw a card only when the answer is clearly structured: several items that each have values, a comparison of options, or a few figures that belong together.',
-  medium: 'Show information as cards. Draw a card whenever your reply gives the owner something to look at: figures, a comparison, items with details, steps or a schedule, a plan, or data that a tool returned.',
-  high: 'Give most answers a card. Draw one whenever your reply holds anything that the owner can look at: figures, a comparison, items, steps, a plan, a recommendation, an explanation in parts, or data that a tool returned.',
-}
-
-/** What never gets a card, at any frequency. */
-const STAYS_TEXT = 'Answer in text, without a card, when the reply is conversation, feelings, an opinion, one short fact, or writing such as a joke, a story, a poem, or a translation.'
-
 function whenToDraw(frequency: ReplyCardFrequency) {
-  return `${WHEN_TO_DRAW[frequency]} ${STAYS_TEXT}`
+  return `${getPromptText(`tools.draw-card.frequency.${frequency}`)} ${getPromptText('tools.draw-card.stays-text')}`
 }
 
 /**
@@ -83,16 +75,15 @@ function whenToDraw(frequency: ReplyCardFrequency) {
  * - `askQuestions` says whether the question tool is in the list. Without it, questions go in the text.
  */
 export function composeDrawCardPrompt(frequency: ReplyCardFrequency, options: { askQuestions: boolean }) {
-  return [
-    '',
-    '',
-    `Cards. When ${DRAW_CARD_TOOL_NAME} is in your tools, you can show cards inside your reply.`,
-    whenToDraw(frequency),
-    'One reply can hold several cards, one for each subject. Your text is also spoken without the cards, so it must read well alone. Do not point at a card, for example with "here it is".',
-    `When a few next steps fit a card, end it with Suggestions, so the owner takes one with a tap. When the card needs something that only the owner knows, such as a date, add an Input. ${options.askQuestions ? `Questions to the owner go in ${ASK_QUESTIONS_TOOL_NAME}, not in a card.` : 'Ask the owner questions in your text, not in a card.'}`,
-    'While you have the tool, show a table as a card, not as a markdown table.',
-    'When you draw a card, still say the answer itself in your text, because your text is spoken aloud and copied. Leave the details to the card instead of repeating them. This does not shorten a reply without a card, or an explanation that the user asks for.',
-  ].join('\n')
+  const askQuestionsRule = options.askQuestions
+    ? getPromptText('tools.draw-card.ask-questions-rule', { askQuestionsTool: ASK_QUESTIONS_TOOL_NAME })
+    : getPromptText('tools.draw-card.text-questions-rule')
+  return getPromptText('tools.draw-card.prompt', {
+    toolName: DRAW_CARD_TOOL_NAME,
+    whenToDraw: whenToDraw(frequency),
+    askQuestionsTool: ASK_QUESTIONS_TOOL_NAME,
+    askQuestionsRule,
+  })
 }
 
 /** How to write the program of a reply card. The tool returns it on the first call, so a turn without a card does not carry it. */
@@ -122,9 +113,9 @@ export async function createDrawCardTool(frequency: ReplyCardFrequency): Promise
     tool({
       name: DRAW_CARD_TOOL_NAME,
       description: [
-        `Shows a card inside your reply. ${whenToDraw(frequency)} A reply can hold several cards, one for each subject. Still say the answer itself in your reply text.`,
-        'On your first card in this conversation, call it with an empty program: it returns how to write one. Then call it again with the program and its text.',
-        'The owner sees only a card that draws. When the result lists problems, fix them and call again.',
+        `Mostra uma carta dentro da sua resposta. ${whenToDraw(frequency)} Uma resposta pode conter várias cartas, uma para cada assunto. Ainda diga a resposta em si no texto da resposta.`,
+        'Na sua primeira carta nesta conversa, chame-a com um programa vazio: ela retorna como escrever um. Depois chame-a de novo com o programa e o texto.',
+        'O dono só vê uma carta que desenha. Quando o resultado listar problemas, corrija-os e chame de novo.',
       ].join('\n'),
       inputSchema: parameters,
       strict: true,
@@ -135,7 +126,7 @@ export async function createDrawCardTool(frequency: ReplyCardFrequency): Promise
           return JSON.stringify({ status: 'rules', rules: replyCardRules() } satisfies DrawCardResult)
         const problems = await problemsOfProgram(program)
         if (!parsed.success || !parsed.output.text?.trim())
-          problems.push('Write the `text` of the card: the answer and its key values as plain text.')
+          problems.push('Escreva o `text` da carta: a resposta e seus valores principais em texto simples.')
         const result: DrawCardResult = problems.length > 0 ? { status: 'problems', problems } : { status: 'shown' }
         return JSON.stringify(result)
       },

@@ -1,0 +1,464 @@
+operations:
+  load-models: Carregar Modelos
+  load-models-status:
+    loading: Carregando
+    ready: Pronto
+resource-island:
+  loading: Preparando recursos...
+  ready: Recursos prontos
+  preparing: Preparando arquivos do modelo
+  failed: Falha ao baixar o modelo
+docs:
+  theme:
+    navbar:
+      appearance:
+        title: Aparência
+fullscreen-island:
+  settings: Configurações
+  chat: Chat
+  switch-to-dark-mode: Alternar para o modo escuro
+  switch-to-system-mode: Seguir o tema do sistema
+  switch-to-light-mode: Alternar para o modo claro
+  exit: Sair do tela cheia
+fullscreen-surface:
+  resize: Arraste para redimensionar o painel
+controls-island:
+  fade-on-hover:
+    enable: Ocultar automaticamente
+    disable: Sempre mostrar
+    title: Ocultar ao passar o mouse
+  open-settings: Abrir configurações
+  open-chat: Abrir Chat
+  hide-chat: Ocultar Chat
+  refresh: Atualizar
+  center-main-window: Mover para o centro da tela
+  open-hearing-controls: Abrir Controles de Áudio
+  enable-microphone: Ligar microfone
+  disable-microphone: Desligar microfone
+  drag-to-move-window: Arrastar para mover a janela
+  mute: Silenciar
+  unmute: Desmutar
+  switch-to-light-mode: Mudar para o modo claro
+  switch-to-dark-mode: Mudar para o modo escuro
+  switch-to-system-mode: Seguir o tema do sistema
+  pin-on-top: Fixar no topo
+  unpin-from-top: Desfixar do topo
+  switch-profile: Mudar Perfil
+  close: Fechar
+  expand: Expandir
+  collapse: Colapsar
+  login: Entrar
+  logging-in: Entrando...
+  account: Conta
+  logout: Sair
+  more: Mais
+  character: Personagem
+  manage-characters: Gerenciar personagens...
+  character-voice: Voz do personagem
+  microphone-settings: Configurações do microfone...
+  keep-on-top: Manter em destaque
+  settings: Configurações...
+  quit: Sair do AIRI
+  sign-in: Fazer login...
+card-window:
+  resize-corner:
+    ne: Redimensionar a partir do canto superior direito
+    nw: Redimensionar a partir do canto superior esquerdo
+    se: Redimensionar a partir do canto inferior direito
+    sw: Redimensionar a partir do canto inferior esquerdo
+chat-window:
+  style:
+    title: Estilo da janela de chat
+    legacy: Janela clássica
+    floating: Flutuante
+    fullscreen: Tela cheia, ao lado do personagem
+    attached: Ao lado do personagem
+  move: Arraste para mover o chat
+  resize-corner:
+    ne: Redimensione do canto superior direito
+    nw: Redimensione do canto superior esquerdo
+    se: Redimensione do canto inferior direito
+    sw: Redimensione do canto inferior esquerdo
+  danmaku: Feed de mensagens
+  pin: Manter em cima
+  pin-chat: Manter o chat em cima
+  pin-chat-and-character: Manter o chat e o personagem em cima
+  fold: Ocultar chat
+  conversations: Chats
+  sessions-sidebar:
+    show: Mostrar lista de conversas
+    hide: Ocultar lista de conversas
+  composer:
+    show: Mostrar caixa de mensagem
+    hide: Ocultar caixa de mensagem
+  computer-tools:
+    label: Ferramentas do computador
+    desktop-off: Ligue "{name}" para tirar capturas de tela e controlar a área de trabalho.
+    desktop-not-running: '"{name}" não está rodando, então capturas de tela e controle da área de trabalho não estão disponíveis.'
+    desktop-no-control: Este sistema pode tirar capturas de tela, mas não pode controlar a área de trabalho.
+    desktop-hidden: O chat não pode usar as ferramentas de captura de tela e controle da área de trabalho.
+    open-mcp-settings: Configurações do servidor MCP...
+    approval-active: Aprovação total ou automática está ativada para este chat
+    approval-section: Aprovação
+    approval-command: Comando
+    approval-computer-use: Uso do Computador
+    approval-mode-ask: Toda vez
+    approval-mode-auto: Automático
+    approval-mode-full: Total
+    approval-command-ask-description: Cada comando precisa da sua confirmação na resposta.
+    approval-command-auto-description: A AIRI revisa e executa comandos em {workspace}. Retorna a cada vez em {minutes} min.
+    approval-command-full-description: Comandos neste chat rodam sem confirmação.
+    approval-computer-use-ask-description: Cada ação na área de trabalho precisa da sua confirmação na resposta.
+    approval-computer-use-auto-description: A AIRI revisa e executa ações em {app}. Retorna a cada vez em {minutes} min.
+    approval-computer-use-full-description: Ações na área de trabalho neste chat rodam sem confirmação.
+    approval-command-auto-confirm: Ativar Automático para comandos neste chat?
+    approval-command-full-confirm: Ativar Total para comandos neste chat?
+    approval-computer-use-auto-confirm: Ativar Automático para Uso do Computador neste chat?
+    approval-computer-use-full-confirm: Ativar Total para Uso do Computador neste chat?
+    approval-command-auto-fact: A AIRI revisa cada comando e, em seguida, o executa em {workspace}.
+    approval-command-auto-refused-fact: Comandos fora do espaço de trabalho, alterações de privilégio e acesso secreto são recusados.
+    approval-computer-use-auto-fact: O AIRI revisa cada ação e depois a executa em {app}.
+    approval-computer-use-auto-refused-fact: Outros aplicativos, gerenciadores de senha, carteiras, a área de transferência e acesso secreto são recusados.
+    approval-auto-review-fact: O modelo de Consciência nas Configurações realiza a revisão. Ele recebe as mensagens anteriores e recentes, mais os nomes de ferramentas recentes e resumos de argumentos. Credenciais conhecidas e caminhos sensíveis são censurados primeiro.
+    approval-auto-session-fact: Retorna a cada 30 minutos.
+    approval-command-full-fact: Comandos são executados com os privilégios do seu sistema.
+    approval-computer-use-full-fact: O AIRI pode controlar a área de trabalho, aplicativos, teclado e mouse.
+    approval-full-session-fact: Sem limite de tempo. Mude para A cada vez para revogá-lo.
+    approval-remember: Lembre-se e mude diretamente na próxima vez.
+    approval-auto-allow: Ligar Automático
+    approval-full-allow: Ligar Completo
+    approval-card-command-title: Executar este comando?
+    approval-card-command-allow: Permitir
+    approval-card-command-reject: Rejeitar
+    approval-card-cwd-argument: Argumento do comando
+    approval-card-cwd-runner-state: Diretório do Terminal atual
+    approval-card-field-directory-source: Fonte do diretório
+    approval-card-field-executor: Executor
+    approval-card-field-expires: Expira
+    approval-card-field-arguments: Argumentos
+    approval-card-field-turn: Ligar
+    approval-card-field-call: Chamar
+    approval-card-field-request: Solicitar
+    approval-card-field-action: Ação
+    computer-use-confirm: Executar esta ação no desktop?
+    computer-use-allow: Permitir
+    approval-error: Não foi possível alterar a aprovação.
+    approval-session-unavailable: Selecione ou inicie um chat antes de alterar a aprovação.
+    approval-command-auto-unavailable: Nenhum espaço de trabalho de terminal está disponível. Inicie o terminal AIRI e selecione um espaço de trabalho, depois tente novamente.
+    approval-computer-use-auto-foreground-unavailable: Nenhum aplicativo em primeiro plano está disponível. Abra um aplicativo permitido e tente novamente.
+    approval-computer-use-auto-foreground-denied: Este aplicativo ou janela não pode usar o Uso Automático do Computador. Foque em um aplicativo permitido e tente novamente.
+    approval-consent-stale: Esta nota está desatualizada. Escolha o modo novamente.
+    cancel: Cancelar
+  context-inspector:
+    open: Mostrar contexto
+    close: Ocultar contexto
+    title: Uso do contexto
+    empty: Envie uma mensagem para ver o uso do contexto.
+    bytes: Tamanho serializado
+    bytes-note: A barra mostra o tamanho dos dados enviados ao modelo.
+    text: Texto
+    images: Imagens
+    framing: Estrutura JSON
+    model: Modelo
+    provider: Provedor
+    window: Janela de contexto
+    window-value: '{count} tokens'
+    window-full: '{percent}% cheio'
+    window-over: '{percent}% da janela (excedente)'
+    window-usage: '{percent}% da janela de contexto, a partir dos tokens de entrada'
+    tokens: tokens
+    reported-usage: Último pedido, relatado pelo provedor
+    input: Entrada
+    output: Saída
+    total: Total
+    usage-unavailable: O provedor não relatou o uso de tokens para este pedido.
+    reading-unknown: Não disponível
+    reading-delta: 'Relatado menos medido: {count} tokens'
+    reading:
+      measured: Medido
+      reported: Relatado
+      estimated: Estimado
+    source:
+      provider-counted: contagem do provedor
+      local-tokenizer: tokenizador local
+      estimated: estimar
+      unavailable: indisponível
+    budget: Limite de compactação
+    expand: Mostrar conteúdo
+    collapse: Ocultar conteúdo
+    kind:
+      system-context: Sistema e contexto
+      conversation: Mensagens
+      tool-call: Chamadas de ferramenta
+      tool-result: Resultados da ferramenta
+      tool-schema: Esquemas da ferramenta
+    used-tokens: '{count} tokens usados'
+  danmaku-feed:
+    title: Tempo da mensagem
+    hide-read: Ocultar mensagens lidas
+    hide-read-description: Mensagens permanecem visíveis até serem lidas. Respostas faladas permanecem visíveis até o fim da fala.
+    options-hint: Passe o mouse ou clique com o botão direito para opções
+    reading-speed: Velocidade de leitura
+    reading-speed-value: '{count} caracteres/s'
+    minimum-time: Tempo mínimo
+    minimum-time-value: '{count} s'
+widgets:
+  close: Fechar widget
+  empty:
+    title: Nenhum widget ativo
+    description: Widgets aparecerão aqui quando uma ferramenta ou plugin criar um.
+  loading: Carregando widget...
+  waiting: Aguardando dados do widget para "{id}"...
+inlay:
+  dismiss: Descartar
+window:
+  minimize: Minimizar
+  maximize: Maximizar
+  restore: Restaurar
+  close: Fechar
+  titles:
+    about: Sobre o AIRI
+    editor: Editor AIRI
+notice:
+  fade-on-hover:
+    title: Desvanecer ao passar o mouse
+    intro: Desvanece o personagem automaticamente quando o cursor se aproxima. Ajuda a reduzir distrações mantendo seu personagem visível.
+    opacity: Após ser ativado, a opacidade cai para {value} tanto para {targets} quando seu cursor está por perto.
+    toggle: Você pode desligá-lo passando o mouse sobre {controls} e, em seguida, clicando em {icon} novamente.
+    controls-label: Controles da Ilha
+    icon-label: ícone de olho riscado
+    value: '0'
+    targets: Personagem e UI
+    confirm: Entendi
+    dont-show-again: Não mostrar novamente
+    preparing: Preparando...
+    read-more: Leia mais
+    preview-title: O que é?
+    tutorial: Tutorial
+about:
+  subtitle: Visualização de desktop
+  current-version: Versão Atual
+  build-origin: Construído de {time} de {branch}{'@'}{commit}
+  common:
+    cancel: Cancelar
+    close: Fechar
+  links:
+    title: Links
+    home: Início
+    documentation: Documentações
+    github: GitHub
+  update:
+    settings:
+      title: Atualizar configurações
+    auto-download:
+      label: Baixar atualizações automaticamente
+      description: Desligue isso para baixar cada atualização somente quando você selecionar Baixar.
+    lane:
+      label: Faixa de atualização
+      description: Escolha o canal de lançamento para seguir
+      placeholder: Escolha a faixa de atualização
+    channels:
+      auto: Automático
+      stable: Estável
+      alpha: Alpha
+      beta: Beta
+      canary: Canary
+      nightly: Diário
+      dev: Dev
+    status:
+      title: Atualizações do aplicativo
+      up-to-date: Atualizado
+      available: Atualização disponível
+      ready: Pronto para instalar
+      manual-install-required: A versão v{version} precisa de uma nova instalação. Baixe-a e instale manualmente.
+      downloading: Baixando atualização...
+      download-remaining: '{duration} restante · {speed}'
+      error-prefix: Erro
+      latest: Atualizado (v{version}).
+      downloaded:
+        windows: Atualização pronta para instalar silenciosamente (v{version}).
+        restart: Atualização pronta para instalar na reinicialização (v{version}).
+    actions:
+      open-download-page: Abrir página de download
+      download: Baixar Atualização
+      download-short: Baixar
+      stop-download: Parar download
+      confirm-download: Confirmar Download
+      check-for-updates: Verificar atualizações
+      checking: Verificando...
+      latest-version: Versão mais recente
+      disabled-dev: Atualizações desabilitadas no Dev
+      managed-by-store: Atualizações gerenciadas pela sua loja de aplicativos ou gerenciador de pacotes
+      retry-check: Tentar Verificação Novamente
+      restart-silent: Reiniciar para atualizar silenciosamente
+      restart-install: Reiniciar para instalar atualização
+      confirm-restart: Confirmar Reinício
+      whats-new: O que há de novo
+      view-changes: Ver alterações no código
+    dialog:
+      version-available: v{version} disponível
+      released-on: Lançado {date}
+      title: Atualização Disponível
+      description: Uma nova versão (v{version}) está disponível.
+      no-release-notes-markdown: _Nenhuma nota de lançamento fornecida._
+      view-on-github: Ver no GitHub
+    notices:
+      admin-required:
+        title: Aprovação do administrador necessária
+        description: O AIRI está instalado em uma pasta protegida do Windows. Ao instalar a atualização, o Windows pode pedir aprovação do administrador (UAC).
+        path: 'Pasta de instalação: {path}'
+      downgrade-available:
+        title: Esta atualização é uma versão mais antiga
+        description: A faixa de atualização selecionada oferece uma versão mais antiga do que a sua versão atual. Se você instalar esta atualização, o AIRI voltará para a versão mais antiga.
+      downgrade-downloaded:
+        title: Versão mais antiga baixada
+        description: O pacote da faixa de atualização selecionada é uma versão mais antiga. Quando o AIRI reiniciar, ele instala esta versão mais antiga.
+computer-use-tool-call:
+  help: Ajuda
+  status:
+    completed: Concluído
+    failed: Falhou
+  display: Exibir
+  built-in: Integrado
+  primary: Principal
+  logical-size: Tamanho lógico
+  pixel-size: Tamanho de pixel
+  backend: Backend de captura
+  fallback: Motivo de fallback
+  file: Arquivo
+  window: Janela
+  region: Região
+  main: Principal
+  hidden: Oculto
+  displays: Uma exibição | {count} exibições
+  windows: Uma janela | {count} janelas
+  found: Encontrado "{query}"
+  matches: Uma correspondência | {count} correspondências
+  not-found: Nenhum "{query}" encontrado
+  clicked-text: Clicado em "{query}"
+  options: Opções
+  typed: Digitado
+  pasted: Colado
+  pressed: Pressionado
+  repeat: × {count}
+  interval: a cada {ms} ms
+  hold: segurado por {ms} ms
+  steps: Um passo na ordem | {count} passos na ordem
+  focused: Focado em "{query}"
+  app: App
+  process: Processo
+  control: Controle
+  title: Título
+  value: Conteúdo
+  ax-path: Caminho de acessibilidade
+  moved: Moveu o ponteiro para
+  clicked: Clicou
+  dragged: Arrastou
+  requested: Solicitou
+  on-screen: Na tela
+  start: Início
+  end: Fim
+  final: Ponto final
+  duration: '{ms} ms'
+  normalized: Coordenadas normalizadas
+  click-count: × {count}
+  relative:
+    screen: Relativo à tela
+    window: Relativo à janela
+    display: Relativo ao display
+  buttons:
+    left: Botão esquerdo
+    right: Botão direito
+    middle: Botão do meio
+  clicks:
+    single: Clique simples
+    double: Clique duplo
+  delivery:
+    path: Entrega
+    verified: Efeito verificado
+    not-verified: Efeito não verificado
+    disturbance: Perturbação
+    mouse: Mouse
+    focus: Foco
+    clipboard: Área de transferência
+    attempt: Tentativa {index}
+    attempt-succeeded: Sucesso
+    attempt-failed: Falha
+  paths:
+    foreground_system_events: Eventos do sistema em primeiro plano
+    window_targeted_keyboard: Eventos do teclado enviados à janela
+    ax_focus: Foco de acessibilidade
+  disturbances:
+    none: Nenhum
+    temporary: Temporário
+    foreground: Trazido para a frente
+    unknown: Desconhecido
+  activated: Alterado para {app}
+  in-front: Agora na frente
+  front-is: '{app} está na frente'
+  front-unknown: Não foi possível verificar o aplicativo na frente
+  permissions:
+    title: Permissões do sistema
+    names:
+      screen_recording: Gravação de tela
+      screen_capture_kit: ScreenCaptureKit
+      accessibility: Acessibilidade
+      automation_to_system_events: Automação (Eventos do Sistema)
+    states:
+      granted: Concedido
+      missing: Não concedido
+      denied: Negado
+      unknown: Desconhecido
+  media:
+    commands:
+      play: Reproduzir
+      pause: Pausar
+      toggle: Reproduzir ou pausar
+      next: Próxima faixa
+      previous: Faixa anterior
+    verified: Verificado
+    not-verified: Não verificado
+    playing: Tocando
+    paused: Pausado
+    nothing: Nada está tocando
+    liked: Gostei
+    rate: '{rate}× velocidade'
+computer-use-read-image-tool-call:
+  description: Descrição do modelo de visão
+  failed: O modelo de visão não conseguiu ler esta imagem
+image-journal-tool-call:
+  made: Imagem gerada
+  mode: Destino
+  entry: Entrada da galeria
+  message: Mensagem para o modelo
+  modes:
+    inline: No chat
+    widget: Em uma tela
+    bg: Como fundo
+    bg_widget: Fundo e tela
+tool-call-screenshot:
+  view-full: Ver tamanho completo
+weather-tool-call:
+  feels-like: Parece que
+  humidity: Umidade
+  wind: Vento
+  precipitation: Chance de chuva
+  high: Alto
+  low: Baixo
+  conditions:
+    clear-day: Limpo
+    clear-night: Limpo
+    partly-cloudy-day: Parcialmente nublado
+    partly-cloudy-night: Parcialmente nublado
+    overcast: Nublado
+    fog: Nevoeiro
+    drizzle: Chuva fina
+    sleet: Granizo
+    rain: Chuva
+    extreme-rain: Chuva forte
+    snow: Neve
+    extreme-snow: Neve forte
+    thunderstorm: Tempestade
+loading: Carregando...
+caption:
+  drag: Arraste para mover

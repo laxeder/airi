@@ -18,7 +18,6 @@ import Basemove, { createS3Provider } from 'unplugin-basemove/vite'
 import Info from 'unplugin-info/vite'
 import Yaml from 'unplugin-yaml/vite'
 import Mkcert from 'vite-plugin-mkcert'
-import VueDevTools from 'vite-plugin-vue-devtools'
 import Layouts from 'vite-plugin-vue-layouts'
 import VueMacros from 'vue-macros/vite'
 import VueRouter from 'vue-router/vite'
@@ -407,10 +406,6 @@ export default defineConfig({
       compositionOnly: true,
       fullInstall: true,
     }),
-
-    // Browser tests mount short-lived apps. A delayed DevTools setup can run
-    // after the test app is gone, so only load this plugin for the real app.
-    ...(env.VITEST ? [] : [VueDevTools()]),
 
     // Web exposes pinned remote models. The browser downloads only the selected model.
     // The wake word and voiceprint models download when their features first prepare.

@@ -1,0 +1,206 @@
+electronCallback:
+  title:
+    loading: Concluindo o login
+    openingAiri: Abrir AIRI
+    signedIn: Você está logado
+    signInFailed: Falha no login
+    finishSignInInAiri: Finalizar o login no AIRI
+    openAiriToContinue: Abrir o AIRI para continuar
+  message:
+    checkingResponse: Verificando sua resposta de login e preparando a transferência para o AIRI.
+    passingToAiri: Encaminhando seu login de volta para o AIRI agora. Esta página deve fechar em um momento.
+    syncedAndSafeToClose: Nós notificamos o cliente AIRI que você fez login.
+    invalidResponse: Não foi possível usar esta resposta de login.
+    loopbackUnreachable: O navegador não conseguiu acessar o AIRI através da porta de callback local.
+    tryOpenDirectly: Tentaremos abrir a transferência local diretamente. Se isso ainda falhar, use o botão abaixo.
+    automaticHandoffFailed: A transferência automática não foi concluída nesta sessão do navegador.
+  label:
+    signIn: Fazer login
+    safeToClose: É seguro fechar esta aba agora.
+    whyStillHere: Por que esta aba ainda está aqui?
+  action:
+    openAiriManually: Abrir o AIRI manualmente
+  hint:
+    closeTabManually: Alguns navegadores não permitem que esta página feche automaticamente. Você pode fechá-la manualmente.
+signIn:
+  title: Fazer login
+  step:
+    identify:
+      heading: Fazer login
+      description: Digite seu e-mail para entrar ou criar uma conta.
+    password:
+      heading: Bem-vindo de volta
+      description: Continuar como {email}.
+    create:
+      heading: Criar sua conta
+      description: Criaremos uma nova conta para {email}.
+  email:
+    label: E-mail
+    placeholder: você{'@'}example.com
+  password:
+    label: Senha
+    placeholder: Sua senha
+  newPassword:
+    label: Criar senha
+    placeholder: Pelo menos 8 caracteres
+  confirmPassword:
+    label: Confirmar senha
+    placeholder: Repita sua senha
+  name:
+    label: Nome de exibição
+    placeholder: Opcional, usa seu nome de usuário por e-mail
+  action:
+    continue: Continuar
+    signIn: Entrar
+    createAccount: Criar conta
+    forgotPassword: Esqueceu a senha?
+    useDifferentEmail: Usar um e-mail diferente
+  divider:
+    or: ou
+  message:
+    redirecting: Redirecionando para {provider}…
+  error:
+    fallback: Login falhou
+    providerTimeout: O login do provedor expirou. Por favor, tente novamente.
+    unknown: Ocorreu um erro desconhecido
+    socialOnlyNoPassword: Este e-mail foi registrado com o Google ou GitHub. Faça login com um botão abaixo; você pode adicionar uma senha nas configurações da conta após fazer login.
+    passwordMismatch: Senha e confirmação não correspondem.
+    invalidEmail: Por favor, insira um endereço de e-mail válido.
+    noProviders:
+      title: Nenhum provedor de login
+      description: Esta página de login ainda não tem provedores.
+  footer:
+    prefix: Ao continuar, você concorda com nossos
+    terms: Termos
+    and: e
+    privacy: Política de Privacidade
+verifyEmail:
+  title:
+    pending: Verifique sua caixa de entrada
+    success: E-mail verificado
+    failed: Verificação falhou
+  message:
+    pending: Nós enviamos um link de verificação para o seu e-mail. Abra-o para finalizar a criação da sua conta. Esta página continua após você abrir o link.
+    pendingWithAddress: Nós enviamos um link de verificação para {email}. Abra-o para finalizar a criação da sua conta. Esta página continua após você abrir o link.
+    success: Seu e-mail foi verificado e você está logado. Você pode fechar esta aba.
+    failed: Não foi possível verificar seu e-mail ({error}). Tente solicitar um novo link.
+  action:
+    backToSignIn: Voltar para o login
+forgotPassword:
+  title: Redefinir sua senha
+  description: Insira o endereço de e-mail associado à sua conta e enviaremos um link de redefinição.
+  email:
+    label: E-mail
+    placeholder: você{'@'}example.com
+  action:
+    send: Enviar link de redefinição
+    backToSignIn: Voltar para o login
+  message:
+    sent: Se {email} corresponder a uma conta, um link de redefinição está a caminho.
+  error:
+    fallback: Não foi possível enviar o e-mail de redefinição.
+deleteAccount:
+  title:
+    success: Conta excluída
+    failed: Não foi possível excluir a conta
+  message:
+    success: Sua conta foi excluída.
+  action:
+    closeTab: Você pode fechar esta aba.
+resetPassword:
+  title:
+    default: Definir uma nova senha
+    success: Senha atualizada
+  password:
+    label: Nova senha
+    placeholder: Pelo menos 8 caracteres
+  confirmPassword:
+    label: Confirmar nova senha
+    placeholder: Repita sua nova senha
+  action:
+    reset: Atualizar senha
+    goSignIn: Ir para fazer login
+  message:
+    success: Sua senha foi atualizada. Faça login com sua nova senha.
+  error:
+    fallback: Não foi possível atualizar sua senha.
+    missingToken: O link de redefinição é inválido ou expirou.
+    passwordMismatch: Senha e confirmação não correspondem.
+profile:
+  title: Perfil da conta
+  description: Gerencie seu avatar, nome de exibição e contas conectadas.
+  section:
+    profile: Perfil
+    avatar: Avatar
+    password: Senha
+    linkedAccounts: Contas conectadas
+  field:
+    email: E-mail
+    emailVerified: Status do e-mail
+    createdAt: Cadastrado
+  label:
+    verified: Verificado
+    unverified: Não verificado
+  name:
+    label: Nome de exibição
+    placeholder: Como os outros veem você
+  avatar:
+    altText: Avatar do perfil
+    gravatarNotice: Avatar do Gravatar.
+    gravatarLink: Gerenciar no gravatar.com
+  password:
+    currentLabel: Senha atual
+    currentPlaceholder: Digite sua senha atual
+    newLabel: Nova senha
+    newPlaceholder: Pelo menos 8 caracteres
+    confirmLabel: Confirme a nova senha
+    confirmPlaceholder: Repita sua nova senha
+    setDescription: Você fez login através de um provedor social, então ainda não há senha atual. Enviaremos um link seguro por e-mail para configurá-la.
+    setLinkSent: Verifique {email} para o link para configurar sua senha.
+    setLinkFailed: Não foi possível enviar o link de configuração de senha.
+  linkedAccounts:
+    description: Faça login no AIRI através desses provedores. Desvincular para revogar o acesso, depois vincular novamente para mudar para outra conta.
+    status:
+      linked: Vinculado
+      notLinked: Não vinculado
+      linkedSince: Vinculado no {date}
+    action:
+      link: Vincular
+      unlink: Desvincular
+    message:
+      loading: Carregando contas conectadas...
+      unlinked: '{provider} desconectado.'
+      linkStarted: Redirecionando para {provider}…
+    error:
+      listFailed: Não foi possível carregar as contas conectadas.
+      unlinkFailed: Não foi possível desvincular esta conta.
+      linkFailed: Não foi possível iniciar o fluxo de vinculação.
+      lastAccount: Este é o seu único método de login. Defina uma senha antes de desvincular.
+  action:
+    saveProfile: Salvar alterações
+    changePassword: Alterar senha
+    sendSetPasswordLink: Enviar um link para definir minha senha
+    signOut: Sair
+  message:
+    loading: Carregando seu perfil...
+    profileSaved: Perfil atualizado.
+    passwordChanged: Senha alterada. Outras sessões foram desconectadas.
+  error:
+    loadFailed: Não foi possível carregar seu perfil.
+    saveFailed: Não foi possível salvar suas alterações.
+    changePasswordFailed: Não foi possível alterar sua senha.
+    signOutFailed: Não foi possível deslogar você.
+    passwordMismatch: Nova senha e confirmação não correspondem.
+    passwordSameAsCurrent: A nova senha deve ser diferente da atual.
+webCallback:
+  title:
+    signIn: Entrar
+    errorLabel: Encontramos um erro ao fazer login
+    loading: Entrando...
+  message:
+    missingCodeOrState: Código de autorização ou estado ausente
+    missingFlowState: Estado do fluxo OIDC ausente - tente fazer login novamente
+    tokenExchangeFailed: Troca de token falhou
+    finalizing: Finalizando autenticação com AIRI.
+  action:
+    tryAgain: Tente novamente

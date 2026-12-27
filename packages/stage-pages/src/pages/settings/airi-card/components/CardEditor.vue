@@ -9,13 +9,13 @@ import { errorMessageFrom } from '@moeru/std'
 import { isCustomProvidersDisabled } from '@proj-airi/stage-shared'
 import { useAnalytics } from '@proj-airi/stage-ui/composables'
 import { useSettingsSearchReveal } from '@proj-airi/stage-ui/composables/use-settings-search'
-import { DEFAULT_ARTISTRY_WIDGET_INSTRUCTION } from '@proj-airi/stage-ui/constants/prompts/artistry-instruction'
 import { applyAiriCardEditorModules, getAiriCardEditorModuleSettings, safeParseAiriCardDraft } from '@proj-airi/stage-ui/services/airi-card-editor'
 import { resolveModuleSelection, SPEECH_NOOP_PROVIDER_ID } from '@proj-airi/stage-ui/services/airi-card-modules'
 import { useDisplayModelsStore } from '@proj-airi/stage-ui/stores/display-models'
 import { useAiriCardStore } from '@proj-airi/stage-ui/stores/modules/airi-card'
 import { useConsciousnessStore } from '@proj-airi/stage-ui/stores/modules/consciousness'
 import { useVisionStore } from '@proj-airi/stage-ui/stores/modules/vision'
+import { usePromptOverridesStore } from '@proj-airi/stage-ui/stores/prompts'
 import { useProviderStore } from '@proj-airi/stage-ui/stores/providers/provider'
 import { Alert, Button, FieldInput, FieldValues, GhostButton, IconButton, Input } from '@proj-airi/ui'
 import { ComboboxSelect } from '@proj-airi/ui/components/form'
@@ -78,6 +78,7 @@ const creationErrors = computed(() => ({
 }))
 const { trackCardEdited } = useAnalytics()
 const cardStore = useAiriCardStore()
+const promptOverrides = usePromptOverridesStore()
 const consciousnessStore = useConsciousnessStore()
 const visionStore = useVisionStore()
 const providersStore = useProviderStore()
@@ -468,10 +469,10 @@ function createCardDraft(): Card {
     version: '1.0',
     description: '',
     notes: undefined,
-    personality: t('settings.pages.card.creation.defaults.personality'),
-    scenario: t('settings.pages.card.creation.defaults.scenario'),
-    systemPrompt: t('settings.pages.card.creation.defaults.systemprompt'),
-    postHistoryInstructions: t('settings.pages.card.creation.defaults.posthistoryinstructions'),
+    personality: promptOverrides.resolve('character.default-personality'),
+    scenario: promptOverrides.resolve('character.default-scenario'),
+    systemPrompt: promptOverrides.resolve('character.default-system-prompt'),
+    postHistoryInstructions: promptOverrides.resolve('character.default-post-history'),
     greetings: [],
     messageExample: [],
   }
@@ -498,7 +499,7 @@ function initializeCard(): Card {
   selectedArtistryProvider.value = artistrySettings?.provider ?? ''
   selectedArtistryModel.value = artistrySettings?.model || ''
   selectedArtistryPromptPrefix.value = artistrySettings?.promptPrefix || ''
-  selectedArtistryWidgetInstruction.value = artistrySettings?.widgetInstruction || DEFAULT_ARTISTRY_WIDGET_INSTRUCTION
+  selectedArtistryWidgetInstruction.value = artistrySettings?.widgetInstruction || promptOverrides.resolve('character.default-artistry-widget-instruction')
   selectedArtistrySpawnMode.value = artistrySettings?.spawnMode || 'bg_widget'
   selectedArtistryAutonomousEnabled.value = artistrySettings?.autonomousEnabled ?? false
   selectedArtistryAutonomousThreshold.value = artistrySettings?.autonomousThreshold ?? 70

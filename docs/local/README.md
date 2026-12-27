@@ -1,0 +1,58 @@
+# Fork local — regras de desenvolvimento
+
+Este repositório é um fork local do AIRI (`origin` aponta para o fork; `upstream` aponta para o repositório original).
+
+## Regras obrigatórias
+
+1. **Nunca** faça push, PR ou qualquer alteração no repositório original (`moeru-ai/airi`). Todo trabalho acontece neste fork.
+2. **Nunca** commite desenvolvimento direto na branch `main`. A `main` existe apenas para espelhar o `upstream/main` e ser sincronizada.
+3. Todo desenvolvimento, correção e customização deve ser commitado na branch `local`.
+4. Mantenha a `main` sincronizada com o upstream e depois faça merge da `main` na `local` para trazer atualizações, resolvendo conflitos na `local`.
+5. Antes de finalizar uma alteração, registre o que mudou em `docs/local/changelog.md` (o que, por quê, arquivos principais e como reverter).
+6. Nunca commite dados privados (caminhos da máquina, usuário, tokens, chaves, logs). Notas específicas da máquina ficam fora do repositório em `$HOME/.local/state/airi-local/CONTEXT.md`.
+
+## Fluxo de sincronização com o original
+
+```sh
+git fetch upstream
+git checkout main
+git merge --ff-only upstream/main
+git push origin main
+git checkout local
+git merge main
+```
+
+Se o merge na `local` gerar conflito, resolva na `local` e commite normalmente. Nunca reescreva a `main` local.
+
+## Customizações mantidas nesta branch
+
+### Idioma e tradução
+
+- Interface, mensagens e prompts padrão em **português do Brasil (pt-BR)**.
+- Locale padrão e fallback: `pt-BR` (não mais inglês).
+- Arquivos de locale em `packages/i18n/src/locales/pt-BR/`.
+- Mapeamento de locales em `packages/i18n/src/index.ts` e registro em `packages/i18n/src/locales/index.ts`.
+- Script auxiliar de tradução: `scripts/local/translate-i18n.mjs` (usa Ollama local; não é executado em runtime).
+
+### Prompts configuráveis
+
+- Catálogo de prompts padrão em pt-BR: `packages/stage-shared/src/prompts/catalog.ts`.
+- Leitura, overrides e renderização de variáveis `{{nome}}`: `packages/stage-shared/src/prompts/index.ts`.
+- Store reativo: `packages/stage-ui/src/stores/prompts.ts`.
+- Página de edição: **Configurações → Prompts** (`/settings/prompts`), com busca, edição por prompt, restaurar padrão e restaurar todos.
+- Overrides ficam na configuração de perfil `prompts.overrides` (sincronizada em `preferences`).
+- Os prompts padrão são em pt-BR e cobrem chat, cartões de personagem, ferramentas/receitas, agentes internos, visão e contextos dinâmicos.
+
+### Serviços locais usados pelo AIRI
+
+- **TTS local**: Kokoro-FastAPI em `http://127.0.0.1:8880/v1/` (container `kokoro-tts`), vozes pt-BR `pf_dora`, `pm_alex`, `pm_santa`.
+- **STT local**: Speaches/Whisper em `http://127.0.0.1:8000/v1/` (container `whisper-stt`), modelo `Systran/faster-whisper-small`.
+- **LLM local**: Ollama `gemma4:e2b` com `num_ctx 131072` em `http://127.0.0.1:11434/`.
+- No AIRI, use o provider **OpenAI Compatible** para TTS e STT (aceita Base URL, modelo e voz customizados). As Base URLs devem terminar com `/`.
+- O Speaches precisa de CORS liberado para a origem do app (`ALLOW_ORIGINS`), por exemplo `["http://localhost:5173","http://127.0.0.1:5173"]`.
+
+### Correções locais herdadas
+
+- Remoção do Vue DevTools do build web e Electron.
+- Correções no provider nativo `kokoro-local` (fallback de modelos, persistência de configuração e `resolveKokoroModelId`).
+- Lista completa de alterações e histórico em `docs/local/changelog.md`.

@@ -1,0 +1,27 @@
+menu:
+  labels:
+    label:
+      show: Mostrar
+      adjust_sizes: Ajustar tamanhos
+      recommended_size: Recomendado (450x600)
+      full_height: Altura Total
+      half_height: Metade da Altura
+      full_screen: Tela Cheia
+      align_to: Alinhar em
+      center: Centralizar
+      top_left: Canto Superior Esquerdo
+      top_right: Canto Superior Direito
+      bottom_left: Canto Inferior Esquerdo
+      bottom_right: Canto Inferior Direito
+      settings: Configurações...
+      about: Sobre...
+      open_inlay: Abrir Inlay...
+      open_widgets: Abrir Widgets...
+      open_caption: Abrir Legenda...
+      close_caption: Fechar Legenda...
+      caption_overlay: Sobreposição de Legenda
+      follow_window: Seguir janela
+      reset_position: Redefinir posição
+      devtools: Ferramentas do Desenvolvedor
+      troubleshoot_beatsync: Solucionar problemas do BeatSync...
+      quit: Sair

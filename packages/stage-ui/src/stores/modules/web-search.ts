@@ -4,7 +4,6 @@ import { defineProfileSetting, useProfileSetting } from '@proj-airi/stage-shared
 import { defineStore } from 'pinia'
 import { computed, watch } from 'vue'
 
-import { WEB_SEARCH_TOOLSET_PROMPT } from '../../tools/web-search'
 import { useLlmToolsetPromptsStore } from '../ai/chat-llm/toolset-prompts'
 
 // The settings that this module reads and writes.
@@ -47,7 +46,7 @@ export const useWebSearchStore = defineStore('web-search', () => {
   // key read, so the model is never told about a tool it cannot call.
   watch(configured, (isConfigured) => {
     if (isConfigured)
-      toolsetPromptsStore.registerToolsetPrompts('web-search', [{ id: 'web-search', content: WEB_SEARCH_TOOLSET_PROMPT }])
+      toolsetPromptsStore.registerToolsetPrompts('web-search', [{ id: 'web-search', promptId: 'tools.web-search' }])
     else
       toolsetPromptsStore.clearToolsetPrompts('web-search')
   }, { immediate: true })

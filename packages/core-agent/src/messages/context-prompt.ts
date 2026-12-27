@@ -1,5 +1,7 @@
 import type { ContextMessage, UserMessage } from '../types/chat'
 
+import { getPromptText } from '@proj-airi/stage-shared/prompts'
+
 /**
  * Active context messages grouped by core registry source key.
  *
@@ -38,13 +40,13 @@ export function formatContextPromptText(contextsSnapshot: ContextSnapshot) {
     return ''
 
   const lines = entries.flatMap(([contextId, messages]) =>
-    messages.map(m => `- ${contextId}: ${m.text}`),
+    messages.map(m => getPromptText('context.block-entry', { source: contextId, text: m.text })),
   )
 
   if (lines.length === 0)
     return ''
 
-  return ['[Context]', ...lines].join('\n')
+  return [getPromptText('context.block-header'), ...lines].join('\n')
 }
 
 /**

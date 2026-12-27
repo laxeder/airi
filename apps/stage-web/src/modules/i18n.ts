@@ -12,7 +12,7 @@ function getLocale() {
 
   if (!language) {
     // Fallback to browser language
-    language = navigator.language || 'en'
+    language = navigator.language || 'pt-BR'
   }
 
   return resolveSupportedLocale(language, Object.keys(messages!))

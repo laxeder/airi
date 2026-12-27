@@ -2,6 +2,7 @@ import { createVoiceTranscriptionRephraseAgent } from '@proj-airi/agents/voice-t
 import { ATTR_GEN_AI_PROVIDER_NAME, ATTR_GEN_AI_REQUEST_MODEL, beginSpan, trackPath } from '@proj-airi/trace-kit'
 import { VoiceAttributes, VoiceIdKeys, VoiceNames, VoiceTracks } from '@proj-airi/trace-kit/voice'
 
+import { usePromptOverridesStore } from '../stores/prompts'
 import { getTraceSink, runInTraceSpan } from './use-trace'
 import { LOCAL_USER_ACTOR } from './voice-input-trace'
 import { useVoiceTextModel } from './voice-text-model'
@@ -19,6 +20,7 @@ import { useVoiceTextModel } from './voice-text-model'
  */
 export function useVoiceRephrase() {
   const textModel = useVoiceTextModel()
+  const promptOverrides = usePromptOverridesStore()
 
   async function rephrase(segments: readonly string[], signal: AbortSignal, input: { inputId: string, sessionId: string }) {
     const selection = textModel.select()
@@ -36,7 +38,7 @@ export function useVoiceRephrase() {
       },
     })
     return runInTraceSpan(span, signal, async () => {
-      const agent = createVoiceTranscriptionRephraseAgent({ generateText: textModel.generateText(selection) })
+      const agent = createVoiceTranscriptionRephraseAgent({ generateText: textModel.generateText(selection), instructions: promptOverrides.resolve('agents.voice-transcription-rephrase') })
       const rewritten = await agent.rephrase(segments, signal)
       span.update({ [VoiceAttributes.RephraseChangedCount]: rewritten.filter((text, index) => text.trim() !== segments[index]?.trim()).length })
       return rewritten

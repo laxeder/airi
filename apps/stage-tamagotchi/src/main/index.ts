@@ -329,7 +329,7 @@ app.whenReady().then(async () => {
     dependsOn: { appConfig },
     // Translated locales hold only the strings that are translated, so a missing
     // key shows English, as it does in the renderers.
-    build: ({ dependsOn }) => createI18n({ messages, locale: dependsOn.appConfig.get()?.language, fallbackLocale: 'en' }),
+    build: ({ dependsOn }) => createI18n({ messages, locale: dependsOn.appConfig.get()?.language, fallbackLocale: 'pt-BR' }),
   })
 
   const serverChannel = injeca.provide('modules:channel-server', {

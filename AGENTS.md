@@ -1,5 +1,15 @@
 # Project AIRI Agent Guide
 
+## Local fork rules (branch `local`)
+
+This repository is a local fork. Read `docs/local/README.md` before changing anything and update `docs/local/changelog.md` after each change.
+
+- Never push, open a PR, or otherwise touch the upstream repository. All work stays in this fork.
+- Never commit development to `main`; `main` mirrors `upstream/main` and is only merged forward into `local`.
+- Commit all local development to the `local` branch. Sincronize `main` with `upstream/main` and merge `main` into `local` when needed.
+- Keep default language and fallback in Brazilian Portuguese (`pt-BR`), and keep model-facing prompts editable through `packages/stage-shared/src/prompts` and the settings page `/settings/prompts`.
+- Do not commit private data. Machine-specific notes live outside the repo at `$HOME/.local/state/airi-local/CONTEXT.md`.
+
 This file gives the core rules for all work in the `moeru-ai/airi` monorepo. Skills and nested `AGENTS.md` files give the rules for specific tasks. Before you start a task, find it in [Task Routing](#task-routing) and read the listed file.
 
 ## Project Map

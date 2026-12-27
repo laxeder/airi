@@ -4239,6 +4239,9 @@ importers:
       '@proj-airi/speech-transformer-math':
         specifier: workspace:^
         version: link:../speech-transformer-math
+      '@proj-airi/stage-shared':
+        specifier: workspace:^
+        version: link:../stage-shared
       '@proj-airi/stream-kit':
         specifier: workspace:^
         version: link:../stream-kit

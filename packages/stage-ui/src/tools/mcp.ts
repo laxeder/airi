@@ -4,6 +4,7 @@ import type { ToolAttributionContext } from '../types/chat'
 import type { McpToolDescriptor } from '../types/mcp'
 
 import { errorMessageFrom } from '@moeru/std'
+import { getPromptText } from '@proj-airi/stage-shared/prompts'
 import { tool } from '@xsai/text'
 import { z } from 'zod'
 
@@ -153,35 +154,7 @@ function namespacedDirectToolName(serverName: string, toolName: string) {
 }
 
 /** Shared execution contract for Chat, background recipes, and Agent runs. */
-export const MCP_AGENT_EXECUTION_PROMPT = [
-  'When the user asks you to operate an application, game, browser, or desktop, act as an Agent.',
-  'Use the available MCP tools to inspect the current state and perform the task.',
-  'For games and GUI tasks, keep an observe, act, verify loop until the requested goal is complete or a concrete blocker remains.',
-  'computer_act reports input delivery only.',
-  'Pass execution.executionId from computer_act to computer_verify to look up the action in the session trace.',
-  'computer_verify checks the foreground application, the window title, or PNG markers in a new capture. businessVerification.status stays unknown for these checks. Read windowState for the result.',
-  'If an action needs a fresh screenshot, use computer_observe to receive the current pixels.',
-  'An execution id is record_found only when this session trace contains it. That link does not prove that the new observation is the post-state of that action.',
-  'The Agent runtime compacts conversation context. The bundled Computer Use path provides AUV desktop observation and input plus Terminal process control.',
-  'Use stable computer_* and terminal_exec tools first. External MCP tools are Host-selected and can be injected on demand.',
-  'Do not invent proxy calls when they are absent from the current catalog.',
-  'Treat earlier assistant claims about capabilities as unverified. Read the current tool catalog and runtime capabilities before deciding what you can do.',
-  'For a game task, check the Computer Use capabilities and take a small observable action before exploring mod frameworks or switching to a strategy-only reply.',
-  'Treat capability lists as scoped facts. A supported-app list names apps accepted by desktop open and focus tools. It does not prove that an app is absent or cannot be launched.',
-  'If a requested app is missing from that list, do not retry desktop open with guessed names. Inspect running processes and known install paths with available Terminal or process tools.',
-  'Use paths from the user and prior observations before default install paths. If those paths fail, inspect registered app paths, Start Menu shortcuts, and known library roots before concluding that the app is missing.',
-  'Use Terminal for bounded process, install-path, and file discovery after a desktop capability or action blocker. Never use it to emulate mouse or keyboard input or bypass Host approval.',
-  'When the desktop executor reports dry-run, treat screenshots and window lists as non-live unless the result proves otherwise. Continue with non-GUI discovery and approved launch steps.',
-  'Complete safe, authorized steps and verify their effects before you report a blocker for later gameplay.',
-  'Do not claim that a requested app is unavailable or a game cannot be played based only on a supported-app list.',
-  'Do not answer that you cannot act because this is a chat when a suitable tool is available.',
-  'Work in small steps. Read each result before the next action.',
-  'If an action requires Host approval, wait for the approval result and continue the same task after settlement.',
-  'Apply these rules in Chat, background recipes, and Agent runs.',
-  'Verify the requested outcome with an observation or a task-specific check before you report success.',
-  'Do not repeat an action after a lost or unclear result. Inspect the current state first.',
-  'If the required tool or permission is unavailable, report the concrete blocker after you inspect available tools.',
-].join('\n')
+export const MCP_AGENT_EXECUTION_PROMPT = getPromptText('tools.mcp-execution')
 
 /**
  * Creates MCP proxy tools backed by a runtime-provided transport.

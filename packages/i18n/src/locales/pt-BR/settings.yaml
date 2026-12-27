@@ -1,0 +1,3567 @@
+common:
+  save: Salvar
+animations:
+  stage-transitions:
+    title: Desativar Transições de Estágio
+  use-page-specific-transitions:
+    description: Algumas páginas terão suas próprias transições, isso substituirá as transições de estágio
+    title: Usar Transições Específicas da Página
+dialogs:
+  onboarding:
+    official:
+      title: Provedor Oficial AIRI
+    title: Bem-vindo ao AIRI!
+    description: Vamos configurar seu primeiro provedor de IA para começar.
+    selectProvider: Escolher um Provedor de IA
+    configureProvider: Configurar {provider}
+    apiKey: Chave de API
+    apiKeyHelp: Obtenha sua chave de API em {provider} e cole aqui
+    baseUrl: URL Base
+    baseUrlHelp: URL do endpoint da API (use o padrão se não tiver certeza)
+    accountId: ID da Conta
+    validationRunning: Executando testes
+    validationSuccess: Validação da configuração bem-sucedida
+    validationPartial: Validação da configuração parcialmente validada
+    validationFailed: Falha na validação da configuração
+    validationError: 'Erro de validação: {error}'
+    testGeneration: Pingar API
+    testGenerationRunning: Ping...
+    testGenerationFailed: Teste de ping falhou
+    retryPingCheck: Tentar novamente
+    skipForNow: Pular por enquanto
+    saveAndContinue: Salvar e Continuar
+    next: Próximo
+    back: Voltar
+    later: Mais tarde
+    retry: Tentar novamente
+    credentialsSafeLabel: Mantenha suas chaves de API e credenciais seguras!
+    credentialsSafeLocal: O AIRI está rodando puramente localmente no seu PC, e nunca roubaremos suas credenciais para provedores de IA/LLM. Mas lembre-se que suas chaves de API são informações sensíveis. Certifique-se de mantê-las seguras e não as compartilhe com ninguém.
+    credentialsSafeOpenSource: O AIRI é de código aberto em {github}, se você quiser verificar como lidamos com suas credenciais, sinta-se à vontade para inspecionar nosso código.
+    enableChatCheck: Permitir que o airi envie uma mensagem de "ping" para o primeiro modelo de chat disponível para verificar a disponibilidade
+    start: Vamos lá!
+    loginPrompt: Faça login para usar o provedor oficial AIRI para a melhor experiência.
+    loginAction: Fazer login
+    setupWithoutSigningIn: Configurar com seu provedor
+    pricingLink: Preços
+    termsLink: Termos de Serviço
+    flux: Fluxo
+    buyFlux: Fluxo de Carga
+    select-model: Escolher modelo
+    no-models: Nenhum modelo disponível
+    no-models-help: Por favor, retorne ao passo anterior e verifique sua chave de API, ou verifique a conexão de rede.
+    permissions:
+      title: Gerenciamento de permissões
+      description: Você pode conceder as permissões necessárias agora ou continuar e configurá-las mais tarde.
+      notificationsTitle: Notificações
+      notificationsDescription: Permitir lembretes e atualizações de status importantes.
+      microphoneTitle: Microfone
+      microphoneDescription: Permitir que a AIRI use seu microfone para entrada de voz e transcrição.
+      accessibilityTitle: Acessibilidade
+      accessibilityDescription: Permita que o atalho Push to Talk funcione enquanto outro aplicativo estiver na frente.
+      screenRecordingTitle: Gravação de tela
+      screenRecordingDescription: Permita que a AIRI veja sua tela quando você pedir para ela olhar.
+      pushToTalkTitle: Push to Talk
+      pushToTalkDescription: Pressione uma tecla para falar enquanto a AIRI estiver na frente.
+      screenShareTitle: Compartilhamento de tela
+      screenShareDescription: Permita que a AIRI veja uma tela ou janela que você está compartilhando.
+      requestAction: Solicitar acesso
+      openSettingsAction: Abrir Configurações do Sistema
+      optionalHint: Você pode continuar mesmo que essas permissões não tenham sido concedidas.
+      stateGranted: Concedido
+      stateNotGranted: Não concedido
+      flow:
+        steps: Permissões
+        setUpLater: Configurar mais tarde
+        allow: Permitir
+        continue: Continuar
+        skip: Pular
+        done: Concluído
+        tryAgain: Tentar novamente
+        state:
+          granted: Permitido
+          skipped: Pulado
+          todo: Não configurado
+          review: Revisar
+          done: Concluído
+          blocked: Precisa de {requirement}
+        blocked:
+          title: '{page} precisa de {requirement}'
+          body: Configure {requirement} primeiro, ou pule esta página.
+          action: Configure {requirement}
+        microphone:
+          title: Deixe seu personagem te ouvir
+          body: Use o chat de voz e as palavras de ativação.
+          allow: Permitir microfone
+          device: 'Dispositivo de entrada: {device}'
+          testing: Diga algo, como "Olá".
+          quiet: Nada ainda? Verifique o mudo ou escolha outra entrada.
+          heard: Nós podemos te ouvir.
+          level: Nível de entrada do microfone
+          on: O chat de voz e as palavras de ativação estão ligados.
+          off: O chat de voz permanece desligado. Você ainda pode digitar.
+        accessibility:
+          title: Fale enquanto usa outros aplicativos
+          body: Pressione o atalho, fale e solte. O macOS chama isso de permissão Acessibilidade.
+          with: Com Acessibilidade
+          withBody: O atalho funciona em todos os aplicativos.
+          without: Sem ele
+          withoutBody: Funciona apenas enquanto o AIRI estiver na frente.
+          try: Pressione as teclas para tentar.
+          listening: Ouvindo
+          worksEverywhere: Funciona. Tente em outro aplicativo também.
+          worksHere: Funciona aqui. Outros aplicativos precisam de Acessibilidade.
+          location: Ative o AIRI em Privacidade e Segurança › Acessibilidade.
+          on: O atalho funciona em todos os aplicativos.
+          off: O atalho funciona apenas enquanto o AIRI estiver na frente.
+        push-to-talk:
+          title: Pressione uma tecla para falar
+          body: Pressione a tecla enquanto o AIRI estiver na frente, fale e solte.
+          try: Pressione a tecla para tentar.
+          works: Funciona. Pressione-a sempre que o AIRI estiver na frente.
+          on: Pressione a tecla enquanto o AIRI estiver na frente para falar.
+          off: Você ainda pode falar com o botão do microfone.
+        screen-recording:
+          title: Deixe seu personagem ver sua tela
+          share: Compartilhar tela
+          body: Só quando você perguntar, por exemplo, "O que está na minha tela?"
+          visible: Isto é o que seu personagem vê.
+          hidden: Escondido do seu personagem
+          display: Exibir
+          previewOf: Prévia de {screen}
+          location: Ligue o AIRI em Privacidade e Segurança › Gravação de Tela.
+          on: Seu personagem vê sua tela quando você pergunta.
+          off: Seu personagem não pode ver sua tela.
+        notifications:
+          title: Receba lembretes do seu personagem
+          body: Lembretes e atualizações de status.
+          on: Notificações estão ativadas.
+          off: Você não recebe lembretes.
+        summary:
+          name: Resumo
+          title: Você está pronto.
+          almost: Quase lá
+          body: Você pode alterar isso nas Configurações a qualquer momento.
+          skipped: Pulado. {consequence}
+          blocked: Precisa de {requirement} primeiro. {consequence}
+          setUp: Configurar
+          setUpOne: Configurar {permission}
+    voiceprint:
+      title: Deixe seu personagem conhecer sua voz
+      body: Fale por cerca de {seconds} segundos em um lugar silencioso. A AIRI armazena apenas sua impressão de voz neste dispositivo, não a gravação.
+      count: '{seconds} de {target} s'
+      cue:
+        start: Começar a falar
+        speaking: Bom som, continue
+        more: Diga um pouco mais
+        almost: Quase lá
+      progress: 'Inscrição da impressão de voz: {seconds} de {target} segundos de fala'
+      languages: Uma impressão de voz funciona melhor no idioma no qual você a inscreveu. Se você falar outros idiomas, inscreva outra impressão de voz.
+      delete: Excluir impressão de voz {index}
+      label: Rótulo da impressão de voz {index}
+      more: Você pode cadastrar mais impressões de voz mais tarde em {path}.
+      on: Sua impressão de voz é salva neste dispositivo.
+      off: A AIRI não consegue reconhecer sua voz.
+      speakerRecognition: A AIRI verifica se a entrada de voz soa como você. Outras pessoas ainda podem falar com a AIRI.
+    dialog-title: Configuração inicial
+    apiKeyDescription: Insira sua chave de API para o provedor selecionado.
+    baseUrlDescription: Insira a URL base da API do provedor.
+  bug-report:
+    title: Relatório de bug (´;ω;`)ヾ(･∀･`)
+    subtitle: Ops, sentimos muito, algo deu errado. Você se importaria de nos dizer o que aconteceu?
+    trigger-label: Relatar um Bug
+    submit-label: Enviar Relatório de Bug
+    triage-description: Inclua captura de tela e contexto da página para nos ajudar a triar este problema.
+    description-placeholder: Passos para reproduzir, comportamento esperado e comportamento real
+    include-current-page-screenshot: Inclua captura de tela da página atual
+    manual-media:
+      label: Escolher capturas de tela/gravações manualmente
+      optional: Opcional.
+    media-files:
+      label: Arquivos de mídia
+      description: 'Opcional: selecionar manualmente.'
+      placeholder: Escolha um arquivo de captura de tela ou vídeo
+      selected-count: '{count} arquivo(s) selecionado'
+    last-submitted-preview: Prévia do Último Payload Enviado
+  validation-details:
+    title: Detalhes da Validação
+    empty: Nenhuma verificação falhou.
+    close: Fechar
+language:
+  title: Idioma
+  description: Idioma da interface. Você pode definir o idioma dos caracteres mais tarde.
+controls-island:
+  icon-size:
+    title: Tamanho do Ícone da Ilha de Controles
+    description: Ajuste o tamanho dos ícones da ilha de controles
+    auto: Automático (responsivo)
+    large: Grande (padrão)
+    small: Pequeno
+analytics:
+  notice:
+    title: Análises de Uso
+    description: O AIRI coleta análises de uso e relatórios de erro anônimos para nos ajudar a entender como o aplicativo é usado e corrigir falhas. Nenhum dado pessoal é coletado.
+    privacyPrefix: Leia a
+    privacyLink: política de privacidade
+    onboardingHint: Você pode desligar as análises e relatórios de erro mais tarde em Configurações > Sistema > Geral.
+    settingsHint: Você pode desligar as análises e relatórios de erro a qualquer momento.
+    privacyEnd: .
+  toggle:
+    title: Ativar análises de uso e relatórios de erro
+    description: Desligue isso para parar de enviar análises de uso e relatórios de erro.
+  disabled:
+    title: Análises desativadas para esta versão de desenvolvimento
+model-select:
+  panel-callout:
+    support-status-header: Nós suportamos modelos 2D e 3D
+    support-status: Clique em {select-button} para selecionar ou importar modelos. Atualmente, {zip} (para modelos Live2D e Spine), {vrm} (para modelos VRM) e {mmd} (para modelos MMD, compactados com suas texturas) são suportados.
+    model-type-example: Neuro-sama usa modelo 2D baseado em framework desenvolvido pela Live2D Inc, enquanto Grok Ani (no Grok Companion) usa modelo 3D baseado nos formatos abertos VRM / MMD.
+  select-model:
+    title: Seletor de Modelos
+    button: Selecionar modelo
+    select: Escolher
+    import: Importar
+    remove: Remover
+    sync:
+      upload: Fazer upload para a nuvem
+      download: Baixar para este dispositivo
+      delete-cloud: Excluir da nuvem
+      upload-progress: Fazendo upload {percent}%
+      download-progress: Baixando {percent}%
+      status:
+        local-only: Somente neste dispositivo
+        queued: Aguardando upload
+        uploading: Fazendo upload
+        synced: Sincronizado com a nuvem
+        cloud-only: Na nuvem, não baixado
+        downloading: Baixando
+        failed: Sincronização falhou
+    confirm: Confirmar
+    options: Opções para {name}
+    name: Nome do Modelo...
+    loading: Carregando modelos de exibição...
+    no-preview: Prévia indisponível
+    dialog-title: Modelos
+  live2d-report:
+    title: Antes da importação
+    description: Revise os dados do modelo e quaisquer problemas encontrados no arquivo.
+    description-short: Revise os dados do modelo e os problemas.
+    close: Fechar
+    model:
+      title: Modelo
+      files: Arquivos de {count}
+      types:
+        cubism: Cubismo {version} ({format})
+        cubism-compatible: Cubismo 3+ ({format})
+        unknown: Desconhecido
+    resources:
+      title: Recursos
+      motions: Movimentos
+      expressions: Expressões
+      parameters: Parâmetros
+      textures: Texturas
+      referenced-and-found: Referenciado {referenced} · {found} encontrado
+      referenced: '{count} referenciado'
+      found: '{count} encontrado'
+    issues:
+      title: Problemas
+      errors: Erros {count}
+      warnings: Avisos {count}
+      none: Nenhum problema encontrado.
+      how-to-fix: Como corrigir
+      resolve-before-import: Resolva os erros antes da importação.
+    actions:
+      cancel: Cancelar
+      confirm: Confirmar Importação
+      import-anyway: Importar de qualquer forma
+live2d:
+  change-model:
+    from-file: Carregar de Arquivo
+    from-file-select: Selecionar
+    from-url: Carregar de URL
+    from-url-confirm: Carregar
+    from-url-placeholder: Inserir URL do modelo Live2D
+    title: Mudar Modelo
+  edit-motion-map:
+    title: Editar mapa de movimento
+  map-motions:
+    play: Reproduzir Movimento
+    title: Mapear Movimentos
+  title: Configurações Live2D
+  scale-and-position:
+    title: Escala e Posição
+    scale: Escala
+    x: X
+    y: Y
+  switch-to-vrm:
+    title: Mudar para Avatar 3D?
+    change-to-vrm: Clique aqui para mudar para a configuração do avatar 3D (VRM)
+  theme-color-from-model:
+    title: Extrair cores do modelo
+    description: Extrair cores proeminentes da tela de renderização atual. Clique na cor para aplicá-la ao AIRI. Tente extrair várias vezes, com o modelo em poses diferentes, se as cores não forem desejáveis.
+    button-extract:
+      title: Extrair
+  animation:
+    title: Animação
+    motion-driver:
+      title: Driver de Movimento
+      description: Selecione como o AIRI cria o movimento do corpo e dos olhos em repouso.
+      options:
+        universal:
+          title: Universal
+          description: Use movimentos do modelo, movimento de olho em repouso e rastreamento do mouse.
+        magic:
+          title: MÁGICO
+          description: Gerar movimento a partir do conjunto de dados MAGIC empacotado.
+      magic:
+        idle-profile:
+          title: Perfil ocioso
+          description: Selecione o conjunto de dados de movimento que o MAGIC toca enquanto a AIRI não fala.
+        speaking-profile:
+          title: Perfil de fala
+          description: Selecione o conjunto de dados de movimento que o MAGIC toca enquanto a AIRI responde.
+        follow-speech:
+          title: Seguir a fala
+          description: Misturar para o perfil de fala enquanto a voz da AIRI toca. Misturar de volta para o perfil ocioso depois que a voz parar.
+        profile:
+          options:
+            idle-calm:
+              title: Ocioso / calmo
+              description: Usar a gravação de movimento ocioso e calmo incluída.
+            speaking-excited:
+              title: Falando / animado
+              description: Usar a gravação de movimento de fala e animado incluída.
+        skip-mouth-open:
+          title: Pular abertura da boca gerada
+          description: Manter a sincronização labial da fala sob controle. Desative esta opção para usar a abertura da boca do perfil.
+        force-view-target:
+          title: Forçar alvo de visão para frente
+          description: Manter os olhos voltados para a frente enquanto o MAGIC move a cabeça.
+    focus:
+      title: Habilitar rastreamento do mouse
+      description: Olhar para o cursor enquanto ele se move. O movimento dos olhos ocioso é retomado depois que o cursor para.
+      offset: Desvio de olhos (%)
+      smoothing:
+        title: Suavização do rastreamento
+        description: Atrasar os olhos e a cabeça atrás do cursor. 0 segue sem atraso.
+      head-strength:
+        title: Movimento da cabeça
+        description: Defina o quão longe a cabeça e o corpo viram em direção ao cursor.
+      eye-strength:
+        title: Movimento dos olhos
+        description: Defina o quão longe os olhos viram em direção ao cursor.
+    force-idle-eye-animation:
+      title: Movimento de olhos ocioso
+      description: Olhe aleatoriamente quando não houver foco de cursor ativo.
+    blink-enable:
+      title: Habilitar piscar
+      description: Deixe o modelo piscar.
+    auto-blink:
+      title: Automático
+      description: Usar animação de piscar padrão do modelo
+    force-auto-blink:
+      title: Forçar
+      description: Forçar animação de piscar com temporizador externo
+    blink-mode:
+      title: Modo de piscar
+      description: Escolha o piscar embutido do modelo ou o temporizador de piscar forçado do AIRI.
+    idle-motion:
+      title: Animação ociosa
+      no-motion: Nenhuma animação disponível
+      placeholder: Selecionar animação
+      disable-motion: Desativado
+      disable-motion-description: Desativar animação ociosa
+  parameters:
+    title: Parâmetros do modelo
+    render-scale:
+      title: Escala de renderização
+    fps:
+      title: FPS
+      description: Limitar taxa de quadros de renderização
+      options:
+        unlimited: ∞
+    shadow: Sombra projetada
+    reset-parameters: Restaurar para parâmetros padrão
+    groups:
+      head: Rotação da cabeça
+      eyes: Olhos
+      eyebrows: Sobrancelhas
+      mouth: Boca
+      face: Rosto
+      body: Corpo
+    values:
+      angle-x: Ângulo X
+      angle-y: Ângulo Y
+      angle-z: Ângulo Z
+      left-eye-open: Olho esquerdo Aberto/Fechado
+      right-eye-open: Olho direito Aberto/Fechado
+      left-eye-smile: Olho esquerdo Sorrindo
+      right-eye-smile: Olho direito Sorrindo
+      left-eyebrow-lr: Sobrancelha esquerda Esquerda/Direita
+      right-eyebrow-lr: Sobrancelha direita Esquerda/Direita
+      left-eyebrow-y: Eyebroço Esquerdo Y
+      right-eyebrow-y: Eyebroço Direito Y
+      left-eyebrow-angle: Ângulo do Eyebroço Esquerdo
+      right-eyebrow-angle: Ângulo do Eyebroço Direito
+      left-eyebrow-form: Forma do Eyebroço Esquerdo
+      right-eyebrow-form: Forma do Eyebroço Direito
+      mouth-open: Boca Aberta/Fechada
+      mouth-form: Forma da Boca
+      cheek: Bochecha
+      body-angle-x: Rotação do Corpo X
+      body-angle-y: Rotação do Corpo Y
+      body-angle-z: Rotação do Corpo Z
+      breath: Respiração
+  clear-model-cache: Limpar cache do modelo
+  expressions:
+    title: Expressões
+    description: Ativar uma Expressão temporariamente ou escolher se o AIRI pode usá-la.
+    override-toggle: Sistema de Expressões
+    sdk-preset-preserved-notice: O gerenciador de expressões do SDK e piscar de olhos são preservados quando desativados.
+    no-expression: Nenhuma expressão disponível para este modelo.
+    reset: Redefinir todas as expressões
+    parameter-count: '{count} parâmetros'
+    actions:
+      activate: Ativar {name}
+      deactivate: Desativar {name}
+      show-to-airi: Tornar {name} disponível para a AIRI
+      hide-from-airi: Ocultar {name} da AIRI
+microphone: Microfone
+models: Modelo
+pages:
+  account:
+    title: Conta
+    description: Visualizar seu perfil e gerenciar sua conta
+    notLoggedIn: Faça login para visualizar sua conta e acessar todos os recursos
+    login: Entrar
+    logout: Sair
+    fluxBalance: Fluxo de Saldo
+    usage:
+      tab: Uso
+    signedInAs: Entrar como
+    profile:
+      tab: Perfil
+      title: Perfil
+      description: Gerenciar seu nome de exibição público.
+      name:
+        label: Nome de exibição
+        placeholder: Como os outros veem você
+      avatar:
+        gravatarNotice: Avatar do Gravatar.
+        gravatarLink: Gerenciar no gravatar.com
+      action:
+        save: Salvar alterações
+      message:
+        saved: Perfil atualizado.
+      error:
+        fallback: Não foi possível salvar suas alterações.
+    connections:
+      tab: Contas conectadas
+      title: Contas conectadas
+      description: Faça login no AIRI através desses provedores. Desvincule para revogar o acesso, depois vincule novamente para mudar para outra conta.
+      status:
+        linked: Vinculado
+        notLinked: Não vinculado
+        linkedSince: Vinculado no {date}
+      action:
+        link: Vincular
+        unlink: Desvincular
+        signInAgain: Fazer login novamente
+      message:
+        loading: Carregando contas conectadas...
+        unlinked: '{provider} desconectado.'
+        linked: '{provider} conectado.'
+        linkStarted: Redirecionando para {provider}…
+      error:
+        listFailed: Não foi possível carregar as contas conectadas.
+        unlinkFailed: Não foi possível desvincular esta conta.
+        linkFailed: Não foi possível iniciar o fluxo de link.
+        accountAlreadyLinkedToDifferentUser: Esta conta OAuth já está vinculada a outra conta AIRI. Escolha uma conta de provedor diferente, ou desvincule-a da outra conta AIRI primeiro.
+        oauthCallbackFailed: Não foi possível conectar esta conta OAuth. Tente novamente ou escolha outro conta de provedor.
+        lastAccount: Este é o seu único método de login. Defina uma senha primeiro antes de desvincular.
+        reauthenticate: Faça login novamente antes de vincular ou desvincular uma conta.
+    sync:
+      tab: Sincronizar
+      title: Sincronizar
+      description: Escolha os dados que este dispositivo sincroniza com sua conta. Suas escolhas se aplicam apenas a este dispositivo.
+      off_note: Quando você desativa uma sincronização, seus dados permanecem neste dispositivo e na sua conta. As alterações deste dispositivo são sincronizadas quando você o liga novamente.
+      status:
+        synced: Tudo sincronizado
+        last_synced: Última sincronização {when}
+        syncing: Sincronizando
+        syncing_count: Sincronizando {count} chat | Sincronizando {count} chats
+        retry: Tente novamente
+        refused: Sua conta não aceitou {count} chat. Ele permanece neste dispositivo. | Sua conta não aceitou {count} chats. Eles permanecem neste dispositivo.
+        failed:
+          offline: Sincronização aguardando conexão
+          unauthorized: Faça login novamente para sincronizar
+          server: Sincronização falhou. O AIRI tenta novamente em um momento.
+      items:
+        characters:
+          title: Personagens e chats
+          description: Seus personagens com seus chats, memórias e configurações do modelo, os modelos Live2D e VRM que você importa, fundos de chat, fundos de palco e movimentos MMD. Imagens nos chats também são sincronizadas. Um personagem excluído permanece recuperável por 30 dias. Adesivos permanecem neste dispositivo.
+        settings:
+          title: Configurações
+          description: Suas preferências, provedores e receitas. As chaves de API também são sincronizadas e o servidor as mantém criptografadas.
+    security:
+      tab: Segurança
+      title: Segurança
+      description: Altere sua senha. Seus outros dispositivos serão desconectados.
+      setDescription: Você fez login através de um provedor social, então ainda não há uma senha atual. Enviaremos um link seguro por e-mail para configurá-la.
+      currentPassword:
+        label: Senha atual
+        placeholder: Digite sua senha atual
+      newPassword:
+        label: Nova senha
+        placeholder: Pelo menos 8 caracteres
+      confirmPassword:
+        label: Confirme a nova senha
+        placeholder: Repita sua nova senha
+      action:
+        changePassword: Alterar senha
+        sendSetLink: Envie-me um link para configurar minha senha
+      message:
+        changed: Senha alterada. Outras sessões foram desconectadas.
+        setLinkSent: Verifique {email} para o link para configurar sua senha.
+      error:
+        fallback: Não foi possível alterar sua senha.
+        setLinkFailed: Não foi possível enviar o link de configuração de senha.
+        passwordMismatch: Nova senha e confirmação não correspondem.
+        passwordSameAsCurrent: A nova senha deve ser diferente da atual.
+    danger:
+      tab: Zona de Perigo
+      title: Zona de Perigo
+      description: Ações irreversíveis da conta acontecem aqui.
+      deleteAccount:
+        title: Excluir conta
+        description: Excluir permanentemente sua conta e dados pessoais.
+        action: Excluir conta
+        modal:
+          title: Excluir conta?
+          warning: Isso não pode ser desfeito. Seu saldo Flux foi zerado. Cancele uma assinatura ativa primeiro.
+          confirmEmail:
+            label: Digite seu e-mail para confirmar
+            placeholder: '[]'
+            mismatch: E-mail não corresponde.
+          confirm: Enviar e-mail de confirmação
+          deleteNow: Excluir permanentemente
+          confirmPhrase: Digite EXCLUIR para confirmar
+          signInAgain: Fazer login novamente
+          cancel: Cancelar
+        message:
+          deleted: Sua conta foi excluída.
+          emailSent: Verifique {email} para o link de exclusão.
+        error:
+          reauthenticate: Faça login novamente e retorne aqui para confirmar a exclusão. Nenhum e-mail é enviado.
+          fallback: Não foi possível iniciar a exclusão. Tente novamente mais tarde.
+          subscriptionActive: Sua assinatura ainda está ativa. Cancele-a na página de Assinatura primeiro e, em seguida, exclua sua conta.
+  card:
+    wake-word-conflicts:
+      title: Uma pronúncia de palavra de despertar compartilhada precisa de um caractere | {count} as pronúncias de palavra de despertar compartilhadas precisam de um caractere
+      description: Dois caracteres usam a mesma pronúncia. Nenhum caractere responderá até que você escolha um.
+      action: Escolha quem responde
+    sync:
+      state:
+        refused: Não enviado. Sua conta não tem espaço para mais caracteres, então este caractere permanece neste dispositivo.
+      conflict_copy_name: '{name} (cópia de conflito)'
+      conflict_notice: Outro dispositivo alterou o mesmo caractere. O AIRI manteve a versão deste dispositivo como cópia.
+      history:
+        tab: Histórico
+        empty: Ainda não há histórico para este caractere.
+        loading: Carregando histórico…
+        load_failed: Não foi possível carregar o histórico deste caractere.
+        current: Atual
+        changed_label: Alterado
+        removed_label: Removido
+        fields:
+          name: Nome
+          nickname: Apelido
+          version: Versão
+          creator: Criador
+          description: Descrição
+          personality: Personalidade
+          scenario: Cenário
+          systemPrompt: Prompt do sistema
+          postHistoryInstructions: Instruções pós-história
+          notes: Notas do criador
+          greetings: Saudações
+          tags: Tags
+          metadata: Metadados
+          assets: Ativos
+          characterBook: Lorebook
+          source: Fonte
+          wakeWords: Palavras de despertar
+          agents: Agentes
+          consciousness: Modelo de consciência
+          vision: Modelo de visão
+          speech: Modelo de fala
+          vrm: Modelo VRM
+          live2d: Modelo Live2D
+          displayModelId: Modelo de exibição
+          activeBackgroundId: Fundo fixado
+          artistry: Arte
+        restore: Restaurar esta versão
+        restore_confirm_title: Restaurar esta versão?
+        restore_confirm_body: Isso substitui o conteúdo atual de {name} pelo conteúdo de {date}.
+        restore_confirm_confirm: Restaurar
+        restore_confirm_cancel: Cancelar
+        restore_success: Restaurado {name} para uma versão anterior.
+        restore_failed: Não foi possível restaurar esta versão. O servidor pode não ter mais.
+      deleted:
+        title: Recentemente excluído
+        description: Um personagem excluído permanece aqui por {days} dias com seus chats e memórias. Então este dispositivo os exclui permanentemente.
+        empty: Nenhum personagem recentemente excluído.
+        loading: Carregando personagens recentemente excluídos…
+        load_failed: Não foi possível carregar personagens recentemente excluídos.
+        deleted_when: Excluído {when}
+        days_left: '{days} dias restantes para restaurar'
+        restore: Restaurar
+        restore_success: Restaurado {name}.
+        restore_failed: Não foi possível restaurar este personagem. Ele não está mais em Excluídos recentemente.
+    activate: Ativar
+    active: Ativo
+    active_badge: Atualmente Ativo
+    activation_notice: Alterado para {name}. O chat atual agora usa este personagem.
+    cancel: Cancelar ação
+    save: Salvar alterações
+    save_and_activate: Salvar e ativar
+    card_not_found: Personagem não encontrado
+    back: Voltar
+    character: Personagem
+    close: Fechar
+    chat:
+      provider: Chat / Provedor
+    consciousness:
+      model: Consciência / Modelo
+      model_name_placeholder: Insira o nome do modelo
+    vision:
+      provider: Visão / Provedor
+      model: Visão / Modelo
+    created_by: criado por
+    creator_notes: Notas do Criador
+    delete: Excluir
+    delete_card: Excluir personagem
+    delete_confirmation: Tem certeza de que deseja excluir este personagem?
+    delete_cascade_notice: Os chats e memórias dele são excluídos com ele. Você pode restaurar todos eles do Recém-excluídos dentro de {days} dias.
+    description: Gerenciar seus personagens
+    description_label: Descrição
+    drop_here: Arraste para fazer upload
+    create_card: Criar um novo personagem
+    edit_card: Editar personagem
+    edit_model: Editar modelo
+    saved: Personagem salvo
+    unsaved:
+      badge: Não salvo
+      title: Descartar alterações?
+      message: Suas alterações não foram salvas. Se você sair desta página, elas serão perdidas.
+      keep_editing: Continuar editando
+      discard: Descartar alterações
+    creation:
+      identity: Identidade
+      name: Nome
+      nickname: Apelido
+      description: Descrição
+      behavior: Comportamento
+      greetings: Saudações (uma por linha)
+      settings: Configurações
+      version: Versão
+      model: Modelo do personagem
+      create: Criar
+      defaults:
+        name: Nome
+        personality: Você é um humano comum, curioso sobre tudo.
+        scenario: Você acabou de acordar e esqueceu tudo sobre sua vida anterior.
+        systemprompt: Você receberá mensagens, responda a elas como um humano de verdade.
+        posthistoryinstructions: Lembre-se de imitar um humano.
+      modules_info: Configure os módulos para este personagem. Campos de chat, visão e fala herdam as configurações globais. Nenhum modelo fica sem nada.
+      sections:
+        chat: Chat
+        vision: Visão
+        speech: Fala
+        body: Corpo
+      use_default: Usar padrão
+      use_default_not_configured: Usar padrão (não configurado)
+      inherit_global_settings: Herdar configurações globais
+      no_model: Nenhum modelo
+      fields_info:
+        subtitle: Você pode colocar aqui alguns detalhes sobre o personagem que está criando, explique sua história e contexto, e como suas interações devem ser respondidas.
+        name: É o nome formal deste personagem.
+        nickname: Você também pode dar um apelido que será usado com prioridade.
+        body_model: O modelo que exibe este personagem no Palco.
+        description: Descrição deste personagem.
+        notes: Se você quiser adicionar algumas anotações pessoais.
+        personality: Descreva aqui a personalidade do seu personagem. Tímido? Curioso? Qualquer outra coisa?
+        scenario: Quais são os arredores? Qual é a situação atual?
+        greetings_field: Saudações
+        greetings: Como seu personagem deve dizer "olá"?
+        systemprompt: Explique aqui para a IA LLM como ela deve responder quando solicitada.
+        posthistoryinstructions: Coloque aqui qualquer coisa que a IA LLM deve ler após o histórico de mensagens.
+        context_window: Limite de turnos, incluindo o turno atual. Cada turno contém sua mensagem e a resposta da assistente, incluindo chamadas de ferramenta. Mensagens consecutivas do mesmo papel ficam juntas. Deixe em branco para Todos. Use 0 para enviar apenas sua mensagem atual. Ao exceder, os 90% mais recentes do limite são mantidos, arredondados para turnos inteiros. Chats salvos permanecem intactos.
+        version: Versão do cartão, você deve aumentar isso se estiver fazendo alterações em um cartão anterior.
+        consciousness_model: Selecione o modelo de consciência (modelo de IA) para este personagem.
+        speech_model: Selecione o modelo de síntese de fala e a voz para este personagem.
+      errors:
+        model_required: Selecione um modelo para cada provedor explícito. Modelos não podem ser herdados de um provedor diferente.
+        name: O nome deve ser válido ou não vazio.
+        version: 'Erro: Número de versão inválido !'
+        description: 'Erro: Você deve fornecer uma descrição para este personagem.'
+        personality: 'Erro: Uma personalidade deve ser fornecida para este personagem.'
+        scenario: 'Erro: Um cenário é necessário.'
+        systemprompt: 'Erro: Por favor, forneça um prompt de sistema.'
+        posthistoryinstructions: 'Erro: É necessário um prompt de histórico pós-mensagem.'
+        invalid_artistry_json: 'Erro: As opções do provedor de arte contêm JSON inválido.'
+      none: Nenhum
+      none_disabled: Nenhum (Desativado)
+    modules: Módulos
+    name_asc: Nome (A-Z)
+    name_desc: Nome (Z-A)
+    no_cards: Nenhum caractere ainda. Clique no botão acima para importar um!
+    no_results: Nenhum caractere correspondente encontrado
+    personality: Personalidade
+    posthistoryinstructions: Instruções de Histórico
+    context_window: Turnos para lembrar
+    context_window_all: Todos
+    recent: Adicionados Recentemente
+    scenario: Cenário
+    search: Buscar personagens...
+    sort_by: Ordenar por
+    body-model: Modelo do Corpo / Exibição
+    view-card: Ver personagem
+    model_not_bound: Nenhum modelo selecionado
+    gallery: Galeria
+    pinned_background: Fundo fixado
+    pinned_background_description: Selecione a imagem para mostrar quando este personagem estiver ativo.
+    select_background: Selecionar fundo
+    refresh_gallery: Atualizar galeria
+    gallery_empty: Ainda não há imagens. As imagens que o personagem cria no chat aparecem aqui.
+    gallery_delete_confirm: Tem certeza de que deseja excluir esta imagem do diário?
+    active_background: Fundo ativo
+    set_as_background: Definir como fundo
+    download: Baixar
+    show_less: Mostrar menos
+    view_all_history: Ver todas as {count} versões
+    speech:
+      provider: Fala / Provedor
+      model: Fala / Modelo
+      voice: Fala / Voz
+    systemprompt: Prompt do Sistema
+    title: Personagens
+    try_different_search: Tente um termo de pesquisa diferente
+    export: Exportar
+    exported: Pacote de cartão exportado
+    export_failed: Falha ao exportar o pacote de cartão
+    imported: Pacote de cartão importado
+    import_missing_file: O pacote de cartão está faltando arquivos necessários
+    import_invalid_file: O arquivo do pacote de cartão é inválido
+    upload: Fazer upload
+    upload_desc: Clique ou arraste um pacote de cartão AIRI para importar
+  memory:
+    description: Onde as memórias foram armazenadas e organizadas
+    title: Memória
+  data:
+    title: Dados
+    description: Gerenciar dados, exportações e redefinições do AIRI armazenados
+    migrate:
+      title: Mover de outro aplicativo de IA
+      description: Traga conversas, memórias e um personagem do ChatGPT, Claude, DeepSeek, Grok ou SillyTavern.
+      unavailable: Este recurso ainda não está disponível para sua conta.
+      chats:
+        title: Conversas
+        description: Selecione um arquivo de exportação .zip, .json ou .jsonl do ChatGPT, Claude, DeepSeek, Grok ou SillyTavern. O AIRI importa o texto de cada conversa, e as conversas ficam neste dispositivo.
+        choose: Selecionar arquivo de exportação
+        replace: Selecionar outro arquivo
+        reading: Lendo o arquivo…
+        summary: '{source} · Conversas: {chats} · Mensagens: {messages}'
+        empty: 'Conversas sem texto que foram omitidas: {count}'
+        errors:
+          unknown: Este arquivo não é uma exportação suportada do ChatGPT, Claude, DeepSeek, Grok ou SillyTavern.
+          too-large: O arquivo é maior que 512 MB. Descompacte-o, depois selecione o arquivo de conversa dentro.
+          read: AIRI não conseguiu ler este arquivo.
+      groups:
+        title: Projetos e GPTs personalizados
+        description: Cada item que você ativa se torna seu próprio personagem.
+        chats: 'Chats: {count}'
+        claude-note: O Claude não exporta o projeto de um chat, então cada chat vai para o personagem abaixo.
+        unnamed-gpt: GPT Personalizado {index}
+        unnamed-project: Projeto {index}
+      profile:
+        title: Memória
+        description: Copie este prompt em outro aplicativo de IA. Depois cole a resposta abaixo.
+        copy: Copiar prompt
+        copied: Copiado
+        reply: Resposta
+        reply-placeholder: Cole a resposta aqui
+        facts: 'Memórias gerais que todo personagem lê: {count}'
+        categories:
+          demographics: Sobre o usuário
+          interests: Interesses e preferências
+          relationships: Relacionamentos
+          events: Eventos, projetos e planos
+          instructions: Instruções
+          other: Outros
+        review:
+          running: Seu modelo de chat está verificando estes fatos…
+          skip: Pular
+          done: 'Seu modelo de chat corrigiu {count} locais: ele juntou fatos separados e removeu linhas que não são fatos.'
+          failed: Seu modelo de chat não conseguiu verificar estes fatos. Eles são mostrados como divididos pelo AIRI.
+          split: Estes fatos são mostrados como divididos pelo AIRI, sem as correções do seu modelo de chat.
+          use-split: Mostrar sem correções
+          use-review: Mostrar com correções
+        remove-category: Remover todos
+        show-all: Mostrar todos {count}
+        remove-fact: 'Remover: {fact}'
+        persona: Um novo personagem fala assim
+        export-memory: Importar a memória do arquivo de exportação
+        export-memory-description: A memória da conta se torna uma memória geral. A memória de um projeto vai para o personagem desse projeto.
+        memory-label: O que {source} lembrou
+        memory-label-part: O que {source} lembrou, parte {part}
+      character:
+        title: Personagem
+        description: Os chats importados pertencem a este personagem.
+        select: Personagem
+        new: Novo personagem
+        name: Nome
+      actions:
+        import: Import
+        progress: 'Chats importados: {done} de {total}'
+      result:
+        done: 'Importação concluída. Chats: {chats} · Memórias: {memories} · Novos personagens: {characters}'
+        failed: A importação foi interrompida. Você pode excluir a parte que foi adicionada na lista abaixo.
+      batches:
+        view-memories: Ver memórias
+        chats-with: Chats estão com {names}
+        title: Importações anteriores
+        empty: Nenhuma importação neste dispositivo.
+        pasted: Resposta colada
+        summary: 'Chats: {chats} · Memórias: {memories} · Personagens: {characters}'
+        delete: Excluir
+        deleted: Importação excluída.
+    actions:
+      export: Exportar
+      import: Importar
+      export_area: Exportar {dataArea}
+      import_area: Importar {dataArea}
+    sensitive:
+      title: Incluir informações sensíveis?
+      description: Este arquivo contém chaves de API ou credenciais de módulo. Qualquer pessoa que o receber pode acessar esses serviços.
+      confirm: Exportar com informações sensíveis
+      cancel: Cancelar
+    sections:
+      chats:
+        title: Sessões de chat
+        description: Exportar ou importar sessões de chat salvas.
+        export: Exportar chats
+        import: Importar chats
+        migrate: Importar de outro aplicativo de IA
+        delete: Excluir todas as sessões de chat
+      models:
+        title: Modelos
+        description: Exportar ou importar arquivos de modelo Live2D, VRM, Spine, Tachie e MMD.
+        empty: Nenhum modelo importado.
+        delete: Excluir todos os modelos
+      model-downloads:
+        title: Modelos de fala baixados
+        description: Exportar ou importar arquivos de modelo Sherpaw armazenados neste dispositivo.
+        empty: Nenhum modelo de fala foi baixado.
+        wake-word-model: Modelo de palavra de ativação
+        voiceprint-model: Modelo de impressão vocal
+        refresh: Atualizar
+      modules:
+        title: Módulos
+        description: Exportar ou importar configurações e credenciais de módulo.
+        reset: Redefinir configurações do módulo
+      providers:
+        title: Provedores
+        description: Redefinir todas as configurações e credenciais do provedor.
+        reset: Redefinir configurações do provedor
+      danger:
+        title: Zona de perigo
+        description: Ações irreversíveis. Exporte o que você precisa antes de continuar.
+      all:
+        title: Excluir todos os dados
+        description: Apagar todas as configurações locais, configuração do provedor e modelo.
+        delete: Excluir todos os dados
+      desktop-folder:
+        title: Abrir pasta de dados do aplicativo
+        description: Abrir a pasta de dados da AIRI no seu gerenciador de arquivos.
+        open: Abrir pasta
+      desktop:
+        title: Redefinir configurações e estados do desktop
+        description: Limpar as configurações e o estado de execução do desktop da AIRI.
+        center: Mover janela do desktop para o centro
+        reset: Redefinir dados do desktop
+    confirmations:
+      tooltip: Tem certeza?
+      yes: Sim
+    status:
+      exported: Sessões de chat exportadas.
+      imported: Sessões de chat importadas.
+      import_error: Falha ao importar sessões de chat. Verifique o formato do arquivo.
+      exported_area: Exportado {dataArea}.
+      imported_area: Importado {dataArea}.
+      transfer_import_error: Importação falhou. Verifique o formato do arquivo ou as configurações.
+      transfer_export_error: Não foi possível exportar esses dados. Por favor, tente novamente.
+      action_error: A ação falhou. Por favor, tente novamente.
+      processing: Processando
+      chats_deleted: Sessões de chat excluídas.
+      models_deleted: Modelos excluídos.
+      model_download_cancelled: Download do modelo cancelado.
+      model_download_removed: Modelo baixado removido.
+      modules_reset: Configurações do módulo redefinidas.
+      providers_reset: Configurações do provedor redefinidas.
+      all_deleted: Todos os dados locais excluídos.
+      desktop_window_centered: Janela do desktop movida para o centro da tela.
+      desktop_reset: Dados do desktop redefinidos.
+  models:
+    library:
+      loading: Carregando os modelos…
+      title: Biblioteca de modelos
+      description: Importar, renomear e excluir os modelos dos seus personagens.
+      hint: Um personagem seleciona seu modelo nas configurações do personagem. Esta página armazena apenas os modelos.
+      used-by: Usado por {names}
+      unused: Nenhum personagem usa este modelo
+      edit: Ajustar no palco
+    editor:
+      model:
+        all-models: Todos os modelos
+      tabs:
+        model: Modelo
+        placement: Posicionamento
+        motion: Movimento
+        look: Olhar
+        display: Exibição
+      tools:
+        size: Tamanho
+        position: Posição
+        look-at: Olhar para
+        eyes: Olhos
+        idle-motion: Movimento ocioso
+        motion-source: Fonte do movimento
+        expressions: Expressões
+        shadow: Sombra
+        theme-color: Cor do tema
+      position:
+        horizontal: Horizontal
+        vertical: Vertical
+        description: Arraste o personagem no palco, ou use as réguas abaixo.
+      look-at:
+        title: Onde o personagem está olhando
+        options:
+          cursor: Cursor
+          off: Em frente
+      eyes:
+        look-around: Olhe ao redor quando estiver ocioso
+        blink: Piscar
+        blink-options:
+          off: Desligar
+          model: Do modelo
+          airi: Timer AIRI
+      reset: Redefinir
+      back: Voltar
+      clear-cache-confirm:
+        title: Limpar o cache do modelo?
+        description: Os arquivos de todos os modelos Live2D são excluídos deste dispositivo. Cada modelo é baixado novamente na próxima vez que é carregado.
+        confirm: Limpar
+        cancel: Cancelar
+    description: Live2D, VRM, Spine, MMD, etc.
+    title: Modelos
+    sections:
+      section:
+        live2d:
+          title: Live2D
+          description: Configurar modelos e configurações Live2D
+        vrm:
+          title: VRM
+          description: Configurar modelos e configurações 3D VRM
+        scene: Cena
+  modules:
+    availability:
+      none: Nenhum
+    beat_sync:
+      description: Sintonize com batidas da fonte de áudio
+      title: Sincronização de Batida
+      sections:
+        audio_source:
+          no_audio:
+            title: Nenhum áudio detectado
+            description: Certifique-se de ter concedido as permissões e que a fonte de áudio esteja reproduzindo som.
+          actions:
+            start_screen_capture: Iniciar captura de tela
+            stop: Parar
+          description: Selecione uma fonte de áudio para detectar batidas.
+          title: Fonte de áudio
+        beat_visualizer:
+          title: Visualizador de batidas
+        parameters:
+          advanced_parameters: Parâmetros Avançados
+          description: Ajuste os parâmetros de detecção de batidas.
+          title: Parâmetros
+          parameters:
+            adaptive_threshold:
+              description: Se aplicar limiares adaptativos baseados na variação do sinal ao longo do tempo.
+              label: Limiar adaptativo
+            buffer_duration:
+              description: Duração do buffer de análise interno.
+              label: Duração do buffer
+            envelope_filter_frequency:
+              description: Frequência do filtro envelope aplicado para suavizar as mudanças de energia.
+              label: Frequência do filtro envelope
+            highpass_filter_frequency:
+              description: Frequência do filtro passa-altas aplicado para reduzir frequências baixas como ruídos de sub-grave.
+              label: Frequência do filtro passa-altas
+            lowpass_filter_frequency:
+              description: Frequência do filtro passa-baixas aplicado para reduzir frequências altas como vocais.
+              label: Frequência do filtro passa-baixas
+            min_beat_interval:
+              description: BPM máximo ou intervalo mínimo entre batidas detectadas.
+              label: BPM máximo / Intervalo mínimo de batida
+            sensitivity:
+              label: Sensibilidade
+            spectral_flux:
+              description: Habilitar detecção de início baseada em fluxo espectral.
+              label: Fluxo espectral
+            warmup:
+              description: Habilitar aquecimento antes de detectar batidas para melhor precisão.
+              label: Aquecimento
+          reset: Redefinir configurações
+    artistry:
+      title: Arte
+      description: Geração de imagem, fundo de cena e desenho.
+      page:
+        title: Configuração do Provedor de Arte
+        description: Selecione o provedor de backend ativo para geração de imagem. Os personagens podem sobrescrever isso em suas próprias configurações.
+      providers:
+        none:
+          name: Nenhum
+          description: Ignorar e desativar o módulo de geração de imagem globalmente.
+        comfyui:
+          name: ComfyUI (Local)
+          description: Usar uma instância local do ComfyUI via WSL para geração de imagem.
+        replicate:
+          name: Replicate.ai (Nuvem)
+          description: Use modelos baseados em nuvem via API Replicate.
+        nanobanana:
+          name: Nano Banana (Prévia)
+          description: Use o Google AI Studio para prévia de imagens e reações.
+      card:
+        description: Configure como o AIRI gera imagens e conteúdo visual.
+        comfyui_empty: Nenhum fluxo de trabalho ComfyUI configurado. Vá em Configurações → Provedores → ComfyUI para fazer upload de um modelo de fluxo de trabalho.
+        exposed_fields: '{count} campos expostos'
+        open_on_replicate: Abrir no Replicate
+        instruction_sync:
+          title: Sincronização de Instruções do ComfyUI
+          description: Um prompt especializado está pronto para seu fluxo {workflowName}. Aplicá-lo substituirá as instruções atuais de widget para a IA saber usar este modelo específico.
+          apply: Aplicar Prompt Recomendado
+          keep: Manter Existente
+      provider: Provedor de Arte
+      spawn_mode:
+        label: Modo de Manifestação (Modo de Spawn)
+        description: Escolha como as imagens são entregues à interface.
+        options:
+          bg: Ambiente de Fundo
+          inline: Chat Inline
+          widget: Widget Sobreposto
+          bg_widget: Duplo (Fundo + Widget)
+      autonomous:
+        title: Autonomia Cinematográfica (Artista Autônomo)
+        description: Quando ativado, o "Produtor" roda em paralelo com o personagem para decidir se é necessária uma visualização. Isso impede que o personagem se esqueça de manifestar cenas.
+        threshold: Limiar de Manifestação
+        threshold_description: Use {min} para criação de cenas agressivas ou {max} para exigir evidências mais fortes antes de gerar.
+        threshold_min: Gerar Sempre (0%)
+        threshold_max: Estrito (100%)
+      model:
+        label: Modelo de Arte (Sobrescrita Opcional)
+        description: Identificador do modelo se necessário pelo provedor
+        placeholder: 'ex: black-forest-labs/flux-schnell'
+      prompt-prefix:
+        label: Prefixo Padrão do Prompt de Arte
+        description: Anexado a cada prompt enviado ao gerador de imagens.
+        placeholder: 'ex: Masterpiece, alta qualidade, 1girl, anime,'
+      options:
+        label: Opções do Provedor de Arte (JSON)
+      widget-instructions:
+        label: Prompt do Sistema do Widget
+        description: Instruções personalizadas para a IA sobre como usar as capacidades de geração.
+    categories:
+      essential: Essencial
+      messaging: Mensagens
+      gaming: Jogos
+      artistry: Arte
+    consciousness:
+      description: Seleção e configurações do modelo de linguagem
+      sections:
+        section:
+          provider-model-selection:
+            collapse: Colapsar
+            custom_model_placeholder: Insira o nome do modelo personalizado...
+            current_model_label: 'Modelo atual:'
+            description: Selecione o provedor de LLM padrão. Um personagem o usa a menos que tenha o seu próprio.
+            error: Erro ao carregar modelos
+            health_check_failed: Verificação de status falhou
+            no_providers_configured_title: Nenhum provedor configurado
+            no_providers_configured_description: Clique aqui para configurar seus provedores de LLM
+            expand: Expandir
+            loading: Carregando modelos disponíveis...
+            manual_model_name: Nome do modelo
+            manual_model_placeholder: Digite o nome do modelo a ser usado com este provedor
+            no_models: Nenhum modelo disponível
+            no_models_description: Nenhum modelo foi encontrado para este provedor
+            no_search_results: Nenhum modelo correspondente
+            no_search_results_description: Nenhum modelo corresponde a '{query}'. Tente um termo de pesquisa diferente.
+            not_supported: Listagem de modelos não suportada
+            not_supported_description: Este provedor não suporta a funcionalidade de listagem de modelos
+            search_placeholder: Buscar modelos...
+            search_results: Encontrados {count} de {total} modelos
+            show_less: Mostrar menos
+            show_more: Mostrar mais
+            temperature_label: Temperatura
+            temperature_enabled: Temperatura personalizada
+            top_p_enabled: Top P personalizado
+            sampling_override_description: Desligado por padrão. Habilite apenas se o seu modelo suportar este parâmetro. Alguns modelos aceitam apenas um parâmetro de amostragem por vez.
+            temperature_description: 'Controla a aleatoriedade da saída do modelo. Um valor menor (ex: 0.2) resulta em uma saída mais determinística, precisa e analítica, enquanto um valor maior (ex: 1.0) aumenta a criatividade e a diversidade.'
+            top_p_label: Top P
+            top_p_description: 'Controla a diversidade da saída do modelo através da amostragem por núcleo (nucleus sampling). Um valor menor (ex: 0.2) limita a saída apenas a tokens de alta probabilidade, enquanto um valor maior (ex: 1.0) inclui um conjunto mais amplo de possibilidades.'
+            subtitle: Selecione um modelo padrão do provedor
+            title: Modelo
+          model-options:
+            title: Opções do modelo
+            thinking:
+              label: Pensamento
+              description: Quanto o modelo pensa antes de responder. Mais pensamento leva mais tempo e custa mais.
+              required-description: Este modelo requer Pensamento.
+              provider-default-description: O AIRI não tem configurações de raciocínio para este modelo. O OpenRouter aplica o padrão.
+              no-control-description: O AIRI não tem configurações de pensamento para este modelo.
+              options:
+                default: Padrão do modelo
+                default-with-level: Padrão do modelo ({level})
+                disabled: Desligado
+                enabled: Ligado
+                minimal: Mínimo
+                low: Baixo
+                medium: Médio
+                high: Alto
+                xhigh: Muito alto
+                max: Máximo
+      title: Consciência
+    description: Pensamento, visão, síntese de fala, jogos, etc.
+    gaming-factorio:
+      description: Jogar Factorio!
+      title: Factorio
+      enable: Habilitar Integração com Factorio
+      enable-description: Permitir que a AIRI interaja com o jogo Factorio
+      server-address: Endereço do Servidor
+      server-address-description: O endereço IP ou nome do host do servidor Factorio
+      server-address-placeholder: 'Digite o endereço do servidor (ex: localhost ou 192.168.1.100)'
+      server-port: Porta do Servidor
+      server-port-description: O número da porta do servidor Factorio (padrão 34197)
+      username: Nome de Usuário
+      username-description: Seu nome de usuário no servidor Factorio
+      username-placeholder: Digite seu nome de usuário do Factorio
+      configured: Factorio está configurado corretamente!
+    gaming-minecraft:
+      description: Jogando Minecraft!
+      title: Minecraft
+      enable: Habilitar Integração com Minecraft
+      enable-description: Incluir o conhecimento de autoconhecimento do Minecraft nas turnos de chat da fase e manter a visibilidade passiva em tempo de execução ativada.
+      configured: Minecraft configurado corretamente!
+      read-only:
+        title: Shell somente leitura
+        description: A fase atualmente expõe o Minecraft como um shell passivo. O status e o tráfego em tempo de execução são visíveis aqui, mas a configuração do serviço permanece nos arquivos do serviço Minecraft.
+      setup:
+        title: Configurar
+        description: Você pode encontrar as instruções para configurar o bot no arquivo a seguir
+      runtime:
+        title: Tempo de execução observado
+        connection: Conexão
+        latest-context: Último contexto do bot
+        waiting: Aguardando um novo envio de contexto originado pelo bot.
+        unknown: Desconhecido
+      debug:
+        title: Tráfego do Minecraft
+        empty: Nenhum tráfego do Minecraft observado ainda.
+        source: 'Fonte: {source}'
+      status:
+        service-online: Serviço online
+        service-offline: Serviço offline
+        no-runtime-context: Nenhum contexto do bot observado ainda
+        last-context-seconds: 'Último contexto do bot: {seconds}s atrás'
+        last-context-stale: 'Último contexto do bot: Obsoleto'
+    hearing:
+      description: Configure como o reconhecimento de fala funciona
+      title: Ouvindo
+      transcriber:
+        title: Reconhecimento de fala
+        description: Escolha o provedor e o modelo de transcrição e teste seu microfone.
+      wake-words:
+        title: Palavras de ativação
+        description: Veja as palavras de ativação de cada personagem e escolha quem responde a uma pronúncia compartilhada.
+        intro: Cada personagem mantém suas próprias palavras de ativação. Para mudar as palavras, pergunte ao personagem no chat.
+        empty: Este personagem não tem palavras de ativação.
+        state:
+          active: Ativo
+          paused: Pausado. Escolha um personagem para responder.
+          other: Respondido por {name}
+          unsupported: Não disponível com o modelo de palavra de ativação atual
+        conflicts:
+          title: Pronúncias compartilhadas
+          description: Dois ou mais personagens usam a mesma pronúncia. Escolha o personagem que responde a ela neste dispositivo. Cada personagem mantém suas palavras.
+          choose-label: Personagem que responde
+          choose: '{name} ("{word}")'
+          answered-by: '{name} responde'
+          unresolved: Nenhum personagem responde a esta pronúncia.
+      voiceprint:
+        title: Impressão de voz
+        description: Cadastre sua voz para que a AIRI possa reconhecê-la.
+        intro: Uma impressão de voz é uma lista de números que o modelo de impressão de voz calcula a partir da fala. Ela não contém áudio, mas pode identificar a pessoa que falou.
+        languages: Uma impressão de voz corresponde melhor à fala no idioma de sua inscrição. Se você falar vários idiomas, cadastre uma impressão de voz para cada um. Um rótulo ajuda você a diferenciá-los, por exemplo, um idioma, um microfone ou uma pessoa.
+        privacy: A AIRI não armazena as gravações da inscrição. Ela armazena as impressões de voz apenas neste dispositivo. A exportação de cartão não as inclui, e a AIRI não as carrega. Para excluir uma, use Excluir nesta página. Para excluir todas, use Excluir todos os dados nas configurações de Dados.
+        download: A primeira inscrição baixa o modelo de impressão de voz, cerca de 28 MB.
+        saved: Impressões de voz salvas
+        label: Rótulo
+        label-placeholder: Rótulo, por exemplo, Inglês
+        enabled: Usar para reconhecimento de falante
+        speaker-recognition:
+          label: Reconhecimento de falante
+          description: Compara cada entrada de voz que começa com a fala ou uma palavra de ativação com cada impressão de voz que tem Usar para reconhecimento de falante ativado. A trilha de I/O da entrada registra a pontuação mais alta e sua impressão de voz. Entradas Push to Talk não recebem pontuação. Qualquer voz ainda pode iniciar uma entrada, e o modelo de chat não recebe a pontuação. Enquanto a AIRI escuta, o modelo de impressão de voz permanece na memória.
+          needs-voiceprint: Para usar o reconhecimento de falante, cadastre uma impressão de voz e ative Usar para reconhecimento de falante para ela.
+        status:
+          none: Você não tem uma impressão de voz.
+          enrolled: Inscrito em {date} s de fala, a partir de {seconds} s de fala.
+          outdated: O modelo de impressão de voz foi alterado. Cadastre novamente para usar esta impressão de voz.
+        instructions: Fique sozinho perto do microfone. Clique em Iniciar gravação, depois fale com sua voz habitual.
+        sample-prompt: 'Não tem certeza do que dizer? Leia isto:'
+        sample: Hoje eu quero verificar o tempo, ler minhas mensagens e planejar o resto do meu dia. Eu geralmente falo com a AIRI à noite, quando o ambiente está calmo e eu tenho um tempo livre. Por favor, lembre-se da minha voz, para que você possa saber quando sou eu quem está falando.
+        progress: '{seconds} s de fala. A inscrição precisa de pelo menos {min} s.'
+        start: Iniciar gravação
+        again: Cadastrar outra impressão de voz
+        finish: Concluir
+        cancel: Cancelar
+        delete: Excluir
+        enrolling: Criando sua impressão de voz...
+        review:
+          title: Esta voz não é como suas impressões de voz salvas
+          body: Uma pessoa, idioma ou microfone diferente pode causar isso.
+          keep: Manter impressão de voz
+          discard: Descartar
+        result:
+          enrolled: Sua impressão de voz foi salva.
+          cancelled: Cadastro cancelado. Nada foi salvo.
+          too-short: Apenas {seconds} segundos de fala. O cadastro precisa de pelo menos {min} segundos. Grave novamente.
+          error: 'Falha no cadastro: {error}'
+      sections:
+        section:
+          provider-selection:
+            description: Selecione o provedor de reconhecimento de fala adequado
+            no_providers_configured_description: Clique aqui para configurar seus provedores de transcrição
+            manual_model_description: Insira o modelo de transcrição a ser usado, por exemplo whisper-1 ou gpt-4o-transcribe
+          microphone:
+            title: Microfone
+            error: O microfone não está disponível
+          microphone-switch:
+            label: Usar microfone
+            description: Quando isso estiver desligado, nenhum recurso do AIRI pode usar o microfone.
+          listen:
+            label: Ouvir
+            description: O AIRI escuta no modo de entrada acima. Isso precisa do microfone.
+          input-device:
+            label: Dispositivo de entrada
+            description: Selecione o microfone que o AIRI usa.
+            playground-description: O Hearing e o playground usam este microfone.
+            placeholder: Selecionar um microfone
+            system-default: Padrão do sistema
+            allow: Permitir acesso ao microfone
+            allow-description: O AIRI lista seus microfones depois que você permitir o acesso.
+            allow-action: Permitir
+            blocked: O navegador bloqueou o microfone
+            blocked-description: Permita o microfone para este site nas configurações do site do navegador, depois tente novamente.
+            retry: Tentar novamente
+            missing: Nenhum microfone encontrado. Conecte um, depois abra esta página novamente.
+          auto-send:
+            title: Transcrições
+            description: Escolha o que o AIRI faz com o texto da sua fala.
+            label: Enviar automaticamente
+            label-description: O AIRI envia a transcrição para o chat após um atraso. Desligue isso para ler e editar o texto primeiro. Cada mensagem enviada usa tokens.
+            delay: Atraso de envio
+            delay-description: O tempo que a AIRI espera antes de enviar a transcrição.
+            immediate: Imediatamente
+          input-mode:
+            title: Modo de entrada
+            description: Escolha como a AIRI começará a escutar enquanto o microfone estiver ligado.
+            label: Iniciar escuta
+            call-only: Em uma tela pequena, a AIRI escuta apenas durante uma chamada de voz. Para iniciar uma, use o botão adicionar ao lado da entrada de chat.
+            always-on: Sempre ligado
+            always-on-description: A AIRI escuta o tempo todo e responde quando você fala.
+            push-to-talk: Pressione para falar
+            push-to-talk-description: A AIRI escuta apenas enquanto você pressiona a tecla Pressione para Falar. O microfone fica aberto apenas durante a pressão.
+            push-to-talk-unavailable: Não disponível aqui. Este aplicativo não tem tecla Pressione para Falar neste dispositivo.
+            stranded-title: Pressione para Falar não está disponível aqui
+            stranded-description: Este aplicativo não tem tecla Pressione para Falar neste dispositivo, então a AIRI não escuta. Para falar com a AIRI aqui, escolha Sempre ligado ou palavras de ativação.
+            wake-word: Palavras de ativação
+            wake-word-description: O microfone permanece ligado, mas a AIRI escuta apenas depois que você diz a palavra de ativação de um personagem.
+            wake-word-status:
+              no-words: Nenhum personagem tem palavras de ativação. Peça a um personagem no chat para definir suas palavras de ativação.
+              unconfigured: A detecção de palavras de ativação começa quando o microfone está ligado.
+              preparing: Preparando o modelo de palavras de ativação…
+              ready: As palavras de ativação estão prontas.
+              error: 'O modelo de palavras de ativação não está disponível: {error}'
+          end-judge:
+            title: Fim da fala
+            description: Após você pausar, um modelo de chat lê a transcrição e decide se você terminou. Se você não terminou, o AIRI espera mais 3 segundos para você continuar.
+            enabled: Verificar se terminei de falar
+            enabled-description: A transcrição de cada pausa é enviada ao modelo de reescrita. Quando isso estiver desligado, o AIRI encerra sua fala após uma breve pausa.
+          rephrase:
+            title: Reescrita da transcrição
+            description: Um modelo de chat corrige erros de reconhecimento e remove palavras de preenchimento antes que uma transcrição se torne um rascunho. O texto original é mantido.
+            enabled: Reescrever transcrições
+            enabled-description: Cada transcrição finalizada é enviada ao modelo de chat selecionado. Se o modelo falhar ou demorar mais de 10 segundos, o texto original é usado.
+            provider: Provedor
+            provider-description: O padrão usa o modelo de chat do módulo Consciência.
+            same-as-chat: Igual ao chat
+            model: Modelo
+            model-placeholder: Selecionar um modelo
+          playground:
+            vad-error-title: Erro de detecção de atividade de voz
+            current: Transcrição atual
+            description: Ouça através do pipeline de Audição ativo e mantenha cada segmento de fala concluído abaixo.
+            empty: Começar a monitorar e falar no microfone selecionado.
+            error-title: Erro de transcrição
+            listening: Ouvindo por fala…
+            no-transcription: Nenhuma fala foi reconhecida neste áudio.
+            segment: Segmento de fala {number}
+            start: Iniciar monitoramento
+            stop: Parar monitoramento
+            title: Parque de audição
+            transcribing: Transcrevendo…
+            transcription-failed: Transcrição falhou.
+            input-level: Nível de entrada
+            speech-probability: Probabilidade de fala
+            speech: Fala
+            silence: Silêncio
+            speaking: Fala detectada
+            detection-threshold:
+              label: Limiar de detecção
+              description: Ajustar o limiar para detecção de fala
+            end-pause:
+              label: Pausar Antes de Parar
+              description: Quanto tempo o silêncio deve durar antes que a fala seja considerada finalizada
+            detection:
+              volume: Baseado no volume
+              model: Baseado no modelo
+              use-model:
+                label: Baseado no modelo
+                description: Use modelos de IA para uma detecção de fala mais precisa
+              loading: Carregando...
+              ready: Ativado
+              probability: 'Probabilidade: {value}'
+            activity:
+              title: Atividade de Voz
+              subtitle: Últimos 2 segundos
+              speaking: Falando
+              voice-detected: Voz detectada
+          confidence-threshold:
+            title: Limiar de Confiança
+            description: 'Filtre transcrições de baixa confiança para reduzir alucinações do Whisper. Valores mais próximos de 0 são mais rigorosos; arraste para a esquerda para desativar. Só é eficaz para provedores que suportam a API Whisper (ex: OpenAI, Groq).'
+            disabled: Desativado
+            verbose-json-note: 'Nota: Se o seu provedor não suportar respostas verbose_json, esta configuração não terá efeito.'
+            verbose-json-unsupported: Seu provedor não retornou segmentos verbose_json. O filtragem de confiança não teve efeito na última transcrição.
+    memory-long-term:
+      enable: Usar memória de longo prazo
+      enable-description: O personagem lembra sobre o que você fala. Quando isso está desligado, ele não lembra de nada.
+      memories:
+        said-on: Dito em {date}
+        saved-on: Salvo em {date}
+        import-filter: 'Memórias de um import: {count}'
+        show-all: Mostrar todos
+        title: Memórias
+        description: Cada personagem guarda seus próprios segredos, e os outros não podem vê-los. Depois que você compartilha um segredo, todos os personagens o sabem, e você não pode recuperá-lo. Você pode excluir qualquer segredo, mas não pode reescrevê-lo.
+        empty: Nenhuma memória ainda.
+        forget: Esqueça {name}
+        make_general: Compartilhe {name} com cada personagem
+        general: Segredos compartilhados
+        entry:
+          title: Memórias
+          description: Os segredos de cada personagem, e os segredos que eles compartilham.
+      recipes:
+        title: Receitas
+        sources:
+          user: Seus
+          model: Proposto pelo personagem
+          imported: Importado
+        approve: Aprovar
+        reject: Rejeitar
+        pending_short: Aguardando aprovação
+        new_version: Uma nova versão aguarda sua aprovação
+        session_mode:
+          title: Os cartões seguem a aprovação do chat
+          description: Quando ligado, as ações que os cartões desta receita causam seguem a aprovação do chat. Quando desligado, essas ações usam Cada vez. Depois que você aprova uma alteração no código pelo personagem, os interruptores são desligados novamente.
+          lanes:
+            terminal: Comando
+            computer_use: Uso do computador
+          keep: '{name} segue a aprovação do chat'
+          code_changed: O código acabou de mudar para uma nova versão, então suas alterações de interruptor não foram salvas. Configure-as novamente.
+        new_version_note: Esta é uma nova versão que aguarda sua aprovação. A aprovação a coloca no lugar da receita.
+        approve_unsaved: Salve ou descarte suas edições primeiro, depois aprove.
+        approve_stale: '{name} acabou de ser alterado. Aproveite novamente.'
+        approve_name_taken: Outra receita também se chama {name}. Renomeie esta, depois aprove.
+        save_failed: A receita não foi salva. Tente novamente.
+        edit_conflict: Outra janela ou um chat acabou de alterar estes campos. Salvar substitui essas alterações.
+        remove_confirm: Clique novamente para excluir
+        deleted: '{name} excluído.'
+        discard: Descartar alterações
+        edit_title: Editar receita
+        new_title: Nova receita
+        repeating_timers: Temporizadores repetidos
+        timers:
+          title: Temporizadores
+          button: Temporizadores | Temporizadores {count} | Temporizadores {count}
+          description: Temporizadores não são acionados enquanto o aplicativo estiver fechado ou o dispositivo estiver em modo de suspensão. Um temporizador que atrasar mais de um minuto aparece como Perdido e não é acionado mais tarde.
+          always:
+            title: Permissão para temporizadores repetidos
+            description: Ao ativar, os cartões do conjunto de receitas definem temporizadores repetidos sem perguntar.
+            label: Sempre permita os temporizadores repetidos de {name}
+            stale: '{name} acabou de ser alterado. Defina-o novamente.'
+        missing: Esta receita sumiu.
+        permissions:
+          title: Permissões
+          description: O código da receita usa essas funcionalidades.
+          approved_note: Um item ligado não pede mais nada. Um item desligado pergunta no chat quando a receita o usa.
+          pending_note: Após a aprovação, cada uso pergunta no chat.
+          always: 'Pare de perguntar: {name}'
+          files_note: Você seleciona cada arquivo que a receita abre e salva cada arquivo que ela lhe dá.
+          kinds:
+            network: Rede
+            files: Ler arquivos
+            model: Usar IA
+            timers: Temporizadores repetidos
+        remove: Remover
+        add:
+          name: Nomear
+          name_taken: Outra receita tem este nome.
+          description: Quando usar
+          instructions: O que fazer
+          keywords:
+            label: Palavras-chave
+            description: Digite / e uma palavra-chave no início de uma mensagem para iniciar esta receita.
+          submit: Adicionar
+        decision:
+          question: Pergunta
+          type:
+            label: Como responder
+            noul: Sim ou não
+            choice: Escolha uma opção
+          yes_means: '"Sim" significa'
+          no_means: '"Não" significa'
+          option: O que esta opção significa
+          add_option: Adicionar uma opção
+          remove_option: Remover
+          action:
+            label: Então
+            reply: Responda como de costume
+            stay_quiet: Leia sem responder
+            hint: Responda com uma nota em mente
+            recipe: Use outra receita em seguida
+          hint_text: Nota a ter em mente
+          target_recipe: Receita
+          keywords: Digite / e uma palavra-chave no início de uma mensagem para iniciar esta receita.
+          note: Para julgar, o personagem escolhe uma resposta das mensagens que pode ver e executa a ação dessa resposta.
+          yes: Sim
+          no: Não
+        entry:
+          title: Receitas
+          description: As receitas do personagem, as cartas que ele sorteia, as dicas que o iniciam e as propostas que esperam por você.
+        add_button: Adicionar receita
+        import_button: Importar receita
+        export: Exportar
+        import_done: Receita importada {name}.
+        import_invalid: Este arquivo não contém nenhuma receita.
+        code:
+          module: Código
+          module_description: O módulo dos scripts da carta. Ele roda no QuickJS.
+          cards: Cartas
+          card_name: Nome
+          name_taken: Outra carta desta receita tem este nome.
+          example_data: Exemplo de dados (JSON)
+          example_text: Texto de exemplo
+          invalid_json: Isto não é um JSON válido.
+          cards_description: O script com o mesmo nome no código desenha cada carta. A prévia ao lado desenha os dados de exemplo.
+          storage:
+            title: Armazenamento de cartas
+            description: Dados que as cartas desta receita guardam para você, por exemplo, um histórico ou uma sequência. Todos os seus chats leem os mesmos dados. Excluir a receita também a exclui.
+            empty: As cartas ainda não armazenaram nada.
+            summary: '{size}, salvo {time}, versão dos dados {version}'
+            show: Mostrar dados
+            hide: Ocultar dados
+            clear: Limpar
+            clear_confirm: Clique novamente para limpar
+            old_version: Estes dados têm uma versão mais antiga que o código, e o código não pode convertê-los. As cartas não leem mais.
+            not_declared: O código não solicita mais armazenamento, então as cartas não leem mais estes dados.
+            change_old_version: Esta alteração dá uma nova versão aos dados e não pode converter os dados antigos. Após a aprovação, as cartas não leem mais.
+            change_not_declared: Esta alteração para de solicitar armazenamento. Após a aprovação, as cartas não leem mais estes dados.
+        builtin:
+          source: Integrado
+          reply-cards:
+            name: Cartas de resposta
+            description: Quando uma carta se encaixa na resposta, por exemplo uma conversão ou uma comparação, o personagem desenha uma na resposta com OpenUI. A carta pertence a essa resposta. Ela não é salva e não executa código. Para uma carta que você reutiliza ou que mantém seu estado, crie uma receita.
+            frequency: Frequência de carta
+            frequency-description: Com que frequência o personagem responde com uma carta. O personagem ainda decide se uma carta se encaixa.
+            frequency-options:
+              low: Ocasionalmente
+              medium: Às vezes
+              high: Frequentemente
+          questions:
+            name: Escolhas de pergunta
+            description: Quando o personagem lhe faz uma pergunta, as respostas prováveis aparecem abaixo da resposta dele, e você responde com um toque. Desligado, ele pergunta em texto.
+          stickers:
+            name: Adesivos
+            description: Quando se encaixa, o personagem envia um adesivo em sua resposta.
+            library: Biblioteca de adesivos
+          examples:
+            card-title: Carta de bom dia
+            card-headline: Bom dia
+            card-body: Tenha um dia tranquilo e um pouco de sorte.
+            question-header: Jantar
+            question: O que devemos comer hoje à noite?
+            option-1: Ramen
+            option-2: Sushi
+            option-3: Curry
+        types:
+          instructions:
+            title: Instruções
+            description: Um conjunto de passos. O personagem usa quando se aplica. Você também pode começar com / e uma palavra-chave no início de uma mensagem.
+          decision:
+            title: Decisão
+            description: Uma pergunta a ser respondida antes de uma resposta, com uma ação para cada resposta. O personagem usa quando se aplica. Você também pode começar com / e uma palavra-chave no início de uma mensagem.
+        styles:
+          instructions: Instruções
+          decision: Decisão
+        cancel: Cancelar
+        edit: Editar
+        save: Salvar
+        enabled: Use {name}
+        keywords_summary: 'Palavras-chave: {words}'
+        description: Em um chat, o personagem usa as receitas que se encaixam nas suas mensagens.
+        background:
+          label: Executar em segundo plano
+          description: Para tarefas que levam tempo, como pesquisa. Funciona em segundo plano e traz o resultado de volta.
+          tag: Fundo
+    memory-short-term:
+      description: Configurações e gerenciamento de memória de curto prazo
+      title: Memória de Curto Prazo
+    messaging-discord:
+      description: Chat e chat de voz via Discord
+      title: Discord
+      enable: Habilitar Integração com Discord
+      enable-description: Permitir que a AIRI interaja através do Discord
+      token: Token do Bot
+      token-description: Seu token do bot do Discord
+      token-placeholder: Insira seu token do bot do Discord
+      configured: Discord configurado corretamente!
+    messaging-photon:
+      description: Chat via iMessage
+      title: iMessage
+      enable: Habilitar Integração com iMessage
+      enable-description: Permitir que a AIRI responda a mensagens de iMessage
+      enable-missing-values: Insira primeiro o ID do projeto Photon e a chave de API do Photon
+      powered-by: 'A integração com iMessage usa a API do Photon. Crie um projeto e uma chave de API no beta do Photon: {link}'
+      project-id: ID do Projeto Photon
+      project-id-description: O ID do seu projeto no painel do Photon
+      project-id-placeholder: pho_prj_…
+      api-key: Chave da API Photon
+      api-key-description: Uma chave de API de projeto com os escopos project:read e project:write
+      api-key-placeholder: Insira sua chave de API do projeto Photon
+      configured: iMessage configurado corretamente!
+    speech:
+      description: Síntese de fala
+      sections:
+        section:
+          playground:
+            buttons:
+              stop:
+                label: Parar
+            select-voice:
+              loading: Carregando modelo...
+              required: Por favor, selecione uma voz
+            default-text: Olá! Este é um teste da síntese de voz.
+            voice-id-description: Insira o ID da voz para sua API compatível com OpenAI
+          voice-pack:
+            description: Selecione uma voz selecionada para o personagem ativo
+            empty: Nenhum Pacote de Voz disponível
+            error: Erro ao carregar Pacotes de Voz
+            loading: Carregando Pacotes de Voz...
+            title: Pacote de Voz
+          provider-voice-selection:
+            cost_multiplier: Usa {multiplier}× Flux
+            load_error: Não é possível carregar vozes
+            streaming_model_description: Fala de streaming de baixa latência
+            custom_model_placeholder: Insira o nome do modelo personalizado...
+            custom_voice_placeholder: Insira o ID de voz personalizado...
+            description: Selecione o provedor de fala padrão. Um personagem o usa a menos que tenha o seu próprio.
+            no_models: Nenhum modelo disponível
+            no_models_description: Nenhum modelo foi encontrado para este provedor
+            no_voices: Nenhuma voz disponível
+            no_voices_description: Nenhuma voz foi encontrada para este provedor
+            no_voices_hint: Você pode inserir um nome de voz personalizado abaixo.
+            pause: Pausar
+            play_sample: Reproduzir Exemplo
+            search_models_placeholder: Procurando modelos...
+            search_models_results: Encontrados {count} de {total} modelos
+            search_voices_placeholder: Procurando vozes...
+            search_voices_results: Encontradas {count} de {total} vozes
+            unsupported_voice_warning_title: Nenhuma voz suportada
+            unsupported_voice_warning_content: Tente um modelo ou provedor diferente. Estamos trabalhando para suportar todas as vozes para este modelo o mais rápido possível. Se você precisar com urgência, por favor, nos avise no GitHub em https://github.com/moeru-ai/airi/issues.
+            show_less: Mostrar menos
+            show_more: Mostrar mais
+            title: Provedor
+            no_providers_configured_description: Clique aqui para configurar seus provedores de fala
+            no_providers_configured_title: Nenhum provedor de fala configurado
+            manual-model:
+              discovery-failed: Insira o nome do modelo manualmente se a descoberta do modelo falhar
+              none-returned: Insira o nome do modelo manualmente quando nenhum modelo for retornado
+          voice-settings:
+            input-ssml:
+              placeholder: Insira o texto SSML...
+            use-ssml:
+              description: Habilitar para inserir SSML bruto em vez de texto simples
+              label: Usar SSML Personalizado
+            title: Configuração de Voz
+            current-voice: 'Voz atual:'
+            ssml:
+              label: Habilitar SSML
+              description: Habilitar a Linguagem de Marcação de Síntese de Fala para mais controle sobre a saída de fala
+            voice-name:
+              label: Nome da Voz
+              description: Insira o nome da voz para sua voz personalizada
+              placeholder: Insira o nome da voz, por exemplo alloy ou echo
+            description: Personalize como seu assistente de IA fala
+            pitch-description: Ajuste o tom da voz
+      title: Fala
+    title: Módulos
+    vision:
+      description: Configurações de compreensão de imagem e captura de tela
+      title: Visão
+      tool-images:
+        label: Use o modelo de visão para imagens de ferramentas
+        description: O modelo de visão lê as imagens que as ferramentas retornam, como capturas de tela do Use computer, antes que o modelo de bate-papo responda. O modelo de bate-papo as recebe diretamente quando o provedor relata a entrada de imagem. Uma descrição não tem posições de pixel.
+      capture:
+        title: Cadência de captura de visão
+        description: Ajuste com que frequência o ticker de visão captura um quadro.
+        interval:
+          label: Intervalo de captura
+          description: Um valor menor captura com mais frequência e usa mais recursos.
+      stats:
+        captures: Captura
+        context-updates: Atualizações de contexto
+        inferences: Chamadas de reconhecimento de imagem
+        inferences-description: Cada chamada ao modelo de visão, incluindo imagens de chat
+        failed-inferences: Chamadas falhadas
+        last-inference: Última chamada
+        error: 'Erro:'
+        last-update: Última atualização {time}
+        since-start: Desde que o aplicativo começou
+        never: Nunca
+      ollama:
+        title: Alternar solicitações do provedor
+        description: Controlar flags de solicitação específicas do provedor para inferência de visão.
+        thinking:
+          label: Pensando (Ollama)
+          description: 'Quando ligado, as solicitações de visão através do Ollama incluem `think: true`. Quando desligado, elas incluem `think: false`.'
+    stickers:
+      frequency: Frequência de adesivo
+      frequency-description: Permita adesivos em esta porcentagem de respostas. O personagem ainda decide se um adesivo se encaixa.
+      frequency-options:
+        '25': Ocasionalmente (25%)
+        '50': Às vezes (50%)
+        '75': Frequentemente (75%)
+        '100': Sempre que apropriado (100%)
+      title: Adesivos
+      description: Adicionar reações de imagem opcionais às respostas do chat
+      enable: Ativar adesivos
+      enable-description: Deixe o personagem escolher um adesivo por resposta elegível com base no nome e nas tags de emoção.
+      local-only: Imagens permanecem neste dispositivo. A sincronização do chat na nuvem atualmente transfere apenas texto.
+      catalog: Adesivos disponíveis
+      unavailable: Adesivo indisponível
+      import: Importar imagem
+      editor: Editor de adesivos
+      image: Imagem
+      replace: Substituir imagem (opcional)
+      image-limits: PNG, JPG, WebP ou GIF. Máximo de 2 MB e 4096 × 4096 pixels.
+      choose-file: Escolher uma imagem
+      preview: Prévia do adesivo
+      name: Nome
+      name-limit: Use de 1 a 80 caracteres. O modelo lê este nome.
+      emotions: Tags de emoção
+      save: Salvar adesivo
+      cancel: Cancelar
+      edit: Editar
+      delete: Excluir
+      confirm-delete: Confirmar exclusão
+      empty: Sua biblioteca está vazia. Importe uma imagem para adicionar um adesivo.
+      history-note: Excluir ou substituir um adesivo afeta as respostas futuras. Respostas salvas e já preparadas mantêm sua imagem original.
+      saved-image: Adesivo salvo
+      errors:
+        name: Digite um nome com 1 a 80 caracteres.
+        emotions: Escolha pelo menos uma tag de emoção válida.
+        format: Escolha uma imagem PNG, JPG, WebP ou GIF.
+        size: Escolha uma imagem menor que 2 MB.
+        image: Esta imagem não pode ser aberta. Escolha outro arquivo.
+        dimensions: Escolha uma imagem não maior que 4096 × 4096 pixels.
+        missing: Este adesivo foi excluído em outra janela.
+        storage: A biblioteca de adesivos não pôde ser salva ou carregada. Tente novamente.
+      emotion-labels:
+        happy: Feliz
+        sad: Triste
+        confused: Confuso
+        surprised: Surpreso
+        thanks: Obrigado(a)
+        celebrate: Celebração
+        angry: Bravo(a)
+        tired: Cansado(a)
+        affectionate: Afeição
+        awkward: Constrangido(a)
+        agree: Concordo
+        disagree: Discordo
+      artwork:
+        airi-happy: Feliz
+        airi-sad: Triste
+        airi-confused: Confuso(a)
+        airi-surprised: Surpreso(a)
+        airi-thanks: Obrigado(a)
+        airi-celebrate: Celebração
+        airi-angry: Bravo(a)
+        airi-tired: Cansado(a)
+        airi-affectionate: Amor
+        airi-awkward: Constrangido(a)
+        airi-agree: Sim
+        airi-disagree: Não, obrigado(a)
+    home-assistant:
+      title: Home Assistant
+      description: Deixe o AIRI ler e controlar seus dispositivos do Home Assistant.
+      enable: Habilitar Home Assistant
+      enable-description: Permitir que o AIRI leia e controle seus dispositivos
+      base-url:
+        label: Endereço
+        placeholder: http://homeassistant.local:8123
+        description: O endereço da sua instância do Home Assistant.
+      token:
+        label: Token de acesso de longa duração
+        placeholder: Cole um token do seu perfil do Home Assistant
+        description: Crie um no seu perfil do Home Assistant, em Segurança.
+        saved: Um token é armazenado. Deixe o campo vazio para mantê-lo. Insira o token novamente quando o endereço mudar.
+      note: O token permanece neste dispositivo.
+      actions:
+        save: Salvar
+        test: Testar
+      status:
+        saved: Salvo.
+        saved-cleared: Salvo. O endereço mudou, então as listas de dispositivos estão vazias.
+        testing: Testando a conexão...
+        reachable: Conectado. O Home Assistant relatou {count} entidades.
+        failed: Não foi possível conectar. {message}
+        rejected-token: Insira um token de acesso do Home Assistant.
+        rejected-address: O endereço foi alterado. Insira o token de acesso para o novo endereço.
+        failed-policy: O AIRI não conseguiu aplicar a lista de dispositivos, então o endereço não foi alterado. Tente novamente.
+        failed-policy-edit: A alteração não foi aplicada. O modelo ainda usa a lista de dispositivos anterior. Tente novamente.
+        failed-policy-move: O endereço foi alterado, mas as listas de dispositivos não tiveram efeito. Tente novamente.
+        failed-policy-rollback: O salvamento foi recusado e a lista de dispositivos não teve efeito. O modelo não alcança nenhum dispositivo. Tente novamente.
+      access:
+        label: Acesso a dispositivos
+        description: Escolha quais dispositivos o AIRI lê e controla.
+        mode-all: Todos os dispositivos
+        mode-allow: Lista de permissão
+        mode-deny: Lista de bloqueio
+        all-hint: O AIRI alcança todos os dispositivos. Escolha uma lista para limitá-lo.
+        rule-allow: Apenas os dispositivos que você selecionar são acessíveis.
+        rule-deny: Todos os dispositivos, exceto os que você selecionar, são acessíveis.
+        selected-count: '{count} selecionado'
+        empty-warning: Selecione pelo menos um dispositivo. O AIRI não alcança nada até você fazer isso.
+        search: Buscar dispositivos
+        reload: Recarregar dispositivos
+        loading: Carregando dispositivos...
+        no-devices: O Home Assistant relatou nenhum dispositivo.
+        no-match: Nenhum dispositivo corresponde.
+        tab-all: Todos
+        shown-count: '{shown} de {total} dispositivos'
+        load-more: Mostrar mais {count}
+        select-matching: Selecionar todas as correspondências
+        clear-matching: Limpar todas as correspondências
+      states:
+        generic:
+          on: Ligado
+          off: Desligado
+          above_horizon: Acima do horizonte
+          armed: Armado
+          armed_away: Armado afastado
+          armed_custom_bypass: Armado bypass personalizado
+          armed_home: Armado em casa
+          armed_night: Armado à noite
+          armed_vacation: Armado em férias
+          arming: Armar
+          auto: Automático
+          below_horizon: Abaixo do horizonte
+          buffering: Buffer
+          cleaning: Limpeza
+          clear-night: Limpar, noite
+          closed: Fechado
+          closing: Fechando
+          cloudy: Nublado
+          cool: Frio
+          disarmed: Desarmado
+          disarming: Desarmando
+          docked: Aparado
+          dry: Seco
+          eco: Eco
+          electric: Elétrico
+          error: Erro
+          exceptional: Excepcional
+          fan_only: Ventilador apenas
+          fog: Nevoeiro
+          gas: Gás
+          hail: Granizo
+          heat: Aquecimento
+          heat_cool: Aquecimento/Resfriamento
+          heat_pump: Bomba de calor
+          high_demand: Alta demanda
+          home: Início
+          idle: Ocioso
+          jammed: Travado
+          lightning: Raio
+          lightning-rainy: Raio, chuvoso
+          locked: Trancado
+          locking: Trancando
+          mowing: Corte
+          not_home: Ausente
+          ok: OK
+          open: Abrir
+          opening: Abrindo
+          partlycloudy: Parcialmente nublado
+          paused: Pausado
+          pending: Pendente
+          performance: Desempenho
+          playing: Tocando
+          pouring: Chovendo
+          problem: Problema
+          rainy: Chuvoso
+          recording: Gravação
+          snowy: Nevado
+          snowy-rainy: Nevado, chuvoso
+          standby: Em espera
+          stopped: Parado
+          streaming: Transmitindo
+          sunny: Ensolarado
+          triggered: Acionado
+          unlocked: Desbloqueado
+          unlocking: Desbloqueando
+          windy: Ventoso
+          windy-variant: Ventoso, nublado
+          unknown: Desconhecido
+          unavailable: Indisponível
+        lawn_mower:
+          returning: Retornando
+        update:
+          off: Atualizado
+          on: Atualização disponível
+        vacuum:
+          returning: Retornando ao doca
+      domains:
+        air_quality: Qualidade do ar
+        alarm_control_panel: Painel de alarme
+        automation: Automação
+        binary_sensor: Sensor binário
+        button: Botão
+        calendar: Calendário
+        camera: Câmera
+        climate: Clima
+        conversation: Conversa
+        cover: Cobertura
+        date: Data
+        datetime: Data e hora
+        device_tracker: Rastreador de dispositivo
+        event: Evento
+        fan: Ventilador
+        geo_location: Geolocalização
+        group: Grupo
+        humidifier: Umidificador
+        image: Imagem
+        image_processing: Processamento de imagem
+        input_boolean: Auxiliar de alternância
+        input_datetime: Auxiliar de data e hora
+        input_number: Auxiliar de números
+        input_select: Auxiliar de menu suspenso
+        input_text: Auxiliar de texto
+        light: Claro
+        lock: Bloquear
+        media_player: Reprodutor de mídia
+        notify: Notificação
+        number: Número
+        person: Pessoa
+        remote: Remoto
+        scene: Cena
+        script: Script
+        select: Selecionar
+        sensor: Sensor
+        siren: Sirene
+        stt: Fala para texto
+        sun: Sol
+        switch: Interruptor
+        text: Texto
+        time: Hora
+        todo: Lista de tarefas
+        tts: Texto para fala
+        update: Atualizar
+        vacuum: Aspirador
+        valve: Válvula
+        water_heater: Aquecedor de água
+        weather: Clima
+        zone: Zona
+    tool-cards:
+      title: Cartões de ferramenta
+      description: Cartões que o modelo de chat cria para os resultados das ferramentas
+      enable: Criar cartões para resultados de ferramentas
+      enable-description: Quando uma chamada de ferramenta termina e nenhum widget mostra o resultado, o modelo de chat cria um cartão para esse tipo de resultado se ainda não tiver nenhum. Uma chamada em uma mensagem antiga recebe um quando você a expande. Cada novo cartão usa o modelo de chat.
+      page-description: Os modelos de cartão que o modelo de chat criou para resultados de ferramentas que nenhum widget mostra. Resultados de uma ferramenta com outros campos de nível superior recebem seu próprio cartão. Depois que você exclui um cartão, o modelo de chat cria um novo no próximo resultado do seu tipo.
+      empty: Nenhum cartão ainda. Um cartão aparece aqui após um resultado de ferramenta que nenhum widget mostra.
+      all: Todos
+      shapes:
+        array: Lista
+        string: Texto
+        number: Número
+        boolean: Sim ou não
+      show-template: Mostrar modelo
+      hide-template: Ocultar modelo
+      delete: Excluir
+      deleted: O modelo '{name}' foi excluído. O modelo de chat cria um novo no próximo resultado desse tipo.
+    web-search:
+      title: Pesquisa na Web
+      description: Deixe o AIRI pesquisar na web por informações atuais
+      enable: Ativar Pesquisa na Web
+      enable-description: Permitir que o AIRI pesquise na web durante o chat
+      provider: Provedor de Pesquisa
+      deepseek:
+        api-key: Chave API do DeepSeek
+        api-key-description: Insira uma chave API do DeepSeek para pesquisa na web. Esta chave é separada das configurações do seu provedor de chat.
+        api-key-placeholder: Insira sua chave API do DeepSeek
+      api-key: Chave API do Tavily
+      api-key-description: A pesquisa na web é alimentada pelo Tavily. Obtenha uma chave API gratuita em tavily.com.
+      api-key-placeholder: Insira sua chave API do Tavily
+      configured: A pesquisa na web está pronta para uso!
+    mcp-server:
+      title: Servidores MCP
+      approval-consents:
+        title: Notas de aprovação
+        description: Modos ativados, pule sua nota na próxima vez.
+        lanes:
+          terminal: Comando
+          computer_use: Uso do Computador
+        modes:
+          auto: Automático
+          full: Completo
+        none: Nenhum modo lembrado.
+        reset: Mostrar a nota novamente
+      terminal:
+        title: Terminal Agrupado
+        description: Conecte as ferramentas do Terminal agrupado. Os comandos precisam de aprovação por padrão. Habilite o Turbo para um chat a partir do compositor de chat. Salve e reinicie para aplicar.
+        result:
+          executed: Comando finalizado. Revise o resultado solicitado antes de continuar.
+          failed: Comando falhou. Efeitos anteriores podem permanecer. Verifique o relatório do executor antes de executar outro comando.
+          unknown: Resultado desconhecido. Efeitos anteriores podem permanecer. Verifique o estado atual antes de repetir o comando.
+          rejected: Rejeitado.
+          cancelled: Cancelado antes que o comando fosse executado.
+          expired: A aprovação expirou antes que o comando fosse executado.
+      description: Configure os servidores MCP e traga suas ferramentas para o AIRI.
+      config-path: Arquivo de configuração
+      runtime-title: Status em tempo de execução
+      empty: Ainda não há servidores MCP. Clique em "Adicionar servidor" abaixo para criar um, ou cole uma configuração em "Editar JSON".
+      error-title: Ops
+      success-title: Concluído!
+      existing:
+        title: Configurado
+        description: Servidores registrados em mcp.json. Clique em qualquer linha para expandir e editar.
+        empty: Nada aqui ainda. Adicione um abaixo!
+      add:
+        title: Novo
+        description: Preencha um novo servidor e clique em "Salvar e reiniciar". Ele então vai para "Configurado" acima.
+        pending-badge: Não salvo
+      status:
+        unknown: não carregado
+        running: conectado
+        stopped: desconectado
+        error: indisponível
+      status-refresh-error: Status da conexão indisponível.
+      tools:
+        title: Ferramentas públicas
+        description: Escolha quais ferramentas MCP conectadas o Agente pode usar diretamente ou através do Roteador
+        search: Buscar ferramentas
+        empty: Nenhuma ferramenta correspondente
+        enabled: Habilitado
+        router-only: Apenas Roteador
+      actions:
+        open-config: Revelar no gerenciador de arquivos
+        apply-and-restart: Salvar e reiniciar
+        restart: Reiniciar MCP
+        add-server: Adicionar servidor
+        add-env: Adicionar variável
+        add-header: Adicionar cabeçalho
+        remove: Remover
+        test: Testar
+        edit-json: Editar JSON
+        close-json: Fechar
+        format-json: Formatar
+        reset-draft: Redefinir
+        apply-json: Aplicar
+        cancel: Cancelar
+        expand: Expandir
+        collapse: Colapsar
+      fields:
+        identifier:
+          label: Identificador
+          description: Nome exclusivo; se torna a chave no mcp.json.
+          placeholder: 'ex: filesystem'
+        transport:
+          label: Tipo
+          description: Como o AIRI alcança este servidor.
+          stdio: Processo local
+          http: URL remota
+        url:
+          label: URL
+          description: Endpoint HTTP streamável do servidor.
+          placeholder: exemplo https://example.com/api/mcp
+        headers:
+          label: Cabeçalhos
+          description: Cabeçalhos enviados com cada requisição, como um token de autorização.
+          key-placeholder: Autorização
+          value-placeholder: Token Bearer
+        command:
+          label: Comando
+          description: Executável iniciado sobre stdio.
+          placeholder: exemplo npx
+        args:
+          label: Argumentos
+          description: Um por linha, em ordem.
+          placeholder: |-
+            -y
+            nome-do-pacote
+            /tmp
+        cwd:
+          label: Diretório de trabalho
+          description: Diretório opcional usado como diretório de trabalho do processo.
+          placeholder: exemplo /Users/you/project
+        env:
+          label: Variáveis de ambiente
+          description: Variáveis passadas para o processo filho.
+          key-placeholder: CHAVE
+          value-placeholder: valor
+        enabled:
+          label: Habilitado
+      json:
+        title: Editar mcp.json
+        description: Edite o JSON bruto diretamente. Clique em "Aplicar" para carregá-lo no formulário, depois em "Salvar e reiniciar" para escrevê-lo no disco.
+        placeholder: Cole mcp.json aqui…
+      test:
+        title: Testar conexão
+        description: O AIRI se conecta brevemente ao servidor e lista as ferramentas que ele expõe.
+        pick-server-label: Servidor
+        no-servers: Nada para testar ainda
+        no-server-selected: Escolha um servidor primeiro.
+        server-disabled: '"{name}" está desabilitado. Habilite-o primeiro no cartão dele.'
+        disabled-suffix: desabilitado
+        untitled: sem título
+        running: Testando…
+        success: Conectado! Encontrei {count} ferramentas em {ms}ms.
+        failure: Falha na conexão após {ms}ms
+      errors:
+        empty-identifier: Servidor
+        duplicate-identifier: O identificador "{name}" é usado mais de uma vez. Cada servidor precisa do seu próprio nome.
+        empty-command: '"{name}" está faltando um comando.'
+        empty-url: '"{name}" está faltando uma URL.'
+        invalid-url: '"{name}" precisa de uma URL http ou https absoluta.'
+        invalid-shape: mcp.json precisa de um campo "mcpServers" na raiz.
+      messages:
+        opened: Abriu {path} no seu gerenciador de arquivos
+        json-applied: JSON aplicado ao formulário. Clique em "Salvar e reiniciar" para persistir no disco.
+        restarted: Todos reiniciados! {started} começou, {failed} falhou, {skipped} pulado.
+  flux:
+    pageTitle: Assinatura
+    balance: Saldo {balance} Flux
+    title: Assinatura
+    buy: Carregar
+    currency: Moeda
+    terms: Termos
+    privacy: Política de Privacidade
+    packagesError: Falha ao carregar pacotes. Por favor, tente novamente mais tarde.
+    checkout:
+      success: Pagamento bem-sucedido! Seu Flux foi recarregado.
+      canceled: Pagamento foi cancelado.
+      error: Algo deu errado. Por favor, tente novamente mais tarde.
+    audit:
+      title: Histórico de Transações
+      time: Hora
+      type: Tipo
+      detail: Detalhe
+      amount: Valor
+      typeAddition: Recarga
+      typeConsumption: Uso
+      typeInitial: Concessão Inicial
+      typePromo: Concessão Promo
+      loading: Carregando histórico...
+      empty: Nenhum registro de transação ainda.
+      loadMore: Carregar Mais
+      delayHint: Os registros de uso podem atrasar em até 1 minuto
+      tokenCount: '{prompt}+{completion} tokens'
+      details:
+        usage: Modelos AIRI Cloud
+        daily-check-in: Verificação diária, {date}
+        capacitor-refill: Recarga do capacitor
+        capacitor-cap: Trocar o capacitor por um tamanho menor
+        initial: Nova conta
+    usage:
+      title: Atividade do Fluxo
+      details: Ver detalhes do uso
+      loadError: Falha ao carregar dados de uso. Tente novamente.
+      retry: Tentar Novamente
+      signIn: Faça login para ver seus registros de uso
+      empty: Nenhum uso ainda.
+      fluxAmount: '{amount} Flux'
+      viewLabel: Visualização de atividade
+      chartLabel: Atividade do fluxo nos últimos 365 dias
+      keyboardHint: Use as setas para explorar o uso. Início e Fim selecionam o primeiro e o último período. Esc apaga os detalhes.
+      throughDate: Através de {date}
+      views:
+        daily: Diário
+        weekly: Semanal
+        cumulative: Acumulado
+      labels:
+        daily: Uso de fluxo diário
+        weekly: Uso de fluxo semanal
+        cumulative: Uso de fluxo acumulado
+      summary:
+        peakFlux: Pico diário de fluxo
+        flux: Fluxo usado
+        longestStreak: Maior sequência
+        currentStreak: Sequência atual
+    packages:
+      title: Pacotes de recarga de fluxo
+      buy: Carregar
+      description: Compra única. Não expira.
+    checkIn:
+      title: Verificação diária
+      streakBadge: '{streak}d'
+      streakHeadlineUnit: sequência de dias
+      summaryMeta: Melhores {longest}d · {total}d total · +{flux} Flux
+      resetHint: Reinicia às 00:00 UTC
+      claimedToday: Verificado
+      claimAction: Fazer check-in
+      claimActionWithAmount: Fazer check-in +{amount}
+      budgetReached: Orçamento diário atingido
+      retry: Tentar novamente
+      loadError: Falha ao carregar histórico de check-in. Tente novamente.
+      claimSuccess: Verificado. Você recebeu +{amount} Flux.
+      claimSuccessWithStreak: Verificado. +{amount} Flux, streak de {streak} dias.
+      claimEmailUnverified: Verifique seu e-mail antes de fazer check-in.
+      claimCapReached: Verificado. Limite de saldo de Flux bônus atingido.
+      claimUnavailable: Check-in diário não está disponível para esta conta.
+      claimError: Falha no check-in. Tente novamente.
+      previousMonth: Mês anterior
+      nextMonth: Próximo mês
+      dayDetail: '{day} · +{amount} Flux'
+      dayDetailWithStreak: '{day} · +{amount} Flux · Dia {streak}'
+      chatReminderLabel: Notificação de chat
+  billing:
+    receipts: Recibos de recarga de Flux
+    receiptsHint: Gerencie a cobrança da assinatura na seção de assinatura acima.
+    date: Data
+    descriptionColumn: Descrição
+    status: Status
+    amount: Valor
+    receipt: Recibo
+    paid: Pago
+    topUp: Recarga Fluxo
+    fluxTopUp: '{amount} Recarga Fluxo'
+    viewReceipt: Ver recibo
+    receiptError: Falha ao abrir o recibo. Tente novamente.
+    loadError: Falha ao carregar os recibos.
+    empty: Ainda não há recibos.
+    unavailable: Indisponível
+    retry: Tentar novamente
+    loadMore: Carregar mais
+  capacitor:
+    name: Capacitor
+    left: 'Capacitor: {percent} restante'
+    offer:
+      none: Nenhum Capacitor ainda
+      day: Assine um Capacitor. Ele é recarregado com Fluxo todos os dias.
+      week: Assine um Capacitor. Ele é recarregado com Fluxo toda semana.
+      month: Assine um Capacitor. Ele é reabastecido com Flux todo mês.
+      hint: O chat e o uso da fala usam o Flux no Capacitor primeiro.
+    forecast:
+      left: Neste ritmo, cerca de {percent} é deixado em {time}.
+      empty: Neste ritmo, o Capacitor está vazio em cerca de {time}.
+    empty: Seu Capacitor está vazio. Para continuar conversando agora, ative a opção abaixo para usar seu saldo de Flux.
+    statusError: Falha ao carregar seu Capacitor. Por favor, tente novamente mais tarde.
+    packagesError: Falha ao carregar Capacitores. Por favor, tente novamente mais tarde.
+    preferenceError: Falha ao salvar a preferência. Por favor, tente novamente mais tarde.
+    rechargesAt: Reabastece {date}
+    renewsAt: Renova {date}
+    expiresAt: Encerra {date}
+    choose: Escolha um Capacitor
+    change: Mude seu Capacitor
+    packagesHint: Um Capacitor maior permite que você converse por mais tempo. Flux não utilizado não é transferido.
+    quota:
+      day: '{quota} Flux / dia'
+      week: '{quota} Flux / semana'
+      month: '{quota} Flux / mês'
+    perMonth: / mês
+    currentPackage: Em uso
+    install: Assinar
+    upgrade: Atualizar para {name}
+    downgrade: Rebaixar para {name}
+    manageSubscription: Gerenciar assinatura
+    fallbackToFlux: Use seu saldo Flux quando o Capacitor estiver vazio
+    fallbackToFluxHint: Quando desligado, o chat e a fala param até que o Capacitor seja reabastecido.
+    checkout:
+      success: Você está inscrito. Seu Capacitor está cheio.
+      pending: Pagamento recebido. Seu Capacitor será carregado em breve.
+      canceled: A compra foi cancelada.
+      error: Algo deu errado. Por favor, tente novamente mais tarde.
+  providers:
+    catalog:
+      edit:
+        config-id-not-found: Configuração do provedor não encontrada.
+        definition-id-not-found: Definição do provedor não encontrada.
+        actions:
+          more-options: Mais opções
+          delete: Excluir
+        validation:
+          failed:
+            title: Por favor, verifique suas configurações do provedor, validação falhou.
+            description: Você ainda pode salvar a configuração atual se quiser prosseguir.
+            action: Salvar mesmo assim
+        config:
+          loading: Carregando configurações do provedor...
+          load-error: Falha ao carregar as configurações do provedor.
+          save-error: Falha ao salvar as configurações do provedor.
+          retry: Tentar novamente
+          common:
+            fields:
+              field:
+                web-search:
+                  label: Pesquisa na web
+                  description: Permita que os modelos OpenAI suportados pesquisem quando necessário. Usa sua chave de API e pode gerar cobranças por pesquisa. Requer a API de Respostas.
+                api-protocol:
+                  label: Protocolo da API
+                  description: Escolha a API suportada por este provedor e modelo.
+                api-key:
+                  label: Chave da API
+                  description: Chave da API usada para autorizar solicitações a este provedor
+                  placeholder: sk-...
+                base-url:
+                  label: URL Base
+                  description: A URL base usada para se conectar a um serviço remoto. Muitas vezes se parece com http://localhost:11434/v1 ou https://example.com/v1.
+                  placeholder: URL base...
+                download-model:
+                  label: Baixar Modelo
+                  description: Baixar modelo da API Chromium Prompt
+                headers:
+                  label: Cabeçalhos HTTP Personalizados
+                  description: Adicionar cabeçalhos HTTP personalizados
+                  key:
+                    placeholder: Chave
+                  value:
+                    placeholder: Valor
+                thinking-mode:
+                  label: Modo de Pensamento
+                  description: Controla o comportamento de pensamento do Ollama. GPT-OSS só suporta níveis baixo/médio/alto.
+                  options:
+                    auto: Automático (padrão do provedor)
+                    disable: Desativar
+                    enable: Habilitar
+                    low: Baixo
+                    medium: Médio
+                    high: Alto
+        validators:
+          actions:
+            validate: Validar
+          empty: Nenhum passo de validação disponível.
+          openai-compatible:
+            check-config:
+              title: Configuração
+            check-connectivity:
+              title: Conectividade
+            check-supports-model-listing:
+              title: Listar Modelos
+            check-supports-chat-completion:
+              title: Conclusão do Chat
+          apple-vision:
+            check-availability:
+              title: Disponibilidade
+          prompt-api:
+            check-availability:
+              title: Disponibilidade
+          status:
+            validating: Validando...
+            valid: Aprovado
+            invalid: Erro
+          title: Verificações
+        providers:
+          provider:
+            ollama:
+              troubleshooting:
+                validators:
+                  openai-compatible-check-connectivity:
+                    label: Configuração extra necessária para Ollama
+                    content: 'A verificação de conectividade do Ollama falhou. O Ollama precisa de uma configuração a mais: defina <code>OLLAMA_HOST</code> ao iniciar o aplicativo Ollama ou o servidor CLI do Ollama. Para detalhes, consulte o <a href="https://airi.moeru.ai/docs/en/docs/manual/integrations/providers/chat/ollama">guia de integração do Ollama</a>.'
+    common:
+      continueAnyway: Continuar Mesmo
+      goToModelSelection: Selecionar Modelo →
+      fields:
+        field:
+          api-key:
+            label: Entrada da Chave da API
+            description-for: Chave da API para {provider}
+      section:
+        advanced:
+          fields:
+            field:
+              headers:
+                description: Adicionar cabeçalhos HTTP personalizados
+                key:
+                  placeholder: Chave
+                label: Cabeçalhos HTTP
+                value:
+                  placeholder: Valor
+          title: Avançado
+        basic:
+          description: Configurações Essenciais
+          title: Básico
+        voice:
+          title: Configurações de Voz
+      reset: Redefinir configurações
+      download: Baixar
+    labels:
+      recommended: Recomendado
+    sync:
+      synced: Sincronizado
+      pending: Aguardando upload
+      not-uploaded: Não enviado. Complete este provedor neste dispositivo.
+    filters:
+      pricing: Preços
+      deployment: Implantação
+      all: Todos
+      free: Grátis
+      paid: Pago
+      internal: Interno
+      local: Local
+      cloud: Nuvem
+    categories:
+      chat:
+        title: Chat
+        description: 'Provedores de modelos de geração de texto. Ex: OpenRouter, OpenAI, Ollama.'
+      vision:
+        title: Visão
+        description: Provedores de modelos de visão para compreensão de imagens.
+      speech:
+        title: Fala
+        description: 'Provedores de modelos de fala (texto-para-fala). Ex: ElevenLabs, Azure Speech.'
+      transcription:
+        title: Transcrição
+        description: 'Provedores de modelos de transcrição (fala-para-texto). Ex: Whisper.cpp, OpenAI, Azure Speech'
+      artistry:
+        title: Arte
+        description: 'Provedores de modelos de geração e design de imagens. Ex: ComfyUI, Replicate.'
+        items:
+          comfyui:
+            description: Executador de geração de imagem local.
+          replicate:
+            description: Serviço de inferência de modelo baseado em nuvem.
+          nanobanana:
+            description: Prévia de imagem do Google AI Studio.
+    helpinfo:
+      title: Primeira vez aqui?
+      description: O AIRI requer pelo menos um provedor {chat} configurado para pensar e se comportar corretamente. Você pode pensar nisso como o cérebro dos personagens que vivem no sistema AIRI.
+      chat: Chat
+    explained:
+      chat: 'Provedores de modelos de geração de texto. Ex: OpenRouter, OpenAI, Ollama.'
+      Speech: 'Provedores de modelos de fala (texto para fala). Ex: ElevenLabs, Azure Speech.'
+      Transcription: 'Provedores de modelos de transcrição (fala para texto). Ex: Whisper.cpp, OpenAI, Azure Speech'
+    description: LLMs, provedores de fala, etc.
+    provider:
+      sherpaw-transcription:
+        title: Sherpaw
+        description: Reconhecimento de fala local com modelos incluídos ou sob demanda. Nenhuma chave de API é necessária.
+        language:
+          label: Idioma do modelo
+          description: Mostrar modelos que suportam este idioma. O modelo selecionado ainda detecta os idiomas que suporta.
+          all: Todos os idiomas
+        model:
+          label: Modelo
+          description: Selecione um modelo disponível. O reconhecimento detecta um dos idiomas suportados. Uma alteração reinicia a sessão atual.
+        asset:
+          title: Arquivos do modelo
+          unknown: Verificando arquivos...
+          bundled: Incluído no AIRI
+          installed: Armazenado neste dispositivo
+          missing: Baixar ao usar
+          downloading: Baixando...
+          error: Download falhou
+          download: Baixar agora
+          cancel: Cancelar
+          remove: Remover download
+      apple-vision:
+        title: Apple Vision
+        description: Compreensão de imagem no dispositivo com Modelos da Fundação Apple no macOS 27 ou superior. Nenhuma chave de API é necessária.
+        model:
+          name: Modelo da Fundação Apple
+          description: O modelo no dispositivo dos Modelos da Fundação Apple
+      apple-speech-transcription:
+        title: Apple Speech
+        description: Reconhecimento de fala no dispositivo no macOS 26 ou superior. Nenhuma chave de API é necessária.
+        fields:
+          locale:
+            label: Localização
+            description: Use uma localização de fala Apple exata, como en-US ou zh-CN.
+            placeholder: en-US
+      app-local-audio-transcription:
+        title: App (Local)
+        description: https://github.com/moeru-ai/xsai-transformers
+      app-local-audio-speech:
+        title: App (Local)
+        description: https://github.com/moeru-ai/xsai-transformers
+      browser-local-audio-transcription:
+        title: Navegador (Local)
+        description: https://github.com/moeru-ai/xsai-transformers
+      browser-local-audio-speech:
+        title: Navegador (Local)
+        description: https://github.com/moeru-ai/xsai-transformers
+      alibaba-cloud-model-studio:
+        description: bailian.console.aliyun.com
+        title: Alibaba Cloud Model Studio
+      amazon-bedrock:
+        title: Amazon Bedrock
+        description: aws.amazon.com/bedrock
+        config:
+          api-key:
+            label: Chave de API do Bedrock
+            description: Chave de API do Amazon Bedrock (gerar no Console da AWS → Bedrock → Chaves de API)
+            placeholder: bedrock-...
+          region:
+            label: Região da AWS
+            description: 'Região da AWS onde o Bedrock está habilitado (ex: us-east-1, us-west-2)'
+      anthropic:
+        description: anthropic.com
+        title: Anthropic {'|'} Claude
+        helpinfo:
+          title: Antes de começar
+          description:
+            part1: Enquanto a Anthropic anunciou recentemente que terá suporte beta para compatibilidade com o SDK da OpenAI
+            part2: (você pode ler mais aqui)
+            part3: mas devido aos detalhes da implementação vem com
+            part4: restrições que não estão alinhadas com o SDK da OpenAI, atualmente não é possível usar este provedor no navegador.
+            part5: Se você precisar usar este provedor, precisará de um backend proxy dedicado, como uma Função Serverless rodando em
+            part6: ou alguns serviços para contornar o CORS para contornar as restrições do CORS.
+        models:
+          haiku:
+            description: Modelo Claude mais rápido e de menor custo
+          sonnet:
+            description: Equilíbrio entre velocidade e capacidade para conversas e agentes do dia a dia
+          opus:
+            description: Modelo forte para raciocínio complexo, codificação e agentes
+          fable:
+            description: Modelo Claude mais capaz lançado amplamente, a um preço mais alto
+      anthropic-compatible:
+        description: Compatível com Anthropic
+        title: Compatível com Anthropic
+      cloudflare-workers-ai:
+        description: cloudflare.com
+        fields:
+          field:
+            account-id:
+              description: ID da Conta Cloudflare
+              label: ID da Conta
+              placeholder: Seu ID de Conta Cloudflare
+            api-key:
+              placeholder: Chave de API do Cloudflare
+        title: Cloudflare Workers AI
+      common:
+        status:
+          validating: Validando
+          valid: A configuração parece válida.
+        fields:
+          field:
+            pitch:
+              description: Ajuste o tom da fala sintetizada (por exemplo, mais agudo ou mais áspero)
+              label: Tom
+            speed:
+              description: Ajuste a velocidade da fala
+              label: Velocidade
+            volume:
+              description: Ajuste o volume da fala
+              label: Volume
+            model:
+              label: Modelo
+              speech-description: Selecione o modelo TTS a ser usado para a geração de fala
+              transcription-description: Selecione o modelo de transcrição a ser usado
+              placeholder: Selecione um modelo...
+              speech-description-manual: Insira o modelo TTS a ser usado para geração de fala
+              transcription-description-loading: Insira o nome do modelo manualmente, ou espere os modelos carregarem...
+              transcription-description-manual: Insira o nome do modelo de transcrição, por exemplo whisper-1
+            temperature:
+              label: Temperatura
+              description: Controla a aleatoriedade na geração da fala. Valores mais baixos tornam a fala mais previsível, valores mais altos a tornam mais criativa.
+        unavailable: Provedor não disponível.
+      voicevox:
+        description: voicevox.hiroshiba.jp
+        title: VOICEVOX
+        fields:
+          field:
+            intonation:
+              description: Ajuste o quanto a entonação da leitura varia
+              label: Entonação
+        callout_origin_title: Acessando o motor a partir de um navegador
+        callout_origin: Um navegador acessa um motor somente nesta máquina. Para um motor em outra máquina, use o aplicativo de desktop. O motor também precisa aceitar este site, que você define na página de configurações dele na porta 10101.
+      aivis-speech:
+        description: aivis-project.com
+        title: AivisSpeech
+        fields:
+          field:
+            intonation:
+              description: Ajuste o quão fortemente o estilo de fala é expresso
+              label: Intensidade da expressão da emoção
+        callout_origin_title: Acessando o motor a partir de um navegador
+        callout_origin: Um navegador acessa um motor somente nesta máquina. Para um motor em outra máquina, use o aplicativo de desktop. O motor também precisa aceitar este site, que você define em sua página de configurações na porta 10101.
+      deepgram-tts:
+        description: deepgram.com
+        title: Deepgram
+      speech-noop:
+        title: Nenhum
+        description: Nenhuma saída de fala.
+      comfyui:
+        settings:
+          title: ComfyUI (Local)
+          heading: API Nativa do ComfyUI
+          description: Conecte-se ao seu ComfyUI local e traga seus próprios fluxos de trabalho.
+          info:
+            what_you_need:
+              label: O Que Você Precisa
+              value: ComfyUI rodando localmente ou na sua rede.
+            how_to_export:
+              label: Como Exportar
+              value: Habilite o Modo Desenvolvedor → "Salvar (Formato API)".
+            scope_boundary:
+              label: Limite de Escopo
+              value: Downloads de modelo e instalações de nó são sua responsabilidade.
+          connection:
+            title: Conexão
+            connected: Conectado
+            failed: Falha na conexão
+            error_prefix: Erro
+            test: Testar
+            testing: Testando...
+            unknown_error: Erro de conexão desconhecido
+            unknown_gpu: GPU desconhecida
+            server_url:
+              label: URL do Servidor
+              description: O endereço onde o ComfyUI está rodando
+              placeholder: http://localhost:8188
+          cors:
+            title: Bloqueio CORS Detectado
+            description: O ComfyUI bloqueia solicitações de outros aplicativos por padrão. Para permitir que o AIRI se conecte, você deve iniciar o ComfyUI com a flag `--enable-cors-header "*"`.
+            command: python main.py --enable-cors-header "*"
+          workflows:
+            title: Modelos de Fluxo de Trabalho
+            upload: Fazer Upload de Fluxo de Trabalho
+            cancel_upload: Cancelar
+            empty: Nenhum fluxo de trabalho enviado ainda. Clique em "Fazer Upload de Fluxo de Trabalho" para importar um workflow_api.json do ComfyUI.
+            exposed_parameters: Parâmetros Expostos
+            summary: '{nodes} nós · {fields} campos expostos'
+            remove: Remover
+            config_snippet: Trecho de Configuração de Arte
+            copy_json: Copiar JSON
+            paste_hint: Cole isso na configuração de arte do seu personagem para sobrescrever esses nós.
+          upload:
+            prompt: Arraste ou selecione um arquivo workflow_api.json
+            invalid_json: JSON inválido
+            workflow_name:
+              label: Nome do Workflow
+              description: Dê um nome reconhecível a este workflow
+              placeholder: 'ex: Anime Text2Img'
+            select_fields: 'Selecione os campos a serem expostos ao agente de IA:'
+            fields_exposed: '{count} campo(s) exposto(s)'
+            save: Salvar Fluxo de Trabalho
+      replicate:
+        settings:
+          title: Replicate.ai
+          heading: Configuração do Replicate.ai
+          description: Configure suas configurações de geração de imagem na nuvem.
+          api_key:
+            label: Chave de API
+            description: Seu token da API do Replicate (começa com r8_)
+            placeholder: r8_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+          default_model:
+            label: Modelo Padrão
+            description: String de proprietário/modelo de fallback a ser usada se o personagem não especificar um
+            placeholder: black-forest-labs/flux-schnell
+          aspect_ratio:
+            label: Proporção da Aspect Ratio
+            description: 'Proporção de aspecto de imagem padrão (ex: 16:9, 1:1, 9:16)'
+            placeholder: 16:9
+          inference_steps:
+            label: Etapas de Inferência
+            description: Número de etapas para o processo de difusão (menor é mais rápido, maior é melhor qualidade)
+      nanobanana:
+        settings:
+          title: Nano Banana
+          heading: Nano Banana (Google AI Studio)
+          description: Configure as capacidades nativas de geração de imagem do Google Gemini.
+          api_key:
+            label: Chave da API
+            description: Sua Chave de API do Google AI Studio
+            placeholder: AIpk...
+          preferred_model:
+            label: Modelo Preferido
+            description: O modelo específico de prévia de imagem Gemini a ser usado
+          default_resolution:
+            label: Resolução Padrão
+            description: A resolução alvo para imagens geradas
+          model_options:
+            nano_banana_2: Nano Banana 2 (Gemini 3.1 Flash Image)
+            nano_banana_pro: Nano Banana Pro (Gemini 3 Pro Image)
+            nano_banana: Nano Banana (Gemini 2.5 Flash Image)
+      deepseek:
+        description: deepseek.com
+        fields:
+          field:
+            thinking-mode:
+              description: Controla se os modelos de raciocínio do DeepSeek usam pensamento em solicitações de chat.
+        title: DeepSeek
+      elevenlabs:
+        description: elevenlabs.io
+        fields:
+          field:
+            simularity-boost:
+              description: Aderência à similaridade de voz
+              label: Aumento de Similaridade
+            speaker-boost:
+              description: Aprimorar a similaridade do falante
+              label: Aumento do Falante
+            speed:
+              description: Velocidade de geração de fala
+              label: Velocidade
+            stability:
+              description: Estabilidade e aleatoriedade da voz
+              label: Estabilidade
+            style:
+              description: Exagero no estilo da voz
+              label: Estilo
+        playground:
+          buttons:
+            button:
+              test-voice:
+                generating: Gerando...
+                label: Voz de Teste
+          fields:
+            field:
+              input:
+                placeholder: Digite o texto para testar a voz...
+              language:
+                description: Selecione o idioma da voz
+                label: Idioma
+              voice:
+                description: Selecione a voz preferida
+                label: Voz
+          title: Parquinho de Voz
+          validation:
+            error-missing-api-key: Por favor, insira uma chave de API para testar a voz.
+        title: ElevenLabs
+      kokoro-local:
+        description: Texto para fala local usando Kokoro-82M.
+        fields:
+          field:
+            model:
+              label: Seleção de Modelo
+              description: Modelos menores carregam mais rápido, mas podem ter qualidade ligeiramente inferior.
+        models:
+          fp16-webgpu:
+            description: Modelo de meia precisão usando WebGPU - Recomendado para dispositivos que suportam FP16
+          fp32-webgpu:
+            description: Modelo de precisão total usando WebGPU - Recomendado para dispositivos suportados
+          fp32:
+            description: Modelo de precisão total
+          fp16:
+            description: Precisão de meia precisão
+          q8:
+            description: Quantizado de 8 bits
+          q4:
+            description: Quantizado de 4 bits
+          q4f16:
+            description: 4 bits com FP16
+        playground:
+          default-text: Olá! Este é um teste do sistema de texto para fala Kokoro.
+          title: Playground de Voz
+        title: Kokoro TTS (Local)
+      fireworks:
+        description: fireworks.ai
+        title: Fireworks.ai
+      google-gemini-audio-speech:
+        description: aistudio.google.com
+        title: Google Gemini
+        fields:
+          field:
+            model:
+              description: Selecione o modelo TTS Gemini a ser usado para a geração de fala
+              placeholder: Selecione um modelo Gemini...
+      google-gemini-transcription:
+        description: aistudio.google.com
+        title: Google Gemini
+      microsoft-speech:
+        description: speech.microsoft.com
+        fields:
+          field:
+            region:
+              description: Região do Serviço de Fala
+              label: Região
+        title: Microsoft / Azure Speech
+      index-tts-vllm:
+        description: https://index-tts.github.io/
+        title: Bilibili / IndexTTS
+        callout_indextts2_unavailable_title: Suporte Limitado
+        callout_indextts2_unavailable: O suporte para IndexTTS2 não está disponível no momento. Por favor, use o IndexTTS.
+      azure-ai-foundry:
+        description: Azure AI Foundry
+        title: Azure AI Foundry
+        fields:
+          field:
+            resource-name:
+              label: Nome do recurso
+              description: Prefixo usado em https://<prefix>.services.ai.azure.com
+            model-id:
+              label: ID do Modelo
+              description: ID do modelo no Azure AI Foundry
+            api-version:
+              label: Versão da API
+              description: Versão da API para snapshot dos modelos
+      minimax:
+        description: minimaxi.com
+        title: MiniMax
+      minimax-global:
+        description: minimax.io
+        title: MiniMax Global
+      minimax-speech:
+        description: minimax.io
+        errors:
+          provider-initialization-failed: Falha ao inicializar o provedor de fala MiniMax.
+        fields:
+          field:
+            model:
+              description: Selecione o modelo TTS MiniMax para usar na geração de fala.
+              label: Modelo
+              placeholder: Selecione um modelo MiniMax...
+        playground:
+          default-text: Olá! Este é um teste de síntese de fala MiniMax.
+        title: Fala MiniMax
+      mimo:
+        model-behavior:
+          title: Comportamento do modelo MiMo
+          preset: '{model} usa a lista de vozes pré-definida abaixo.'
+          voice-design: '{model} usa o prompt de estilo para criar uma nova voz. Não aceita {field}.'
+          voice-clone: '{model} usa a amostra de voz que você cola. Ignora a voz pré-definida.'
+        description: api.xiaomimimo.com
+        title: Xiaomi MiMo
+        fields:
+          field:
+            style-prompt:
+              label: Prompt de estilo
+              label-optional: Prompt de estilo (opcional)
+              label-voice-design: Prompt de design de voz
+              description: Descreva a entrega em linguagem natural. Deixe em branco para uma entrega neutra.
+              description-clone: Descreva a entrega em linguagem natural. Deixe em branco para clonagem de voz pura.
+              description-design: Descreva a voz em linguagem natural. O design de voz MiMo requer este prompt e não usa uma voz pré-definida.
+              placeholder: Descreva o tom, o ritmo, a emoção e o estilo de entrega...
+            voice-sample:
+              label: Amostra de voz (URI de dados)
+              description: Cole a amostra de voz base64 como dados:{'{'}MIME_TYPE{'}'};base64,$BASE64_AUDIO. O MiMo suporta amostras mp3 e wav de até 10 MB.
+            model:
+              description: Selecione o modelo MiMo para usar na geração da fala
+              placeholder: Selecione um modelo MiMo...
+      mistral:
+        description: mistral.ai
+        title: Mistral
+      moonshot:
+        description: moonshot.ai
+        title: Moonshot AI
+      modelscope:
+        description: modelscope.cn
+        title: ModelScope
+      novita:
+        description: novita.ai
+        title: Novita
+      ollama:
+        description: ollama.ai
+        title: Ollama
+      openai:
+        description: openai.com
+        title: OpenAI
+      azure-openai:
+        description: Azure OpenAI API
+        title: Azure OpenAI
+      openai-compatible:
+        description: OpenAI Compatible
+        fields:
+          field:
+            stream-pcm:
+              description: A fala começa a tocar à medida que o áudio chega. O servidor deve enviar áudio pcm como amostras mono de 24 kHz, 16-bit.
+              label: Transmitir áudio PCM
+        title: OpenAI Compatible
+      nvidia:
+        description: build.nvidia.com
+        title: NVIDIA NIM
+      n1n:
+        description: n1n.ai - Provedor de API de IA de alto desempenho.
+        title: n1n
+      openpaths:
+        description: openpaths.io
+        title: OpenPaths
+      openrouter:
+        description: openrouter.ai
+        title: OpenRouter
+      openrouter-audio-speech:
+        description: openrouter.ai
+        title: OpenRouter
+        fields:
+          field:
+            model:
+              description: Selecione o modelo com capacidade de áudio para usar na geração de fala
+      perplexity:
+        description: perplexity.ai
+        title: Perplexity
+      player2:
+        app-missing:
+          download: 'Baixe e execute o aplicativo Player2: {link}'
+          support: 'Se o problema persistir após a instalação, entre em contato conosco no Discord: {link}'
+        description: player2.game
+        title: Player2
+      together:
+        description: together.ai
+        title: Together.ai
+      google-generative-ai:
+        description: gemini.google.com
+        title: Google Gemini
+      groq:
+        description: groq.com
+        title: Groq
+      featherless:
+        description: featherless.ai
+        title: Featherless AI
+      demonroute:
+        description: demonroute.com
+        title: DemonRoute
+      lm-studio:
+        description: lmstudio.ai
+        title: LM Studio
+      vllm:
+        description: vllm.ai
+        title: vLLM
+      volcengine:
+        description: volcengine.com
+        fields:
+          field:
+            appId:
+              description: ID do aplicativo do projeto onde você pode obter no Console
+              label: ID do aplicativo
+        title: Volcano Engine
+      volcengine-coding-plan:
+        description: Plano de Codificação do Volcengine
+        models:
+          ark-code-latest:
+            description: Usa o modelo selecionado no console do Plano de Codificação, incluindo Auto; as alterações se aplicam em 3 a 5 minutos.
+          legacy:
+            description: Modelo de Plano de Codificação legado agendado para aposentadoria. Mude para um modelo atualmente suportado.
+        title: Plano de Codificação do Volcengine
+      byteplus:
+        description: byteplus.com
+        title: BytePlus
+      byteplus-coding-plan:
+        description: Plano de Codificação do BytePlus
+        title: Plano de Codificação do BytePlus
+      xai:
+        description: x.ai
+        title: xAI
+      zai:
+        description: z.ai
+        title: Z.ai
+      302-ai:
+        description: 302.AI
+        title: 302.AI
+      comet-api:
+        description: CometAPI.com
+        title: Comet API
+      cerebras:
+        description: cerebras.ai
+        title: Cerebras
+      aliyun-nls:
+        description: Aliyun NLS
+        title: Aliyun NLS
+      browser-web-speech-api:
+        test:
+          unavailable: A Web Speech API não está disponível neste navegador.
+          select-device: Selecione um dispositivo de entrada de áudio para iniciar o teste.
+          error-title: Erro de transcrição
+          streaming-mode: 'Modo de streaming: a transcrição é exibida em tempo real enquanto você fala.'
+          title: Teste de Fala para Texto
+          description: Teste da transcrição da Web Speech API com seu dispositivo de áudio selecionado. Este teste sempre usará a Web Speech API independentemente do seu provedor de audição padrão.
+          input-device:
+            label: Dispositivo de Entrada de Áudio
+            description: Selecione o dispositivo de entrada de áudio para testar
+            placeholder: Selecione um dispositivo de entrada de áudio
+          start: Iniciar Teste de Fala para Texto
+          stop: Parar Teste
+          transcribing: Transcrevendo...
+          result: Resultado da Transcrição
+          live-text: 'Transcrição atual (streaming):'
+          final-text: 'Transcrição final:'
+          empty: Nenhuma transcrição ainda. Clique em "Iniciar Teste de Fala para Texto" e fale no seu microfone.
+          info:
+            provider: Provedor
+            mode: Modo
+            streaming: Streaming (tempo real)
+            on: Sim
+            off: Não
+            language: Idioma
+            continuous: Contínuo
+            interim-results: Resultados Intermediários
+        intro:
+          title: Reconhecimento de fala gratuito no navegador
+          description: A Web Speech API é gratuita e está integrada ao navegador. Não requer chave de API nem serviço externo. Ela usa o reconhecimento de fala do seu navegador.
+        unavailable:
+          title: A Web Speech API não está disponível
+          description: Este navegador não suporta a Web Speech API. Use Chrome, Edge, Safari ou outro navegador baseado em Chromium. Você não pode usar este provedor no ambiente atual.
+        description: STT nativo do navegador (requer Chrome/Edge/Safari)
+        title: API de Fala Web
+        fields:
+          field:
+            language:
+              label: Idioma de Reconhecimento
+              description: Selecione o idioma para reconhecimento de fala
+            continuous:
+              label: Reconhecimento Contínuo
+              description: Continue ouvindo continuamente em vez de parar após cada frase
+            interim-results:
+              label: Mostrar Resultados Intermediários
+              description: Exiba resultados parciais de reconhecimento em tempo real enquanto você fala
+      prompt-api:
+        description: Com a API de Prompt, você pode enviar solicitações em linguagem natural ao modelo de fundação no Chrome.
+        title: API de Prompt
+      official:
+        title: Provedor Oficial
+        description: Provedor de IA oficial da AIRI.
+        speech-title: Provedor Oficial de Fala
+        speech-description: Provedor oficial de texto para fala da AIRI.
+        speech-streaming-title: Provedor de Fala em Streaming Oficial
+        speech-streaming-description: Provedor oficial de texto para fala com baixa latência da AIRI (WebSocket bidirecional).
+        transcription-title: Provedor de Transcrição Oficial
+        transcription-description: Provedor oficial de fala para texto da AIRI.
+        models:
+          asr-rewrite: Reescrita da Transcrição
+      transcriptions:
+        playground:
+          title: Playground de Transcrição
+      aihubmix:
+        title: AIHubMix
+        description: aihubmix.com (10% de desconto)
+      official-provider-speech-streaming:
+        fields:
+          field:
+            model:
+              description: Selecione o modelo TTS de streaming. Todos os modelos compartilham o mesmo catálogo de vozes.
+      aliyun-nls-transcription:
+        fields:
+          field:
+            app-key:
+              placeholder: Insira a AppKey
+            region:
+              label: Região
+        playground:
+          start: Iniciar Transcrição em Tempo Real
+          streaming: Transmitindo...
+          stop: Parar
+          abort: Abortar Sessão
+          recording: Gravando
+          connected: Conectado
+          transcripts: Transcrições
+          partial: Parcial
+          empty: Aguardando áudio...
+          awaiting-final: Aguardando resultado final...
+    title: Provedores
+  connection:
+    description: Configure a conexão do servidor WebSocket
+    title: Conexão
+    websocket-url:
+      description: O endereço que este aplicativo usa para se conectar ao servidor local.
+      label: Endereço do Servidor
+      placeholder: ws://localhost:6121/ws
+    server-hostname:
+      label: Expor para Todos
+      description: Permitir que outros dispositivos na rede local se conectem a este servidor.
+    server-auth-token:
+      label: Token de Pareamento
+      description: Outros dispositivos usam este token para se parear com este servidor. A AIRI gera um token quando este campo está vazio.
+      placeholder: Gerar automaticamente
+    qr:
+      title: Pareamento
+      description: Escaneie este código QR com o aplicativo móvel. O aplicativo tenta cada endereço local e salva o primeiro endereço funcional.
+      refresh: Atualizar
+      image-alt: Código QR de pareamento da AIRI
+      candidates: Endereços candidatos
+      token-hint: O código QR inclui o token de pareamento. Não compartilhe o código QR publicamente.
+      errors:
+        title: Código QR indisponível
+        unavailable: Falha ao preparar o código QR de conexão.
+    qr-scan:
+      title: Conexão Rápida
+      description: Escaneie o código QR do Tamagotchi para conexão rápida
+      instructions: Aponte a câmera para o código QR de conexão da AIRI
+      action: Escaneie
+      success:
+        title: Endereço conectado salvo
+        description: 'URL já utilizada: {url}'
+      errors:
+        title: Falha ao escanear o QR code
+        failed: Falha ao escanear ou conectar com o código QR.
+  system:
+    experimental:
+      refresh: Atualizar políticas
+      title: Recursos experimentais
+      description: Experimente os recursos em desenvolvimento e gerencie suas escolhas.
+      notice: Recursos experimentais podem ser alterados ou removidos. Suas escolhas se aplicam a este dispositivo.
+      empty-title: Nenhum experimento disponível
+      load-error: Recursos na nuvem indisponíveis. Recursos locais permanecem disponíveis.
+      retry: Tentar novamente
+      reset: Usar padrão
+      sources:
+        default: Padrão do aplicativo
+        local: Sua escolha de dispositivo
+        global: Disponível para contas logadas
+        account: Disponível para sua conta
+      features:
+        market_character_template:
+          title: Modelo de caractere do mercado
+          description: Um novo dispositivo online começa com o caractere que o mercado oferece para o seu idioma. Offline, ele usa o caractere embutido no aplicativo.
+        memory_sync:
+          title: Sincronizar memória
+          description: Os personagens lembram do que aprenderam sobre você em todos os dispositivos logados. Desligue os Personagens e conversas na Conta, Sincronizar para manter a memória neste dispositivo.
+        chat_migration:
+          title: Mover de outro aplicativo de IA
+          description: Importar conversas, memória e um personagem de outro aplicativo de IA em Configurações, Dados.
+        account_sync:
+          title: Sincronizar conta
+          description: Sincronizar conversas sem conexão ao vivo, com mensagens excluídas, fixadas, arquivadas e conversas importadas.
+        cloud_announcements:
+          title: Anúncios na nuvem
+          description: Mostrar anúncios públicos do AIRI Cloud no palco.
+        conversation_compact:
+          title: Compactação de conversas
+          description: Desligado por padrão. Quando uma conversa fica longa, o AIRI resume suas respostas e imagens mais antigas.
+          mode:
+            title: Quando resumir
+            description: Desligar isso impede que os resumos que ainda não estão prontos sejam feitos.
+            synchronous: 'Síncrono: espere antes da próxima solicitação'
+            background: 'Em segundo plano: resuma enquanto você conversa e espere apenas no limite de tamanho'
+        fullscreen_workspace:
+          title: Espaço de trabalho em tela cheia
+          description: Abrir configurações e o chat em um espaço de trabalho que cobre a tela, com o personagem à esquerda. Desligado por padrão.
+          window_mode:
+            title: Modo de janela
+            description: Escolha onde o espaço de trabalho abre.
+            single_window: 'Janela única: o personagem cresce no espaço de trabalho'
+            multi_window: 'Janela separada: o personagem permanece na área de trabalho'
+    color-scheme:
+      description: Mudar o esquema de cores do palco.
+      title: Esquema de cores
+    developer:
+      description: Algumas opções do desenvolvedor.
+      title: Desenvolvedores
+    general:
+      description: Tema escuro, idiomas, etc.
+      title: Geral
+    permissions:
+      description: Verificar status da permissão atual.
+      title: Gerenciamento de Permissões
+    description: Personalize seu estágio!
+    sections:
+      section:
+        custom-color:
+          fields:
+            field:
+              primary-color:
+                label: Cor principal
+                rgb-on:
+                  title: Eu Quero Que Seja Dinâmico!
+          title: Esquema de Cores
+        developer:
+          title: Desenvolvedor
+          sections:
+            section:
+              performance-visualizer:
+                title: Visualizador de Desempenho
+                description: Mostrar FPS, tempo de quadro, tarefas longas e métricas de memória do navegador suportadas
+              markdown-stress:
+                title: Estresse Markdown
+                description: Estresse a análise e renderização de markdown com payloads de chat pesados
+              needs-attention:
+                title: Precisa de Atenção
+                description: Teste a lista de atenção das necessidades na tela inicial das configurações. Veja as verificações do provedor e a fala de cada personagem, e cause problemas propositalmente
+                timing-label: Verificar o tempo
+                timing-signed-in: 'Logado: o aplicativo verifica os provedores adicionados no login e após cada sincronização a cada {minutes} min'
+                timing-signed-out: 'Não logado: nenhuma verificação automática. Uma verificação é executada apenas em algumas páginas de configurações do provedor, ou quando você usa o botão abaixo.'
+                timing-periodic: '{names} também verifica a cada {seconds} s'
+                check-all: Verificar tudo agora
+                restore-all: Mostrar todos os dispensados novamente ({count})
+                empty: Nenhum provedor foi verificado ainda.
+                not-checked: ainda não foi verificado
+                checked-ago: há {seconds}s atrás
+                every: a cada {seconds}
+                measured: em média, nas últimas {count} verificações separadas por {seconds}s
+                dismissed: Dispensado
+                restore-one: Desfazer dispensar
+                simulate: Falha proposital
+                simulated-reason: Falha simulada das ferramentas do desenvolvedor.
+                speech-title: Fala do personagem
+                speech-off: A fala está desligada
+                speech-ready: Pode falar
+                speech-missing-model: Nenhum modelo de fala
+                speech-missing-voice: Sem voz
+                speech-missing-model-voice: Nenhum modelo de fala ou voz
+                speech-provider-unusable: O módulo de fala não pode usar o provedor agora, então a lista mostra o provedor em vez disso
+                speech-pending: Aguardando o catálogo
+                items-title: Itens na lista
+                items-empty: Nada precisa de atenção agora.
+                selections-title: Provedores de módulo
+                selection-usable: Pode ser usado
+                selection-provider-item: O item do provedor o relata
+                selection-awaiting-check: Adicionado, aguardando sua verificação
+                selection-unusable: O módulo não pode usá-lo
+                simulate-unusable: Trate como inutilizável
+                voice-input-title: Entrada de voz
+                voice-input-mic-on: Microfone ligado
+                voice-input-mic-off: Microfone desligado
+                voice-input-ready: O áudio pode transcrever
+                voice-input-not-ready: O áudio não tem provedor ou modelo de transcrição
+                simulate-voice-input: Trate como ligado sem transcrição
+                simulate-speech: Trate como sem voz
+                kinds:
+                  chat: Chat
+                  vision: Visão
+                  speech: Fala
+                  transcription: Transcrição
+                  other: Outro
+                status:
+                  unconfigured: Não configurado
+                  validating: Verificando
+                  configured: Aprovado
+                  invalid: Falhou
+                  bypassed: Não verificado
+              tool-payloads-as-json:
+                title: Mostrar dados da ferramenta como JSON
+                description: Mostrar os argumentos e resultados das chamadas de ferramenta de chat como uma árvore JSON. Cartões nas respostas também oferecem seus dados brutos.
+              plugin-host:
+                actions:
+                  enable-and-load: Habilitar e Carregar
+                  disable-and-unload: Desabilitar e Descarregar
+                  import-folder: Importar Pasta
+                  confirm-import: Importar Extensão
+                  cancel-import: Cancelar
+                errors:
+                  enable-and-load: Falha ao habilitar e carregar o plugin {extensionId}.
+                  disable-and-unload: Falha ao desabilitar e descarregar o plugin {extensionId}.
+                  prepare-import: Falha ao inspecionar a pasta da Extensão.
+                  commit-import: Falha ao importar a Extensão {extensionId}.
+                  cancel-import: Falha ao cancelar a importação da Extensão.
+                import:
+                  title: Revisar Importação da Extensão
+                  description: A Extensão permanece desabilitada e descarregada após a importação.
+                  source: Pasta de origem
+                  runtimes: Ambientes de execução
+                  entrypoints: Pontos de entrada
+                  package-size: Pacote
+                  package-size-value: '{fileCount} arquivos · {totalBytes}'
+                  permissions: Permissões
+                  kits: Kits
+                  no-permissions: Nenhuma permissão declarada.
+                  no-kits: Nenhum Kit declarado.
+                  imported: Extensão Importada {extensionId}.
+                session:
+                  waiting-for-kits: 'Aguarda Kits: {kitIds}'
+              use-magic-keys:
+                title: usar Ferramenta MagicKeys
+                description: Testar atalhos
+                empty: Pressione qualquer tecla.
+              audio-record:
+                title: Gravar Áudio
+                description: Testar componentes relacionados a Áudio
+              background-gradient-blending:
+                title: Mistura de cor de Tema de Fundo
+                description: Testar mistura e tema
+              background-removal:
+                title: Remoção de fundo (WebGPU necessário)
+                description: Utilidade para remoção de fundo
+              chat:
+                title: Chat
+                description: Chat
+              gesture-circle:
+                title: Círculo de Gestos (Apenas Desktop)
+                description: Teste de reconhecimento de gestos
+              image:
+                title: Imagem
+                description: Imagem
+              polaroid:
+                title: Polaroid
+                description: Utilidade para tirar fotos de modelos
+              context-flow:
+                description: Inspecione atualizações de contexto de entrada e eventos do fluxo de chat de saída
+              websocket-inspector:
+                title: Inspetor WebSocket
+                description: Inspecione o tráfego WebSocket bruto
+              vibrant:
+                title: Extração de cor
+                description: Teste de extração de cor
+              providers-transcription-realtime-aliyun-nls:
+                title: Transcritor em Tempo Real da Aliyun
+                description: Transmita áudio do microfone para o Aliyun NLS e inspecione transcrições ao vivo
+              performance-playground:
+                title: Playground de Desempenho
+                description: Expressões VRM + playground de sincronização labial TTS
+        theme-presets:
+          presets:
+            default:
+              colors:
+                color-1: AIRI Green
+              description: A cor de tema verde padrão, trazida para você pela AIRI!
+              title: Cor Padrão
+            morandi:
+              colors:
+                color-1: Taupe
+                color-2: Bege
+                color-3: Cinza Acinzentado
+                color-4: Taupe Claro
+                color-5: Marfim
+                color-6: Cinza Oliva
+                color-7: Areia
+                color-8: Cinza Quente
+              description: Tons suaves e apagados inspirados nas pinturas de Giorgio Morandi
+              title: Cores Morandi
+            monet:
+              colors:
+                color-1: Azul Céu
+                color-2: Névoa
+                color-3: Areia
+                color-4: Verde Musgo
+                color-5: Lírio d'água
+                color-6: Trigo
+                color-7: Azul Ardósia
+                color-8: Sálvia
+              description: Paleta impressionista inspirada nas obras de Claude Monet
+              title: Cores Monet
+            japanese:
+              colors:
+                color-1: Marrom Claro
+                color-2: Taupe Quente
+                color-3: Umber
+                color-4: Café
+                color-5: Bronze
+                color-6: Ouro
+                color-7: Mostarda
+                color-8: Âmbar
+              description: Paleta de cores tradicional japonesa
+              title: Cores Japonesas
+            nordic:
+              colors:
+                color-1: Azul Nórdico
+                color-2: Gelo
+                color-3: Fiorde
+                color-4: Aço
+                color-5: Geleira
+                color-6: Ardósia
+                color-7: Nuvem
+                color-8: Pedra
+              description: Esquema de cores minimalista escandinavo
+              title: Cores Nórdicas
+            chinese:
+              colors:
+                color-1: Alvorada Rosada
+                color-2: Vermelho Chinês
+                color-3: Marrom Fumê
+                color-4: Verde Bambu
+                color-5: Roxo Escuro
+                color-6: Amarelo Dourado
+                color-7: Azul Celeste
+                color-8: Ocre
+              description: Cores Tradicionais Chinesas, derivadas de têxteis, porcelanas e pinturas antigas
+              title: Cores Tradicionais Chinesas
+          title: Predefinições de Esquema de Cores
+    title: Sistema
+  page:
+    developers:
+      open-devtools:
+        title: Ferramentas do Desenvolvedor Abertas
+        button: Aberto
+  credits:
+    buy: Comprar
+  scene:
+    title: Cenas
+    description: Personalize o ambiente virtual para seus personagens.
+    beta_label: Sistema de Cenas
+    beta_description: Cada personagem especifica seu próprio fundo preferido desta galeria. Definir aqui o definirá como o padrão para o personagem atualmente ativo.
+    background_image:
+      title: Fundo do Personagem Ativo
+      no_background: Nenhum fundo ativo para este personagem. Faça upload de uma imagem quadrada ou paisagem para melhores resultados.
+      upload: Fazer upload para a Galeria
+      change: Mudar Fundo
+      clear: Limpar Padrão
+    gallery:
+      title: Galeria de Cenas
+      empty: Ainda não há imagens na galeria. Faça o upload de uma acima!
+      set_as_global: Definir como Padrão de Personagem
+      delete: Excluir da Galeria
+      global_badge: Padrão de Personagem
+      active_badge: Cena Atual
+      use: Use {name}
+      delete-again: Excluir agora
+      builtin:
+        cozy-tea-corner: Cantinho aconchegante de chá em tons pastéis
+        cute-streaming-room: Quarto de streaming fofo com decoração pastel
+    tip:
+      label: Dica!
+      description: No modo retrato, o palco mostra o centro de uma imagem quadrada.
+search:
+  placeholder: Configurações de pesquisa
+  empty: Nenhuma configuração corresponde a "{query}".
+  not-shown: '"{name}" aparece apenas em outro estado desta página, por exemplo, depois que você liga um interruptor ou escolhe outro tipo de modelo.'
+needs-attention:
+  title-one: '{name} falhou sua última verificação'
+  title-unconfigured: '{name} não está configurado'
+  title-many: Os itens de {count} precisam de atenção
+  speech-no-model: '{name} não tem modelo de fala'
+  speech-no-voice: '{name} não tem voz'
+  speech-no-model-voice: '{name} não tem modelo de fala ou voz'
+  text-only: As respostas são apenas texto
+  simulated: Simulado a partir das ferramentas do desenvolvedor
+  character-provider-unavailable: O provedor de {name} de {module} não pode ser usado
+  module-provider-unavailable: O provedor {module} não pode ser usado
+  provider-not-listed: '{provider} não está na lista de provedores'
+  hearing-no-provider: A entrada de voz está ativada, mas nenhum provedor de transcrição foi selecionado
+  hearing-no-model: A entrada de voz está ativada, mas nenhum modelo de transcrição foi selecionado
+  not-transcribed: Sua fala não está sendo transcrita
+  affects: Afeta {modules}
+  used-by: Usado por {modules}
+  fix: Editar
+  dismiss: Descartar
+sections:
+  section:
+    general:
+      title: Geral
+theme:
+  title: Tema
+  description: Use o tema claro, o tema escuro ou o tema do seu sistema.
+  auto: Sistema
+  light: Claro
+  dark: Escuro
+title: Configurações
+voices: Voz
+vrm:
+  fps:
+    title: Limite de taxa de quadros
+    description: Limitar a renderização do VRM na cena e na prévia do modelo. Limites mais baixos reduzem o uso da GPU sem alterar a velocidade da animação.
+    options:
+      unlimited: Ilimitado
+  change-model:
+    from-file: Carregar do Arquivo
+    from-file-select: Selecionar
+    from-url: Carregar da URL
+    from-url-confirm: Carregar
+    from-url-placeholder: Inserir URL do modelo VRM
+    title: Mudar Modelo
+  title: Configurações do VRM
+  scale-and-position:
+    model-info-title: Informações do Tamanho do Modelo
+    model-info-x: Largura (X)
+    model-info-y: Altura (Y)
+    model-info-z: Profundidade (Z)
+    tips: |-
+      Editar a posição inicial do modelo VRM.
+      Os eixos de coordenadas são visualizados.
+    scale: Escala
+    x: Deslocamento X
+    y: Deslocamento Y
+    z: Desvio Z
+    fov: FOV (graus)
+    rotation-y: Rotação (eixo Y)
+    camera-distance: Distância da Câmera
+    eye-tracking-mode:
+      title: Olhando para
+      options:
+        option:
+          camera: Câmera
+          mouse: Mouse
+          disabled: Desativado
+    position: Posição do Modelo
+    tips-title: Dicas!
+  switch-to-vrm:
+    title: Mudar para Avatar Live2D?
+    change-to-vrm: Clique aqui para mudar para a configuração do avatar Live2D
+  theme-color-from-model:
+    button-extract:
+      title: Extrair
+  skybox:
+    skybox-intensity: Intensidade do SkyBox
+    skybox-specular-mix: Mistura Especular
+  light:
+    directional-rotation-x: Rotação da Luz Direcional - X
+    directional-rotation-y: Rotação da Luz Direcional - Y
+    directional-color: Cor da Luz Direcional
+    directional-intensity: Intensidade da Luz Direcional
+    ambient-intensity: Intensidade da Luz Ambiente
+    ambient-color: Cor da Luz Ambiente
+    hemisphere-intensity: Intensidade da Luz Hemisférica
+    hemisphere-sky-color: Cor do Céu Hemisférico
+    hemisphere-ground-color: Cor do Chão Hemisférico
+  environment:
+    title: Ambiente
+    hemisphere: Hemisfério
+    skybox: SkyBox
+spine:
+  title: Configurações da Espinha
+  scale-and-position:
+    title: Escala e Posição
+    scale: Escala
+    x: X
+    y: Y
+  theme-color-from-model:
+    title: Extrair cores do modelo
+    button-extract:
+      title: Extrair
+  animation:
+    title: Animação
+    idle-animation: Animação de Repouso
+    mix-duration: Duração da Mistura (segundos)
+    speed: Velocidade da Animação
+  appearance:
+    title: Aparência
+  variant:
+    title: Variação
+    current-variant: Variação Ativa
+  skin:
+    title: Pele
+    current-skin: Pele Atual
+  rendering:
+    title: Renderização
+    max-fps: FPS Máximo
+    render-scale: Escala de Renderização
+  fps:
+    options:
+      unlimited: Ilimitado
+mmd:
+  title: Configurações MMD
+  scale-and-position:
+    title: Escala e Posição
+    scale: Escala
+    x: X
+    y: Y
+    rotation: Rotação
+    camera-fov: FOV da Câmera
+  theme-color-from-model:
+    title: Extrair cores do modelo
+    button-extract:
+      title: Extrair
+  physics:
+    title: Física e Rig
+    enabled: Habilitar física (cabelo, saia, acessórios)
+    ik: Habilitar IK (cinemática inversa)
+    grant: Habilitar propagação de osso
+    gravity: Força da gravidade
+  gaze:
+    title: Olhar
+    tracking: Olhando para
+    options:
+      cursor: Mouse
+      camera: Câmera
+      none: Desativado
+  animation:
+    title: Animação
+    idle-motion: Movimento ocioso
+    import-motion: Importar Movimento (.vmd)
+    play-once: Pré-visualizar Animação
+    remove: Remover movimento
+    description: Importe arquivos de movimento VMD, defina um como o ocioso em loop, ou toque qualquer um como um gesto único. Mapeie emoções para movimentos para reproduzir gestos ao lado das expressões faciais.
+  morphs:
+    title: Morfos
+    auto: (automático)
+    revert: Reverter para automático
+    no-morphs: Este modelo não expõe morfos.
+    description: O renderizador detecta automaticamente nomes de morfos japoneses padrão (あいうえお, まばたき). Substitua um slot aqui se o seu modelo usar nomes não padrão.
+  materials:
+    title: Materiais
+    no-materials: Este modelo não expõe materiais.
+    description: Ajuste a opacidade das partes individuais do modelo (rosto, cabelo, roupa, acessórios). Defina uma parte como 0 para ocultá-la.
+  light:
+    directional-x: Luz Direcional - X
+    directional-y: Luz Direcional - Y
+    directional-z: Luz Direcional - Z
+    directional-color: Cor da Luz Direcional
+    directional-intensity: Intensidade da Luz Direcional
+    ambient-intensity: Intensidade da Luz Ambiente
+    ambient-color: Cor da Luz Ambiente
+  render:
+    albedo-glow: Brilho de Albedo
+    scale: Escala de Renderização
+tachie:
+  title: Configurações Tachie
+  archive-description: Os modelos Tachie usam arquivos .tachie.zip contendo imagens nomeadas por emoção.
+  scale-and-position:
+    title: Escala e Posição
+    scale: Escala
+    x: X
+    y: Y
+  theme-color-from-model:
+    title: Extrair cores do modelo
+    button-extract:
+      title: Extrair
+  rendering:
+    title: Renderização
+    render-scale: Escala de Renderização
+    shadow: Sombra com cor do tema
+  audit-report:
+    status: 'Status: {status}'
+    critical-issues: Problemas críticos
+    warnings: Avisos
+    title: Relatório de Auditoria do Modelo Tachie
+    close: Fechar
+    cancel: Cancelar
+    confirm: Confirmar Importação
+    confirm-anyway: Importar Mesmo Assim
+    emotions: 'Emoções:'
+    canvas: 'Tela:'
+    unknown: Indisponível
+    detected: 'Detectado:'
+    none: Nenhum
+    ignored: 'Ignorado: {names}'
+websocket-secure-enabled:
+  title: Servir como WebSocket Seguro (WSS)
+  description: Use WSS para conexões móveis seguras. A AIRI cria um certificado autoassinado.
+wip:
+  title: Em Desenvolvimento
+  description: Este recurso está em desenvolvimento e ainda não está disponível publicamente. Verifique nas próximas atualizações por esta funcionalidade.
+streamer-mode:
+  title: Modo Streamer
+  description: Ocultar indicadores de microfone e login na janela do personagem.
+godot:
+  title: Palco Godot (Experimental)
+  view: Visualização Godot
+  no-model: Selecione um modelo VRM antes de ajustar os controles da visualização do palco Godot.
+  no-snapshot: O palco Godot não enviou sua visualização.
+  revision: Revisão {revision} · {reason}
+  camera:
+    x: Câmera X
+    y: Câmera Y
+    z: Câmera Z
+    yaw: Câmera Yaw
+    pitch: Câmera Pitch
+    fov: FOV da Câmera
+  switch-to: Mudar para Palco Godot (Experimental)
+  switch-back: Voltar ao Palco Integrado

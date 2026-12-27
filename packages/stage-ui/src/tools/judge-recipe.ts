@@ -4,6 +4,7 @@ import type { ExecutableTool, JSONSchema7 } from '@xsai/text'
 import type { RecipeManual } from './recipe-reference'
 
 import { calledRecipeOf, decisionOptions, judgeDecision } from '@proj-airi/core-agent'
+import { getPromptText } from '@proj-airi/stage-shared/prompts'
 import { tool } from '@xsai/text'
 import { isEqual } from 'es-toolkit'
 import { description, literal, maxLength, minLength, object, optional, picklist, pipe, safeParse, strictObject, string, summarize, union } from 'valibot'
@@ -40,8 +41,8 @@ export type JudgeResult
     | { status: 'invalid', reason: string }
 
 const judgeParameters = strictObject({
-  recipe: pipe(string(), minLength(1), maxLength(80), description('The id of the recipe whose question you judge, as its question gives it.')),
-  answer: pipe(string(), minLength(1), maxLength(20), description('The id of the answer that fits, as the question lists it. Always pick one.')),
+  recipe: pipe(string(), minLength(1), maxLength(80), description('O id da receita cuja pergunta você julga, como a pergunta fornece.')),
+  answer: pipe(string(), minLength(1), maxLength(20), description('O id da resposta que se encaixa, como a pergunta lista. Escolha sempre uma.')),
 })
 
 const judgeFollowSchema = union([
@@ -65,10 +66,10 @@ export function judgmentText(recipe: Recipe) {
   if (!question)
     return recipe.instructions.trim()
   return [
-    `Before you reply, judge this from the whole conversation: ${question.instructions.trim()}`,
-    'Answers:',
+    `Antes de responder, julgue isto pela conversa inteira: ${question.instructions.trim()}`,
+    'Respostas:',
     ...decisionOptions(question).map(option => `- ${option.id}: ${option.meaning.trim()}`),
-    `Call ${JUDGE_RECIPE_TOOL_NAME} with recipe "${recipe.id}" and the answer that fits. Pick one answer even when the conversation leaves doubt, because there is no unsure answer. Its result tells you what to do next. Do not mention the judgment.`,
+    `Chame ${JUDGE_RECIPE_TOOL_NAME} com a receita "${recipe.id}" e a resposta que se encaixa. Escolha uma resposta mesmo quando a conversa deixar dúvida, porque não existe resposta incerta. O resultado diz o que fazer depois. Não mencione o julgamento.`,
   ].join('\n')
 }
 
@@ -158,15 +159,15 @@ interface CreateJudgeRecipeToolOptions {
 export async function createJudgeRecipeTool(options: CreateJudgeRecipeToolOptions): Promise<ExecutableTool[]> {
   const parameters = await toJsonSchema(judgeParameters) as JSONSchema7
 
-  const REPLY_AS_USUAL = { next: 'Reply as usual.', follow: { kind: 'reply' } } as const
+  const REPLY_AS_USUAL = { next: getPromptText('tools.judge-recipe.reply-as-usual'), follow: { kind: 'reply' } } as const
 
   /** The next step of an answer of the call `callId`, for the character and for the chat. Only code chooses it. */
   async function nextStep(action: DecisionAction | undefined, callId: string): Promise<{ next: string, follow: JudgeFollow }> {
     switch (action?.kind) {
       case 'stay-quiet':
-        return { next: 'Do not reply to this message. End this turn with no text.', follow: { kind: 'stay-quiet' } }
+        return { next: getPromptText('tools.judge-recipe.stay-quiet'), follow: { kind: 'stay-quiet' } }
       case 'hint':
-        return { next: `Reply, and keep this in mind: ${action.text.trim()}`, follow: { kind: 'hint', text: action.text.trim() } }
+        return { next: getPromptText('tools.judge-recipe.hint', { hint: action.text.trim() }), follow: { kind: 'hint', text: action.text.trim() } }
       case 'recipe': {
         const target = options.recipes().find(recipe => recipe.id === action.recipeId)
         if (!target)
@@ -174,16 +175,16 @@ export async function createJudgeRecipeTool(options: CreateJudgeRecipeToolOption
         if (target.decision) {
           const asked = askedQuestionOf(target, target.decision)
           options.show(target.id, asked.decision, callId)
-          return { next: `Next, ${asked.text}`, follow: { kind: 'recipe', name: target.name, mode: 'decision' } }
+          return { next: `A seguir, ${asked.text}`, follow: { kind: 'recipe', name: target.name, mode: 'decision' } }
         }
         if (target.background) {
           const started = await options.start(target)
           return started.status !== 'refused'
-            ? { next: `"${target.name}" runs in the background, and its result reaches you later. Reply briefly, and do not do its task yourself.`, follow: { kind: 'recipe', name: target.name, mode: 'background' } }
+            ? { next: getPromptText('tools.judge-recipe.background', { name: target.name }), follow: { kind: 'recipe', name: target.name, mode: 'background' } }
             : REPLY_AS_USUAL
         }
         const manual = await options.load(target)
-        return { next: [`Follow the steps of "${target.name}":\n${manual.instructions}`, manual.reference].filter(Boolean).join('\n\n'), follow: { kind: 'recipe', name: target.name, mode: 'steps' } }
+        return { next: [`Siga os passos de "${target.name}":\n${manual.instructions}`, manual.reference].filter(Boolean).join('\n\n'), follow: { kind: 'recipe', name: target.name, mode: 'steps' } }
       }
       default:
         return REPLY_AS_USUAL
@@ -194,9 +195,9 @@ export async function createJudgeRecipeTool(options: CreateJudgeRecipeToolOption
     tool({
       name: JUDGE_RECIPE_TOOL_NAME,
       description: [
-        'Answer the question of a decision recipe that the owner started or that you loaded. Judge only from the conversation.',
-        'Give the id of the answer that fits. Always pick one answer: there is no unsure answer.',
-        `The result tells you what to do next. Decision recipes: ${options.current().map(recipe => `${recipe.name} (id ${recipe.id})`).join(', ')}.`,
+        'Responda à pergunta de uma receita de decisão que o dono iniciou ou que você carregou. Julgue apenas pela conversa.',
+        'Dê o id da resposta que se encaixa. Escolha sempre uma resposta: não existe resposta incerta.',
+        `O resultado diz o que fazer depois. Receitas de decisão: ${options.current().map(recipe => `${recipe.name} (id ${recipe.id})`).join(', ')}`,
       ].join('\n'),
       inputSchema: parameters,
       strict: true,
@@ -204,18 +205,18 @@ export async function createJudgeRecipeTool(options: CreateJudgeRecipeToolOption
         const callId = executeOptions?.callId ?? ''
         const parsed = safeParse(judgeParameters, rawInput)
         if (!parsed.success)
-          return JSON.stringify({ status: 'invalid', reason: `The input does not match the schema.\n${summarize(parsed.issues)}` } satisfies JudgeResult)
+          return JSON.stringify({ status: 'invalid', reason: `A entrada não corresponde ao esquema.\n${summarize(parsed.issues)}` } satisfies JudgeResult)
         const decisions = options.current()
         const recipe = calledRecipeOf(decisions, parsed.output.recipe)
         if (!recipe?.decision)
-          return JSON.stringify({ status: 'invalid', reason: `No decision recipe of this turn has that id, so the answer leads nowhere. Decision recipes: ${decisions.map(entry => `${entry.name} (id ${entry.id})`).join(', ') || 'none'}.` } satisfies JudgeResult)
+          return JSON.stringify({ status: 'invalid', reason: `Nenhuma receita de decisão deste turno tem esse id, então a resposta não leva a lugar nenhum. Receitas de decisão: ${decisions.map(entry => `${entry.name} (id ${entry.id})`).join(', ') || 'nenhuma'}.` } satisfies JudgeResult)
         // The answer belongs to the question that the model read. A question that it never read in this send, or one that
         // the owner changed since, goes back to it first, so an old answer never leads to a new action.
         const read = options.shown(recipe.id)
         if (!read || !isEqual(read, recipe.decision)) {
           const asked = askedQuestionOf(recipe, recipe.decision)
           options.show(recipe.id, asked.decision, callId)
-          return JSON.stringify({ status: 'reread', name: recipe.name, next: `Read the question of "${recipe.name}" as it is now, and answer it again: ${asked.text}` } satisfies JudgeResult)
+          return JSON.stringify({ status: 'reread', name: recipe.name, next: getPromptText('tools.judge-recipe.reread', { name: recipe.name, question: asked.text }) } satisfies JudgeResult)
         }
         const judged = judgeDecision(recipe.decision, parsed.output.answer)
         if (typeof judged === 'string')

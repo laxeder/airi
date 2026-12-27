@@ -4,6 +4,7 @@ import { createVoiceEndJudgeAgent } from '@proj-airi/agents/voice-end-judge'
 import { ATTR_DECIDER, ATTR_DECISION_LATENCY_MS, ATTR_DECISION_REASON, ATTR_DECISION_VERDICT, ATTR_GEN_AI_PROVIDER_NAME, ATTR_GEN_AI_REQUEST_MODEL, beginSpan, trackPath } from '@proj-airi/trace-kit'
 import { VoiceAttributes, VoiceIdKeys, VoiceNames, VoiceTracks } from '@proj-airi/trace-kit/voice'
 
+import { usePromptOverridesStore } from '../stores/prompts'
 import { activeVoiceInput, getTraceSink, runInTraceSpan } from './use-trace'
 import { useVoiceTextModel } from './voice-text-model'
 
@@ -19,6 +20,7 @@ import { useVoiceTextModel } from './voice-text-model'
  */
 export function useVoiceEndJudge() {
   const textModel = useVoiceTextModel()
+  const promptOverrides = usePromptOverridesStore()
 
   async function judge(transcript: string, context: ConversationContext, signal: AbortSignal) {
     const selection = textModel.select()
@@ -41,7 +43,7 @@ export function useVoiceEndJudge() {
       },
     })
     return runInTraceSpan(span, signal, async () => {
-      const agent = createVoiceEndJudgeAgent({ generateText: textModel.generateText(selection) })
+      const agent = createVoiceEndJudgeAgent({ generateText: textModel.generateText(selection), instructions: promptOverrides.resolve('agents.voice-end-judge') })
       const judgement = await agent.judge(transcript, context, signal)
       span.update({
         [ATTR_DECISION_VERDICT]: judgement,

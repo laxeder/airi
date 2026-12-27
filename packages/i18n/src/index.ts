@@ -1,4 +1,5 @@
 export const all = {
+  'pt-BR': 'Português (Brasil)',
   'en': 'English',
   'es': 'Español',
   'fr': 'Français',
@@ -12,6 +13,9 @@ export const all = {
 }
 
 export const localeRemap: Record<string, string> = {
+  'pt': 'pt-BR',
+  'pt-BR': 'pt-BR',
+  'pt-PT': 'pt-BR',
   'zh-CN': 'zh-Hans',
   'zh-TW': 'zh-Hant',
   'zh-HK': 'zh-Hant',
@@ -42,7 +46,7 @@ export const localeRemap: Record<string, string> = {
 export function resolveSupportedLocale(
   locale: string | null | undefined,
   supportedLocales: readonly string[],
-  fallbackLocale = 'en',
+  fallbackLocale = 'pt-BR',
 ): string {
   const normalizedLocale = localeRemap[locale ?? fallbackLocale] ?? locale ?? fallbackLocale
 

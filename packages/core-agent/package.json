@@ -54,6 +54,7 @@
     "@proj-airi/server-shared": "workspace:^",
     "@proj-airi/speech-transformer-chem": "workspace:^",
     "@proj-airi/speech-transformer-math": "workspace:^",
+    "@proj-airi/stage-shared": "workspace:^",
     "@proj-airi/stream-kit": "workspace:^",
     "@xsai-ext/providers": "catalog:",
     "@xsai/audio": "catalog:",

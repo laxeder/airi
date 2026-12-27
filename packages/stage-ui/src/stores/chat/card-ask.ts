@@ -5,6 +5,7 @@ import { readJsonReply } from '@proj-airi/agents'
 
 import { useTextGeneration } from '../../composables/text-generation'
 import { useCharacterRuntimeConfig } from '../character/runtime-config'
+import { usePromptOverridesStore } from '../prompts'
 import { composeSystemPrompt } from './prompt-recipe'
 
 /** What the card asks, and where the card is. */
@@ -48,6 +49,7 @@ export function answerOf(reply: string): unknown {
  */
 export function useCardAsk() {
   const runtimeConfig = useCharacterRuntimeConfig()
+  const promptOverrides = usePromptOverridesStore()
   const { generateText } = useTextGeneration()
 
   async function ask(request: CardAsk, signal?: AbortSignal): Promise<{ value: unknown } | { error: string }> {
@@ -58,18 +60,16 @@ export function useCardAsk() {
     if (!consciousness.provider || !consciousness.model)
       return { error: 'No chat model is configured.' }
     const steps = request.recipe.instructions.trim()
+    const stepsBlock = steps ? promptOverrides.resolve('chat.card-ask.steps', { steps }) : ''
     const system = [
-      composeSystemPrompt(resolved?.systemPrompt ?? ''),
+      composeSystemPrompt(resolved?.systemPrompt ?? '', promptOverrides.resolve),
       '',
-      `A card of your recipe "${request.recipe.name}" asks you something. Your reply goes back to the card, not to the chat.`,
-      steps ? `The steps of the recipe:\n${steps}` : '',
-      'Answer the request in one reply. When the request asks for JSON, write only the JSON.',
-      'When your JSON has a `line`, you say that line to the owner with your voice. Write it as one short sentence to say aloud.',
+      promptOverrides.resolve('chat.card-ask.system', { recipeName: request.recipe.name, stepsBlock }),
     ].join('\n')
     try {
       const reply = await generateText({ providerId: consciousness.provider, model: consciousness.model })({ turns: [
         { id: 'card-ask-instructions', type: 'system', authority: 'system', content: [{ type: 'text', text: system }] },
-        { id: 'card-ask-request', type: 'user', content: [{ type: 'text', text: `The card "${request.card}" shows:\n${request.text}\n\nIt asks you:\n${request.prompt}` }] },
+        { id: 'card-ask-request', type: 'user', content: [{ type: 'text', text: promptOverrides.resolve('chat.card-ask.user', { card: request.card, text: request.text, prompt: request.prompt }) }] },
       ] }, signal ?? new AbortController().signal)
       return { value: answerOf(reply) }
     }

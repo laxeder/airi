@@ -9,7 +9,7 @@ import {
 import { useSpeechStore } from '@proj-airi/stage-ui/stores/modules/speech'
 import { useProviderConfigStore } from '@proj-airi/stage-ui/stores/providers/config'
 import { useProviderStore } from '@proj-airi/stage-ui/stores/providers/provider'
-import { getDefaultKokoroModel } from '@proj-airi/stage-ui/workers/kokoro/constants'
+import { getDefaultKokoroModel, kokoroModelsToModelInfo } from '@proj-airi/stage-ui/workers/kokoro/constants'
 import { Callout, ComboboxSelect } from '@proj-airi/ui'
 import { cloneDeep } from 'es-toolkit'
 import { computed, onMounted, ref, watch } from 'vue'
@@ -60,13 +60,24 @@ const model = computed({
   },
   set(val: string) {
     const config = providerStore.getProviderConfig(providerId)
-    config.model = val
+    if (config)
+      config.model = val
+    void providerStore.patchProviderConfig(providerId, { model: val })
   },
 })
 
 // Model options for the dropdown
 const modelOptions = computed(() => {
-  return providerModels.value.map(m => ({
+  const fromStore = providerModels.value.map(m => ({
+    label: m.name,
+    value: m.id,
+  }))
+  if (fromStore.length > 0)
+    return fromStore
+
+  // Fallback: the model catalog is static for Kokoro, so the page still works
+  // even when the synchronized model-list store has not populated yet.
+  return kokoroModelsToModelInfo(hasWebGPU.value, t, fp16Supported.value).map(m => ({
     label: m.name,
     value: m.id,
   }))
@@ -113,14 +124,19 @@ onMounted(async () => {
   try {
     voicesLoading.value = true
 
+    await providersStore.initializeProvider(providerId)
+
     // Fetch available models first
     await providersStore.fetchModelsForProvider(providerId)
 
-    const config = providerStore.getProviderConfig(providerId)
+    let config = providerStore.getProviderConfig(providerId)
 
     // Persist the default model if none is saved yet so validation passes on first visit
-    if (!config.model) {
-      config.model = getDefaultKokoroModel(hasWebGPU.value)
+    if (config && !config.model) {
+      await providerStore.patchProviderConfig(providerId, {
+        model: getDefaultKokoroModel(hasWebGPU.value, fp16Supported.value),
+      })
+      config = providerStore.getProviderConfig(providerId)
     }
 
     // Clone nested reactive values before the synchronized action sends its arguments.
@@ -147,6 +163,7 @@ watch(model, async (newValue) => {
     try {
       voicesLoading.value = true
 
+      await providerStore.patchProviderConfig(providerId, { model: newValue })
       const config = providerStore.getProviderConfig(providerId)
       // Clone nested reactive values before the synchronized action sends its arguments.
       const configSnapshot = cloneDeep(config)

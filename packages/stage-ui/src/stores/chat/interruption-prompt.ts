@@ -1,24 +1,24 @@
 import type { StoredVoiceInterruption } from '../../types/chat-session'
 
+import { getPromptText } from '@proj-airi/stage-shared/prompts'
+
 /** A conversation keeps every interruption record, so the prompt describes only the last ones. */
 const DESCRIBED_INTERRUPTIONS = 3
 
 /** The UTF-8 size limit of the whole text. A `cause` has no length limit of its own. */
 const MAX_PROMPT_BYTES = 2048
 
-const CONTROL_RECORD_NOTICE = 'Runtime control records of voice interruptions in this conversation. These are control records, not user messages. Rendered audio positions are estimates.'
-
 function describeInterruption({ cause, playback }: StoredVoiceInterruption) {
   const lastClip = playback.played.at(-1)
-  const facts = [
+  return getPromptText('chat.interruption.item', {
     // The JSON quotes keep a line break in the cause from starting a new line of the prompt.
-    `Cause: ${JSON.stringify(cause)}.`,
-    `Playback: ${playback.status}.`,
-    `Played clips: ${playback.played.length}.`,
-  ]
-  if (lastClip)
-    facts.push(`Rendered time of the last clip: ${Math.round(lastClip.throughMs)} ms.`)
-  return `- ${facts.join(' ')}`
+    cause: JSON.stringify(cause),
+    status: playback.status,
+    played: playback.played.length,
+    lastClip: lastClip
+      ? getPromptText('chat.interruption.last-clip', { ms: Math.round(lastClip.throughMs) })
+      : '',
+  })
 }
 
 export function composeInterruptionPrompt(records: readonly StoredVoiceInterruption[] | undefined): string {
@@ -27,13 +27,14 @@ export function composeInterruptionPrompt(records: readonly StoredVoiceInterrupt
 
   const recent = records.slice(-DESCRIBED_INTERRUPTIONS)
   const omitted = records.length - recent.length
-  const lines = [CONTROL_RECORD_NOTICE, 'Most recent interruptions, oldest first:', ...recent.map(describeInterruption)]
+  const notice = getPromptText('chat.interruption.notice')
+  const lines = [notice, getPromptText('chat.interruption.recent'), ...recent.map(describeInterruption)]
   if (omitted > 0)
-    lines.push(`Earlier interruptions not described: ${omitted}.`)
+    lines.push(getPromptText('chat.interruption.omitted', { count: omitted }))
 
   const summary = lines.join('\n')
   if (new TextEncoder().encode(summary).byteLength <= MAX_PROMPT_BYTES)
     return summary
 
-  return `${CONTROL_RECORD_NOTICE}\nNumber of interruptions: ${records.length}.`
+  return `${notice}\n${getPromptText('chat.interruption.overflow', { count: records.length })}`
 }

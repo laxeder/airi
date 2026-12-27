@@ -6,6 +6,7 @@ import type { RecipeContentKey } from '../libs/recipe-content'
 import type { ApprovalRequest, ApprovalRow, ApprovalText } from './approval'
 
 import { bareCommandWordOf, calledRecipeOf, commandWordsOf, RECIPE_PERMISSION_KINDS, repeatedPermissionKinds } from '@proj-airi/core-agent'
+import { getPromptText } from '@proj-airi/stage-shared/prompts'
 import { tool } from '@xsai/text'
 import { array, boolean, description, maxLength, minLength, nullable, picklist, pipe, regex, safeParse, strictObject, string, summarize } from 'valibot'
 import { toJsonSchema } from 'xsschema'
@@ -160,17 +161,7 @@ const PROPOSE_RECIPE_DESCRIPTION = [
  * Only a run that offers the propose tool gets it.
  */
 export function composeRecipeProposalPrompt() {
-  return [
-    '',
-    '',
-    'When the owner asks you to look at a text, explain it, rewrite it, or use it only this time, do that, and propose no recipe.',
-    '',
-    `When the owner wants something to play or work with now whose state changes while it is used, such as a game, a score, a timer, or a shape to drag and try, use the card of a recipe that fits. When no recipe of yours fits, propose a recipe with cards through ${PROPOSE_RECIPE_TOOL_NAME}. Its card shows in the chat at once. Do not keep that state in text, and do not build a page or run a command for it.`,
-    '',
-    `When the owner wants you to keep an ability or a way of working for later, and no recipe of yours does it, propose a recipe through ${PROPOSE_RECIPE_TOOL_NAME}. The owner can ask in any words, such as add, install, or learn. The request can be a few words or a long text. A prompt written for another assistant or app is for you too: judge it by what the owner wants to do with it. Only a request to change that app is for that app. Recipes are the only place where you keep abilities. Do not save them as files or install them with commands.`,
-    '',
-    'Something that the owner uses again, or that acts at a later time, is such an ability, for example a template, a persona, a game, a log, or a reminder. Propose such an ability as a recipe, and do not answer it once in the chat with a template, a copy of the text, or a promise. When a part of it cannot work here, say which part, and propose the rest.',
-  ].join('\n')
+  return getPromptText('tools.propose-recipe', { toolName: PROPOSE_RECIPE_TOOL_NAME })
 }
 
 // Strict function calling needs every property in `required`. A value that does not apply is null.

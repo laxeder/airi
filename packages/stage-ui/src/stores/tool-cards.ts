@@ -21,6 +21,7 @@ import { MCP_CALL_TOOL_NAME } from '../tools/mcp'
 import { createSearchIconsTool } from '../tools/search-icons'
 import { useLlmToolsStore } from './ai/chat-llm/tools'
 import { useCharacterRuntimeConfig } from './character/runtime-config'
+import { usePromptOverridesStore } from './prompts'
 
 // The settings that this module reads and writes.
 defineProfileSetting('tool-cards', 'enabled', { syncGroup: 'preferences' })
@@ -209,6 +210,7 @@ export function readToolCardCall(toolName: string, args: string, result: unknown
  * and writes the cards to localStorage. Other windows read the stored cards once, then receive each change as a state snapshot.
  */
 const useToolCardsStateStore = defineStore('tool-cards-state', () => {
+  const promptOverrides = usePromptOverridesStore()
   const cards = ref<SavedToolCard[]>(readStoredCards())
   // Which tools get a card now, and which failed. Every window shows them on the calls of those tools, so they are
   // shared state, and only the leader changes them.
@@ -239,9 +241,10 @@ const useToolCardsStateStore = defineStore('tool-cards-state', () => {
       validate: program => problemsOfProgram(program, { key: request.tool, data: request.data }),
       // The model searches the icons that it names, so a card never guesses one.
       tools: await createSearchIconsTool(),
+      instructions: promptOverrides.resolve('agents.tool-card'),
     })
     return agent.make({
-      catalogPrompt: ['You write a card in openui-lang, a declarative UI language, as the program of an app card.', '', cardLanguagePrompt('tool')].join('\n'),
+      catalogPrompt: ['Você escreve uma carta em openui-lang, uma linguagem de interface declarativa, como o programa de uma carta de aplicativo.', '', cardLanguagePrompt('tool')].join('\n'),
       key: request.tool,
       description,
       args: request.args,

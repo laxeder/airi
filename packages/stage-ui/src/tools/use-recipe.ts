@@ -28,8 +28,8 @@ export type UseRecipeResult
 export type StartRecipe = (recipe: Recipe, task: string) => Promise<{ status: 'started' | 'running' } | { status: 'refused', reason: string }>
 
 const useRecipeParameters = strictObject({
-  recipe: pipe(string(), minLength(1), maxLength(80), description('The id of the recipe, as the recipe list gives it.')),
-  task: pipe(string(), maxLength(1000), description('For a background recipe: what it should do now, in one or two sentences, with the facts it needs from this conversation. Empty otherwise.')),
+  recipe: pipe(string(), minLength(1), maxLength(80), description('O id da receita, como a lista de receitas fornece.')),
+  task: pipe(string(), maxLength(1000), description('Para uma receita em segundo plano: o que ela deve fazer agora, em uma ou duas frases, com os fatos necessários desta conversa. Vazio caso contrário.')),
 })
 
 const useRecipeResultSchema = union([
@@ -66,19 +66,19 @@ export function readRecipeUse(args: string, result: unknown): { recipe: string, 
 export function describeRecipesForRun(startable: readonly Recipe[], recipes: readonly Recipe[]) {
   const pending = recipes.filter(recipe => !recipe.approved)
   const lines = [
-    `When one of your recipes fits, call ${USE_RECIPE_TOOL_NAME} with its id. The call returns its manual. Follow it in this reply and in later replies while it fits.`,
-    'A message that asks to make or change a recipe, or only talks about one, is not a use of it.',
-    'A background recipe runs a task in its own space instead. Give it a short task, reply briefly, and never do its task yourself. Its result reaches you when it finishes.',
+    `Quando uma das suas receitas se encaixar, chame ${USE_RECIPE_TOOL_NAME} com o id dela. A chamada retorna o manual. Siga-o nesta resposta e nas próximas enquanto fizer sentido.`,
+    'Uma mensagem que pede para criar ou mudar uma receita, ou só fala sobre uma, não é um uso dela.',
+    'Uma receita em segundo plano executa uma tarefa em seu próprio espaço. Dê a ela uma tarefa curta, responda brevemente e nunca faça a tarefa dela você mesmo. O resultado chega quando ela terminar.',
     ...startable.some(recipe => recipe.decision)
-      ? [`A judgment recipe is one question that you answer before you reply. Its call returns the question and the answers, and you answer it with ${JUDGE_RECIPE_TOOL_NAME}.`]
+      ? [`Uma receita de julgamento é uma pergunta que você responde antes de responder. A chamada retorna a pergunta e as respostas, e você responde com ${JUDGE_RECIPE_TOOL_NAME}.`]
       : [],
-    'Never say that you used a recipe without the call. This list is the current state. It overrides earlier messages about approval.',
+    'Nunca diga que usou uma receita sem a chamada. Esta lista é o estado atual. Ela substitui mensagens anteriores sobre aprovação.',
   ]
   lines.push(startable.length
-    ? `Recipes you can use, enabled and approved by the owner:\n${startable.map(recipe => `- ${recipe.name} (id ${recipe.id})${recipe.background ? ' (background)' : recipe.decision ? ' (judgment)' : ''}: ${recipe.description}`).join('\n')}`
-    : 'You have no recipes to use now.')
+    ? `Receitas que você pode usar, habilitadas e aprovadas pelo dono:\n${startable.map(recipe => `- ${recipe.name} (id ${recipe.id})${recipe.background ? ' (segundo plano)' : recipe.decision ? ' (julgamento)' : ''}: ${recipe.description}`).join('\n')}`
+    : 'Você não tem receitas para usar agora.')
   if (pending.length)
-    lines.push(`Proposals that wait for the owner's approval, so you cannot start them yet: ${pending.map(recipe => recipe.name).join(', ')}.`)
+    lines.push(`Propostas que aguardam aprovação do dono, então você ainda não pode iniciá-las: ${pending.map(recipe => recipe.name).join(', ')}.`)
   return lines.join('\n')
 }
 
@@ -157,7 +157,7 @@ export async function createUseRecipeTool(options: CreateUseRecipeToolOptions): 
         if (started.status === 'refused')
           result = { status: 'refused', name: resolved.name, usable: [], reason: started.reason }
         else if (started.status === 'running')
-          result = { status: 'refused', name: resolved.name, usable: [], reason: 'It already runs for this message. Its result comes back as a notice.' }
+          result = { status: 'refused', name: resolved.name, usable: [], reason: 'Ela já está rodando para esta mensagem. O resultado volta como um aviso.' }
         return JSON.stringify(result)
       },
     }),

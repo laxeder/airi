@@ -4,6 +4,7 @@ import { defineInvoke, defineInvokeEventa } from '@moeru/eventa'
 import { createContext } from '@moeru/eventa/adapters/electron/renderer'
 import { chatMessagesToTurns, streamFrom } from '@proj-airi/core-agent'
 import { artistryGenerateHeadless } from '@proj-airi/stage-shared'
+import { getPromptText } from '@proj-airi/stage-shared/prompts'
 import { cloneDeep } from 'es-toolkit'
 import { defineStore } from 'pinia'
 import { ref, toRaw } from 'vue'
@@ -89,56 +90,20 @@ export const useAutonomousArtistryStore = defineStore('artistry-autonomous', () 
       }
 
       // 1. Compose the "Director" prompt based on target
-      const systemPrompt = target === 'assistant'
-        ? `You are the Cinematic Director for AIRI. 
-Your job is to analyze the character's response and reaction to the user, and decide if it warrants a visual manifestation (a generative image).
-Manifestation is warranted for:
-- Descriptions of beautiful scenery or environment changes in the response
-- Expressive emotional reactions or body language from the character
-- Direct mentions of food, items, or gifts in the narrative
-- Narrative actions that would look stunning as a manga/anime scene
-- Changes in the character's clothing or appearance
-
-Character Personality: ${targetCard.personality}
-
-Output EXACTLY this JSON format and nothing else:
-{
-  "reasoning": "Quick explanation of why this reaction warrants/doesn't warrant a visual",
-  "intensity": 0-100,
-  "prompt": "Highly detailed, illustrative prompt for the image generator capturing the character's reaction and scene. Use Mori's style (masterpiece, high quality, manga style, intricate details)",
-  "title": "Short descriptive title for the scene"
-}`
-        : `You are the Cinematic Director for AIRI. 
-Your job is to analyze the user's input and decide if it warrants a visual manifestation (a generative image).
-Manifestation is warranted for:
-- Descriptions of beautiful scenery or environment changes
-- Direct mentions of food, items, or gifts
-- Narrative actions that would look stunning as a manga/anime scene
-- Changes in the character's clothing or appearance
-
-Character Personality: ${targetCard.personality}
-
-Output EXACTLY this JSON format and nothing else:
-{
-  "reasoning": "Quick explanation of why this warrants/doesn't warrant a visual",
-  "intensity": 0-100,
-  "prompt": "Highly detailed, illustrative prompt for the image generator. Use Mori's style (masterpiece, high quality, manga style, intricate details)",
-  "title": "Short descriptive title for the scene"
-}`
+      const systemPrompt = getPromptText(
+        target === 'assistant' ? 'artistry.director.system-assistant' : 'artistry.director.system-user',
+        { personality: targetCard.personality },
+      )
 
       // 2. Rollup history and text into a single prompt to help the LLM "see" the full context
       const recentHistory = history.slice(-3)
-      const historyText = recentHistory.map(m => `[${m.role === 'assistant' ? 'Companion' : 'User'}]: ${m.content}`).join('\n\n')
+      const historyText = recentHistory.map(m => `[${m.role === 'assistant' ? 'Companheiro' : 'Usuário'}]: ${m.content}`).join('\n\n')
 
-      const analysisPrompt = `Consider the recent history between the user and the character for context and inspiration, then analyze the latest ${target === 'assistant' ? 'response from the companion' : 'input from the user'} to decide if a visual manifestation is needed.
-
---- 
-CONTEXT HISTORY:
-${historyText || '(No previous history)'}
-
----
-LATEST ${target === 'assistant' ? 'COMPANION RESPONSE' : 'USER INPUT'}:
-"${inputText}"`
+      const analysisPrompt = getPromptText('artistry.director.analysis', {
+        history: historyText || '(Sem histórico anterior)',
+        latestLabel: getPromptText(target === 'assistant' ? 'artistry.director.latest-assistant' : 'artistry.director.latest-user'),
+        inputText,
+      })
 
       const messages: Message[] = [
         { role: 'system', content: systemPrompt },

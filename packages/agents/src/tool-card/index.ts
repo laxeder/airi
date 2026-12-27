@@ -9,17 +9,17 @@ import type { GenerateText } from '../generate-text'
  * A card only shows one stored result, and the app saves it to show later results of the same tool.
  */
 export const TOOL_CARD_INSTRUCTIONS = [
-  'You design a card that shows the result of one tool call in a chat app.',
-  'The app saves the card and shows with it every later result of the same tool that has the same top-level fields, so the card must work for other results of this shape.',
-  'Results of the tool with other top-level fields get their own cards.',
-  'You cannot call the tool of the card. The user message gives the result of one call as a sample. A result can be an object, a list, or text.',
-  'Read the result with exactly one Query, for example `data = Query("tool_name", {}, {items: []})`. The app answers that Query with the result of each call.',
-  'Read every value from the Query. Never copy values of the sample into the program.',
-  'Do not use Mutation, forms, or $variables.',
-  'Show first what a person wants to know. Leave out ids, hashes, and internal fields unless they matter to a person.',
-  'Write every label and the name in the language that the user message names.',
-  'Reply with a line `Name: ` and a name of at most four words for this kind of result, for example `Pending approval` or `Timed out`. The name tells this kind apart from the other kinds of results of the tool.',
-  'Then write one sentence that says what the card shows, then the program in one ```openui-lang fence.',
+  'Você projeta uma carta que mostra o resultado de uma chamada de ferramenta em um aplicativo de chat.',
+  'O aplicativo salva a carta e mostra com ela todo resultado posterior da mesma ferramenta que tenha os mesmos campos de nível superior, então a carta precisa funcionar para outros resultados dessa forma.',
+  'Resultados da ferramenta com outros campos de nível superior ganham suas próprias cartas.',
+  'Você não pode chamar a ferramenta da carta. A mensagem do usuário dá o resultado de uma chamada como amostra. Um resultado pode ser um objeto, uma lista ou texto.',
+  'Leia o resultado com exatamente uma Query, por exemplo `data = Query("tool_name", {}, {items: []})`. O aplicativo responde essa Query com o resultado de cada chamada.',
+  'Leia todo valor da Query. Nunca copie valores da amostra para o programa.',
+  'Não use Mutation, formulários ou $variables.',
+  'Mostre primeiro o que uma pessoa quer saber. Deixe de fora ids, hashes e campos internos, a menos que importem para uma pessoa.',
+  'Escreva todo rótulo e o nome no idioma que a mensagem do usuário nomear.',
+  'Responda com uma linha `Name: ` e um nome de no máximo quatro palavras para esse tipo de resultado, por exemplo `Pending approval` ou `Timed out`. O nome distingue esse tipo dos outros tipos de resultado da ferramenta.',
+  'Depois escreva uma frase que diga o que a carta mostra e então o programa em uma cerca ```openui-lang.',
 ].join('\n')
 
 /** One call of a tool, as the model sees it. */
@@ -88,10 +88,10 @@ function describeCall(request: ToolCardRequest) {
 }
 
 /** Builds the request that makes one card. */
-export function createToolCardConversation(request: ToolCardRequest): Conversation {
+export function createToolCardConversation(request: ToolCardRequest, instructions = TOOL_CARD_INSTRUCTIONS): Conversation {
   return { turns: [
     { id: 'tool-card-catalog', type: 'system', authority: 'system', content: [{ type: 'text', text: request.catalogPrompt }] },
-    { id: 'tool-card-instructions', type: 'system', authority: 'system', content: [{ type: 'text', text: TOOL_CARD_INSTRUCTIONS }] },
+    { id: 'tool-card-instructions', type: 'system', authority: 'system', content: [{ type: 'text', text: instructions }] },
     { id: 'tool-card-call', type: 'user', content: [{ type: 'text', text: describeCall(request) }] },
   ] }
 }
@@ -99,6 +99,8 @@ export function createToolCardConversation(request: ToolCardRequest): Conversati
 export interface ToolCardAgentOptions {
   /** Sends the request to the selected chat model. */
   generateText: GenerateText
+  /** Owner-editable instructions from the host prompt catalog. */
+  instructions?: string
   /**
    * Checks a program with the app's catalog and the result. Returns the problems, empty when the program renders as written.
    * The model reads each problem in the fix round, so a problem names the statement and the fix.
@@ -121,7 +123,7 @@ export function createToolCardAgent(options: ToolCardAgentOptions) {
   }
 
   async function make(request: ToolCardRequest, signal: AbortSignal): Promise<ToolCard> {
-    const conversation = createToolCardConversation(request)
+    const conversation = createToolCardConversation(request, options.instructions)
     const reply = await options.generateText(conversation, signal, options.tools)
     const card = readToolCardReply(reply)
     const problems = await problemsOf(card)

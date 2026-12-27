@@ -13,7 +13,7 @@ import { i18nGetLocale, i18nSetLocale } from '../../../../shared/eventa'
 
 export async function createI18nService(params: { context: ReturnType<typeof createContext>['context'], window: BrowserWindow, i18n: I18n }) {
   const { config } = await injeca.resolve({ config: 'configs:app' } as { config: ProvidedBy<Config<typeof globalAppConfigSchema>> })
-  params.i18n.locale(config.get()?.language || 'en')
+  params.i18n.locale(config.get()?.language || 'pt-BR')
 
   defineInvokeHandler(params.context, i18nSetLocale, (locale) => {
     const current = config.get()

@@ -7,11 +7,11 @@ describe('chat prompt recipe', () => {
   it('adds the AIRI chat math syntax before the identity', () => {
     const content = composeSystemPrompt('You are AIRI.')
 
-    expect(content).toContain('Use $$...$$ for inline math.')
-    expect(content).toContain('Use a separate multiline $$ block for each display equation.')
-    expect(content).toContain('Use a latex fence for a list of independent one-line equations.')
-    expect(content).toContain('Use a math fence for one multiline equation or LaTeX environment.')
-    expect(content).toContain('Do not use single dollar signs as math delimiters.')
+    expect(content).toContain('Use $$...$$ para matemática inline.')
+    expect(content).toContain('Use um bloco $$ multilinha separado para cada equação de exibição.')
+    expect(content).toContain('Use uma cerca latex para uma lista de equações independentes de uma linha.')
+    expect(content).toContain('Use uma cerca math para uma equação multilinha ou ambiente LaTeX.')
+    expect(content).toContain('Não use cifrões simples como delimitadores de matemática.')
     expect(content).not.toContain('eg: $ x^3 $')
     expect(content.endsWith('You are AIRI.')).toBe(true)
   })
@@ -19,9 +19,9 @@ describe('chat prompt recipe', () => {
   it('describes a task recipe space', () => {
     const recipe = { id: 'user:look', name: 'Look', description: '', instructions: 'Read the screen slot.', keywords: [], source: 'user' as const, enabled: true, approved: true }
 
-    expect(composeRecipeSpacePrompt(recipe)).toContain('Your reply is the recipe\'s result')
+    expect(composeRecipeSpacePrompt(recipe)).toContain('Sua resposta é o resultado da receita')
     expect(composeRecipeSpacePrompt(recipe)).not.toContain('Read the screen slot.')
     expect(composeRecipeSpacePrompt({ ...recipe, description: 'Checks on the owner late at night.' }))
-      .toContain('Purpose: Checks on the owner late at night.')
+      .toContain('Propósito: Checks on the owner late at night.')
   })
 })

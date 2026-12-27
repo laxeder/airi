@@ -4,6 +4,7 @@ import type { InferIssue } from 'valibot'
 import type { MemoryEntry, MemoryWrite } from '../types/memory'
 import type { ApprovalRequest, ApprovalText } from './approval'
 
+import { getPromptText } from '@proj-airi/stage-shared/prompts'
 import { tool } from '@xsai/text'
 import { array, description, maxLength, minLength, nullable, picklist, pipe, regex, safeParse, strictObject, string } from 'valibot'
 import { toJsonSchema } from 'xsschema'
@@ -17,9 +18,9 @@ export const FORGET_MEMORY_TOOL_NAME = 'builtIn_forgetMemory'
 export const SHARE_MEMORY_TOOL_NAME = 'builtIn_shareMemory'
 export const CHANGE_GENERAL_MEMORY_TOOL_NAME = 'builtIn_changeGeneralMemory'
 
-const idSchema = pipe(string(), minLength(1), description('The entry id, as the memory index shows it.'))
+const idSchema = pipe(string(), minLength(1), description('O id da entrada, como o índice de memória mostra.'))
 const readParameters = strictObject({
-  ids: pipe(array(idSchema), minLength(1), description('Every entry that the reply needs, so one call reads them all.')),
+  ids: pipe(array(idSchema), minLength(1), description('Todas as entradas que a resposta precisa, para uma chamada ler todas.')),
 })
 /** Forgetting an entry takes only its id. */
 const forgetParameters = strictObject({ id: idSchema })
@@ -30,49 +31,49 @@ const BODY_LIMIT = 2000
 
 // Strict function calling needs every property in `required`, in nested objects too, so a new entry gives a null id.
 const entrySchema = strictObject({
-  id: pipe(nullable(string()), description('The id of the entry to change, as the memory index shows it. Null for a new entry.')),
-  description: pipe(string(), minLength(1), maxLength(DESCRIPTION_LIMIT), regex(/\S/), description('One line for the index. When the fact fits in one line, write the fact itself. Otherwise write when the fact matters.')),
-  body: pipe(string(), minLength(1), maxLength(BODY_LIMIT), regex(/\S/), description('The fact itself, with what makes it true or when it was said.')),
+  id: pipe(nullable(string()), description('O id da entrada a mudar, como o índice de memória mostra. Null para uma entrada nova.')),
+  description: pipe(string(), minLength(1), maxLength(DESCRIPTION_LIMIT), regex(/\S/), description('Uma linha para o índice. Quando o fato couber em uma linha, escreva o próprio fato. Caso contrário, escreva quando o fato importa.')),
+  body: pipe(string(), minLength(1), maxLength(BODY_LIMIT), regex(/\S/), description('O próprio fato, com o que o torna verdadeiro ou quando foi dito.')),
 })
 const writeParameters = strictObject({
-  entries: pipe(array(entrySchema), minLength(1), description('Every fact to save in this turn, one entry per fact.')),
+  entries: pipe(array(entrySchema), minLength(1), description('Todo fato a salvar neste turno, uma entrada por fato.')),
 })
 
 function writeProblem(issue: InferIssue<typeof writeParameters>) {
   if (issue.path && issue.path[0].key !== 'entries')
-    return 'Remove unexpected top-level fields.'
+    return 'Remova campos de nível superior inesperados.'
 
   const index = issue.path?.[1]?.key
   if (typeof index !== 'number')
-    return 'Give an entries array with at least one memory.'
+    return 'Forneça um array entries com pelo menos uma memória.'
 
-  const entry = `Entry ${index + 1}`
+  const entry = `Entrada ${index + 1}`
   const field = issue.path?.[2]?.key
   if (field === 'id')
-    return `${entry} needs an id to update a memory or null to add one.`
+    return `${entry} precisa de um id para atualizar uma memória ou null para adicionar uma.`
   if (field === 'description' || field === 'body') {
     if (issue.type === 'max_length')
-      return `${entry} exceeds the ${field} limit of ${issue.requirement} characters.`
-    return `${entry} needs a nonblank ${field}.`
+      return `${entry} excede o limite de ${issue.requirement} caracteres de ${field}.`
+    return `${entry} precisa de um ${field} não vazio.`
   }
-  return `${entry} must contain only id, description, and body.`
+  return `${entry} deve conter apenas id, description e body.`
 }
 
 /** Sharing takes the ids of the character's own entries, all of them in one call, so the owner decides once. */
 const shareParameters = strictObject({
-  ids: pipe(array(idSchema), minLength(1), description('Every one of your own entries to share in this turn, in one call.')),
+  ids: pipe(array(idSchema), minLength(1), description('Todas as suas próprias entradas a compartilhar neste turno, em uma chamada.')),
 })
 
 /** One change of general entries that the owner can allow. Strict function calling needs nulls for unused fields. */
 const generalChangeSchema = strictObject({
-  action: pipe(picklist(['rewrite', 'merge', 'forget']), description('rewrite: one entry gets new text. merge: several entries become one. forget: the entries go.')),
-  ids: pipe(array(idSchema), minLength(1), description('The general entries that the change replaces or removes: one to rewrite, two or more to merge.')),
-  description: pipe(nullable(pipe(string(), maxLength(DESCRIPTION_LIMIT))), description('The index line of the new entry. Null to forget.')),
-  body: pipe(nullable(pipe(string(), maxLength(BODY_LIMIT))), description('The new fact. Null to forget.')),
+  action: pipe(picklist(['rewrite', 'merge', 'forget']), description('rewrite: uma entrada recebe texto novo. merge: várias entradas viram uma. forget: as entradas somem.')),
+  ids: pipe(array(idSchema), minLength(1), description('As entradas gerais que a mudança substitui ou remove: uma para rewrite, duas ou mais para merge.')),
+  description: pipe(nullable(pipe(string(), maxLength(DESCRIPTION_LIMIT))), description('A linha de índice da nova entrada. Null para forget.')),
+  body: pipe(nullable(pipe(string(), maxLength(BODY_LIMIT))), description('O novo fato. Null para forget.')),
 })
 
 const changeGeneralParameters = strictObject({
-  changes: pipe(array(generalChangeSchema), minLength(1), description('Every change in one request, so the owner decides once.')),
+  changes: pipe(array(generalChangeSchema), minLength(1), description('Toda mudança em um pedido, para o dono decidir uma vez.')),
 })
 
 /**
@@ -80,20 +81,23 @@ const changeGeneralParameters = strictObject({
  * The index changes only when an entry changes, so it stays in the cacheable prefix.
  */
 export function composeMemoryPrompt(index: string, options: { approvals?: boolean, recipes?: boolean } = {}) {
-  return [
-    '',
-    '',
-    'Long-term memory. You keep it yourself. Each index line gives the id of one remembered fact, and states the fact or when it matters.',
-    `Read entries with ${READ_MEMORY_TOOL_NAME} when they matter for your reply. An index line that already states the fact needs no read.`,
-    `Save with ${WRITE_MEMORY_TOOL_NAME} only when someone asks you to remember something, or states a lasting fact. Most turns save nothing.`,
-    'One fact per entry. To update an entry, write it with its id instead of adding a near copy. Never save what a recipe already holds, your own rules, codes, passwords, or secrets.',
-    ...(options.recipes ? [`A rule for how you act later, such as "when I say X, do Y", is a recipe and no memory. Propose it with ${PROPOSE_RECIPE_TOOL_NAME}.`] : []),
-    `Forget an entry by its id with ${FORGET_MEMORY_TOOL_NAME} when it turns out wrong or someone asks.`,
-    options.approvals
-      ? `General entries belong to the owner. To rewrite, merge, or forget them, ask with ${CHANGE_GENERAL_MEMORY_TOOL_NAME}. To make your own entries general, so every character knows them, ask with ${SHARE_MEMORY_TOOL_NAME}. Put every entry of a request in one call, because each call shows one card to the owner and waits. Nothing changes until the owner approves, and the result tells you the decision.`
-      : 'General entries belong to the owner, so you cannot change or forget them.',
-    index ? `Memory index:\n${index}` : 'The memory index is empty.',
-  ].join('\n')
+  const recipesRule = options.recipes
+    ? getPromptText('tools.memory-recipes-rule', { proposeTool: PROPOSE_RECIPE_TOOL_NAME })
+    : ''
+  const approvalsRule = options.approvals
+    ? getPromptText('tools.memory-approvals-rule', { changeGeneralTool: CHANGE_GENERAL_MEMORY_TOOL_NAME, shareTool: SHARE_MEMORY_TOOL_NAME })
+    : getPromptText('tools.memory-no-approvals-rule')
+  const indexBlock = index
+    ? getPromptText('tools.memory-index', { index })
+    : getPromptText('tools.memory-empty-index')
+  return getPromptText('tools.memory', {
+    readTool: READ_MEMORY_TOOL_NAME,
+    writeTool: WRITE_MEMORY_TOOL_NAME,
+    forgetTool: FORGET_MEMORY_TOOL_NAME,
+    recipesRule,
+    approvalsRule,
+    indexBlock,
+  })
 }
 
 /** What the memory tools change. The caller binds them to the run's character card. */
@@ -108,44 +112,44 @@ export async function createMemoryTools(options: CreateMemoryToolsOptions): Prom
   return [
     tool({
       name: READ_MEMORY_TOOL_NAME,
-      description: 'Read long-term memory entries by their index ids.',
+      description: 'Lê entradas de memória de longo prazo pelos ids do índice.',
       inputSchema: await toJsonSchema(readParameters) as JSONSchema7,
       strict: true,
       execute: async (rawInput) => {
         const parsed = safeParse(readParameters, rawInput)
         if (!parsed.success)
-          return 'Give at least one entry id from the memory index.'
+          return 'Dê pelo menos um id de entrada do índice de memória.'
         return parsed.output.ids.map((id) => {
           const entry = options.read(id)
-          return entry ? `${entry.id} (${entry.persona ? 'yours' : 'general'}): ${entry.body}` : `No memory entry with id "${id}".`
+          return entry ? `${entry.id} (${entry.persona ? 'sua' : 'geral'}): ${entry.body}` : `Nenhuma entrada de memória com id "${id}".`
         }).join('\n')
       },
     }),
     tool({
       name: WRITE_MEMORY_TOOL_NAME,
-      description: 'Save or update lasting facts in long-term memory, one entry per fact.',
+      description: 'Salva ou atualiza fatos duradouros na memória de longo prazo, uma entrada por fato.',
       inputSchema: await toJsonSchema(writeParameters) as JSONSchema7,
       strict: true,
       execute: async (rawInput) => {
         const parsed = safeParse(writeParameters, rawInput, { abortEarly: true })
         if (!parsed.success)
-          return `No memories saved. ${writeProblem(parsed.issues[0])}`
+          return `Nenhuma memória salva. ${writeProblem(parsed.issues[0])}`
         const lines: string[] = []
         for (const input of parsed.output.entries) {
           const entry = await options.write({ id: input.id ?? undefined, description: input.description, body: input.body })
-          lines.push(entry ? `Saved memory "${entry.id}".` : 'Memory not saved: it needs a body.')
+          lines.push(entry ? `Memória "${entry.id}" salva.` : 'Memória não salva: ela precisa de um corpo.')
         }
         return lines.join('\n')
       },
     }),
     tool({
       name: FORGET_MEMORY_TOOL_NAME,
-      description: 'Forget one long-term memory entry.',
+      description: 'Esquece uma entrada de memória de longo prazo.',
       inputSchema: await toJsonSchema(forgetParameters) as JSONSchema7,
       strict: true,
       execute: async (rawInput) => {
         const parsed = safeParse(forgetParameters, rawInput)
-        return parsed.success && await options.forget(parsed.output.id) ? `Forgot memory "${parsed.output.id}".` : 'No memory entry with that id.'
+        return parsed.success && await options.forget(parsed.output.id) ? `Memória "${parsed.output.id}" esquecida.` : 'Nenhuma entrada de memória com esse id.'
       },
     }),
   ]
@@ -168,15 +172,15 @@ function problemsOfChange(change: { action: 'rewrite' | 'merge' | 'forget', ids:
   const problems = change.ids.flatMap((id) => {
     const entry = read(id)
     if (!entry)
-      return [`No memory entry with id "${id}".`]
-    return entry.persona ? [`"${id}" is your own entry. Change it with ${WRITE_MEMORY_TOOL_NAME} or ${FORGET_MEMORY_TOOL_NAME}.`] : []
+      return [`Nenhuma entrada de memória com id "${id}".`]
+    return entry.persona ? [`"${id}" é sua própria entrada. Mude-a com ${WRITE_MEMORY_TOOL_NAME} ou ${FORGET_MEMORY_TOOL_NAME}.`] : []
   })
   if (change.action === 'rewrite' && change.ids.length !== 1)
-    problems.push('A rewrite changes exactly one entry.')
+    problems.push('Um rewrite muda exatamente uma entrada.')
   if (change.action === 'merge' && change.ids.length < 2)
-    problems.push('A merge needs two or more entries.')
+    problems.push('Um merge precisa de duas ou mais entradas.')
   if (change.action !== 'forget' && (!change.description?.trim() || !change.body?.trim()))
-    problems.push(`A ${change.action} needs a description and a body.`)
+    problems.push(`Um ${change.action} precisa de descrição e corpo.`)
   return problems
 }
 
@@ -252,7 +256,7 @@ export async function createMemoryApprovalTools(options: CreateMemoryApprovalToo
   return [
     tool({
       name: SHARE_MEMORY_TOOL_NAME,
-      description: 'Ask the owner to make your own memory entries general, so every character knows them. Put every entry to share in one call: the owner sees one card. The call waits for the owner.',
+      description: 'Pede ao dono para tornar suas próprias entradas de memória gerais, para todo personagem conhecê-las. Coloque todas as entradas a compartilhar em uma chamada: o dono vê uma carta. A chamada espera pelo dono.',
       inputSchema: await toJsonSchema(shareParameters) as JSONSchema7,
       strict: true,
       execute: async (rawInput, executeOptions) => {
@@ -266,7 +270,7 @@ export async function createMemoryApprovalTools(options: CreateMemoryApprovalToo
           ...ids.flatMap((id) => {
             const entry = options.read(id)
             if (!entry)
-              return [`No memory entry with id "${id}".`]
+              return [`Nenhuma entrada de memória com id "${id}".`]
             return entry.persona ? [] : [`"${id}" is already general.`]
           }),
           ...(new Set(ids).size === ids.length ? [] : ['Give each id once.']),

@@ -15,6 +15,7 @@ import type { CharacterAvatarModelReference } from '../../types/avatar-model'
 import localeMessages from '@proj-airi/i18n/locales'
 
 import { errorMessageFrom } from '@moeru/std'
+import { getPromptText } from '@proj-airi/stage-shared/prompts'
 import { defineProfileSetting, getProfileSettingValue, PROFILE_CHAT_SCOPE_ID, readDeletedCharacterIds, setProfileSettingValue, softDeleteProfileSetting, useProfileCharactersRef, useProfileSetting } from '@proj-airi/stage-shared/storage'
 import { inspectLive2DModelControls } from '@proj-airi/stage-ui-live2d/controls/manifest'
 import { isLive2DControlEnabled } from '@proj-airi/stage-ui-live2d/controls/policy'
@@ -27,7 +28,6 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 
 import { useAnalytics } from '../../composables/use-analytics'
-import { DEFAULT_ARTISTRY_WIDGET_SPAWNING_PROMPT } from '../../constants/prompts/character-defaults'
 import { formatLive2DActPrompt } from '../../constants/prompts/live2d-act'
 import { documentMirrorRepo } from '../../database/repos/account-sync.repo'
 import { chatSessionsRepo } from '../../database/repos/chat-sessions.repo'
@@ -51,6 +51,7 @@ import { useAuthStore } from '../auth'
 import { useDisplayModelsStore } from '../display-models'
 import { useFeatureFlagsStore } from '../feature-flags'
 import { useProfilesStore } from '../profiles'
+import { usePromptOverridesStore } from '../prompts'
 import { useProviderConfigStore } from '../providers/config'
 import { useProviderStore } from '../providers/provider'
 import { useSettingsStageModel } from '../settings/stage-model'
@@ -173,23 +174,33 @@ function legacyDisplayModelIdOf(card: AiriCard): string | undefined {
   return typeof value === 'string' && value.length > 0 ? value : undefined
 }
 
+const LEGACY_DEFAULT_ARTISTRY_WIDGET_PREFIXES = ['## Instruction: Widget Spawning (Legacy/Manual)', '## Instruction: Widget Spawning (Image Generation)']
+function isLegacyDefaultArtistryWidget(value: unknown): boolean {
+  return typeof value === 'string' && LEGACY_DEFAULT_ARTISTRY_WIDGET_PREFIXES.some(prefix => value.startsWith(prefix))
+}
+
 function resolveSystemPrompt(
   card: AiriCard | undefined,
   expressions: readonly Live2DExpressionControl[],
   motions: readonly Live2DMotionControl[],
+  resolvePrompt: (id: string, variables?: Record<string, string | number | boolean | null | undefined>) => string = getPromptText,
 ): string {
   if (!card)
     return ''
 
   // Position-sensitive CCv3 fields are deliberately excluded until provider
   // message assembly owns their ordering and role semantics.
+  const widgetInstruction = card.extensions.airi.modules.artistry?.widgetInstruction
+  const normalizedWidgetInstruction = isLegacyDefaultArtistryWidget(widgetInstruction)
+    ? resolvePrompt('character.default-artistry-widget-spawning')
+    : widgetInstruction
   const systemPromptParts = [
     card.systemPrompt,
     card.description,
     card.personality,
     card.scenario,
-    card.extensions.airi.modules.artistry?.widgetInstruction,
-    formatLive2DActPrompt(expressions, motions),
+    normalizedWidgetInstruction,
+    formatLive2DActPrompt(expressions, motions, resolvePrompt),
   ].filter((part): part is string => typeof part === 'string' && part.trim().length > 0)
 
   return systemPromptParts.join('\n\n')
@@ -221,6 +232,7 @@ function clearPersistedActiveCardId(): boolean {
 }
 
 export const useAiriCardStore = defineStore('airi-card', () => {
+  const promptOverrides = usePromptOverridesStore()
   // A watcher or an await runs outside the setup of this store. The active
   // Pinia can then be another one, so keep the Pinia that owns this store.
   const pinia = getActivePinia()
@@ -736,7 +748,7 @@ export const useAiriCardStore = defineStore('airi-card', () => {
         provider: '',
         model: '',
         promptPrefix: '',
-        widgetInstruction: DEFAULT_ARTISTRY_WIDGET_SPAWNING_PROMPT,
+        widgetInstruction: promptOverrides.resolve('character.default-artistry-widget-spawning'),
         spawnMode: 'bg_widget' as const,
         options: undefined,
         autonomousEnabled: false,
@@ -744,6 +756,12 @@ export const useAiriCardStore = defineStore('airi-card', () => {
         autonomousTarget: 'assistant' as const,
       },
     } as const
+
+    const existingArtistry = existingExtension?.modules?.artistry ?? (existingExtension as any)?.artistry
+    const existingWidgetInstruction = existingArtistry?.widgetInstruction
+    const widgetInstruction = isLegacyDefaultArtistryWidget(existingWidgetInstruction)
+      ? promptOverrides.resolve('character.default-artistry-widget-spawning')
+      : existingWidgetInstruction ?? defaultModules.artistry.widgetInstruction
 
     // Return default if no extension exists
     if (!existingExtension) {
@@ -802,7 +820,7 @@ export const useAiriCardStore = defineStore('airi-card', () => {
           model: existingExtension.modules?.artistry?.model ?? (existingExtension as any).artistry?.model ?? defaultModules.artistry.model,
           promptPrefix: existingExtension.modules?.artistry?.promptPrefix ?? (existingExtension as any).artistry?.promptPrefix ?? (existingExtension as any).artistry?.prompt_prefix ?? defaultModules.artistry.promptPrefix,
           workflowId: existingExtension.modules?.artistry?.workflowId ?? (existingExtension as any).artistry?.workflowId ?? (existingExtension as any).artistry?.remixId,
-          widgetInstruction: existingExtension.modules?.artistry?.widgetInstruction ?? (existingExtension as any).artistry?.widgetInstruction ?? defaultModules.artistry.widgetInstruction,
+          widgetInstruction,
           spawnMode: existingExtension.modules?.artistry?.spawnMode ?? (existingExtension as any).artistry?.spawnMode ?? defaultModules.artistry.spawnMode,
           options: existingExtension.modules?.artistry?.options ?? (existingExtension as any).artistry?.options ?? defaultModules.artistry.options,
           autonomousEnabled: existingExtension.modules?.artistry?.autonomousEnabled ?? (existingExtension as any).artistry?.autonomousEnabled ?? defaultModules.artistry.autonomousEnabled,
@@ -1863,6 +1881,7 @@ export const useAiriCardStore = defineStore('airi-card', () => {
       activeCard.value,
       enabledLive2DExpressions.value,
       enabledLive2DMotions.value,
+      promptOverrides.resolve,
     )),
   }
 }, {

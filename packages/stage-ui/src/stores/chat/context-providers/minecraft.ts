@@ -1,6 +1,7 @@
 import type { ContextMessage } from '../../../types/chat'
 
 import { ContextUpdateStrategy } from '@proj-airi/server-sdk'
+import { getPromptText } from '@proj-airi/stage-shared/prompts'
 import { nanoid } from 'nanoid'
 
 import { useMinecraftStore } from '../../modules/gaming-minecraft'
@@ -21,19 +22,13 @@ export function createMinecraftContext(): ContextMessage | null {
     id: nanoid(),
     contextId: MINECRAFT_CONTEXT_ID,
     strategy: ContextUpdateStrategy.ReplaceSelf,
-    text: [
-      'Minecraft integration is active because AIRI has observed a Minecraft service.',
-      'AIRI can oversee a connected Minecraft bot through AIRI server events.',
-      'Minecraft can send status and context upward, and AIRI can send high-level guidance back down.',
-      'Minecraft context updates are side context for the next turn and do not automatically trigger a new LLM response.',
-      `Minecraft service is currently ${serviceStatus}.`,
-      runtimeContextText
-        ? `Latest Minecraft bot context: ${runtimeContextText}`
-        : 'No live Minecraft bot context has been pushed yet.',
-      serviceStatus === 'online'
-        ? 'The Minecraft service is online, but AIRI should still rely on live bot context before assuming the bot can act.'
-        : 'Do not assume the Minecraft bot can act right now unless fresh bot context confirms it.',
-    ].join(' '),
+    text: getPromptText('context.minecraft', {
+      status: serviceStatus,
+      runtimeContext: runtimeContextText
+        ? getPromptText('context.minecraft.runtime', { runtimeContext: runtimeContextText })
+        : getPromptText('context.minecraft.no-runtime'),
+      actionRule: getPromptText(serviceStatus === 'online' ? 'context.minecraft.online-rule' : 'context.minecraft.offline-rule'),
+    }),
     createdAt: Date.now(),
   }
 }

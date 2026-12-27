@@ -12,7 +12,6 @@ import UnoCss from 'unocss/vite'
 import Info from 'unplugin-info/vite'
 import Yaml from 'unplugin-yaml/vite'
 import Inspect from 'vite-plugin-inspect'
-import VitePluginVueDevTools from 'vite-plugin-vue-devtools'
 import Layouts from 'vite-plugin-vue-layouts'
 import VueMacros from 'vue-macros/vite'
 import VueRouter from 'vue-router/vite'
@@ -346,8 +345,6 @@ export default defineConfig({
         exclude: ['**/components/**'],
         extendRoute: settingsSearch.extendRoute,
       }),
-
-      VitePluginVueDevTools(),
 
       // https://github.com/JohnCampionJr/vite-plugin-vue-layouts
       Layouts({

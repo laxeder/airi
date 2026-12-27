@@ -1,6 +1,7 @@
 import type { ContextSnapshot } from './context-prompt'
 
 import { ContextUpdateStrategy } from '@proj-airi/server-shared/types'
+import { getPromptText } from '@proj-airi/stage-shared/prompts'
 import { describe, expect, it } from 'vitest'
 
 import { buildContextPromptMessage, formatContextPromptText } from './context-prompt'
@@ -56,12 +57,12 @@ describe('formatContextPromptText', () => {
    * @example
    * Context prompt text uses a flat bullet list instead of XML wrappers.
    */
-  it('emits a flat [Context] bullet list without XML wrappers', () => {
+  it('emits a flat [Contexto] bullet list without XML wrappers', () => {
     const text = formatContextPromptText(makeContext())
 
     expect(text).not.toContain('<context>')
     expect(text).not.toContain('<module')
-    expect(text.startsWith('[Context]')).toBe(true)
+    expect(text.startsWith(getPromptText('context.block-header'))).toBe(true)
     expect(text).toContain('- system:minecraft-integration: Bot is online in forest biome')
   })
 
@@ -69,7 +70,7 @@ describe('formatContextPromptText', () => {
    * @example
    * Multiple buckets render as one context block with multiple bullets.
    */
-  it('formats multiple modules as bullets under one [Context] header', () => {
+  it('formats multiple modules as bullets under one [Contexto] header', () => {
     const snapshot: ContextSnapshot = {
       'system:minecraft-integration': [
         {
@@ -93,7 +94,7 @@ describe('formatContextPromptText', () => {
 
     const lines = formatContextPromptText(snapshot).split('\n')
 
-    expect(lines[0]).toBe('[Context]')
+    expect(lines[0]).toBe(getPromptText('context.block-header'))
     expect(lines).toContain('- system:minecraft-integration: Bot is online')
     expect(lines).toContain('- system:weather: Sunny, 22C')
   })

@@ -10,7 +10,6 @@ import { useCharacterRuntimeConfig } from '@proj-airi/stage-ui/stores/character'
 import { useChatStore } from '@proj-airi/stage-ui/stores/chat'
 import { useMcpStore } from '@proj-airi/stage-ui/stores/mcp'
 import { TOOL_ICONS } from '@proj-airi/stage-ui/tools/icons'
-import { MCP_AGENT_EXECUTION_PROMPT } from '@proj-airi/stage-ui/tools/mcp'
 import { defineStore } from 'pinia'
 import { onScopeDispose } from 'vue'
 
@@ -88,7 +87,7 @@ export const useTamagotchiMcpToolsStore = defineStore('tamagotchi-mcp-tools', ()
       llmToolsetPromptsStore.registerToolsetPrompts('mcp-tools', [{
         id: 'agent-execution',
         title: 'Agent execution',
-        content: MCP_AGENT_EXECUTION_PROMPT,
+        promptId: 'tools.mcp-execution',
       }])
     }
     else {

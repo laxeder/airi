@@ -1,9 +1,11 @@
 import type { HistoryItem, MessageSegment } from './types'
 
+import { getPromptText } from '@proj-airi/stage-shared/prompts'
+
 function renderHistoryAction(item: HistoryItem) {
   if (item.type === 'summary') {
     return [
-      'Summary:',
+      'Resumo:',
       item.text,
       item.fromTurnIndex != null || item.toTurnIndex != null
         ? `Window: ${item.fromTurnIndex ?? '?'} -> ${item.toTurnIndex ?? '?'}.`
@@ -16,7 +18,7 @@ function renderHistoryAction(item: HistoryItem) {
 
   if (item.type === 'domain-event') {
     return [
-      `Domain event: ${item.eventType}`,
+      `Evento de domínio: ${item.eventType}`,
       JSON.stringify(item.payload, null, 2),
     ].join('\n')
   }
@@ -36,14 +38,14 @@ function renderHistoryAction(item: HistoryItem) {
 /** Renders domain context as text without assigning a provider role or wire format. */
 export function renderSegmentText(segment: MessageSegment): string {
   if (segment.type === 'runtime-context')
-    return segment.entries.length ? `\n[Context]\n${segment.entries.map(entry => `- ${entry.source}: ${entry.text}`).join('\n')}` : ''
+    return segment.entries.length ? `\n${getPromptText('context.block-header')}\n${segment.entries.map(entry => getPromptText('context.block-entry', { source: entry.source, text: entry.text })).join('\n')}` : ''
 
   if (segment.type === 'text')
     return segment.text
 
   if (segment.type === 'instruction') {
     return [
-      segment.priority ? `Instruction [${segment.priority}]:` : 'Instruction:',
+      segment.priority ? `Instrução [${segment.priority}]:` : 'Instrução:',
       segment.text,
     ].join('\n')
   }
@@ -53,21 +55,21 @@ export function renderSegmentText(segment: MessageSegment): string {
 
   if (segment.type === 'domain-event') {
     return [
-      `Domain event: ${segment.eventType}`,
+      `Evento de domínio: ${segment.eventType}`,
       JSON.stringify(segment.payload, null, 2),
     ].join('\n')
   }
 
   if (segment.type === 'state-snapshot') {
     return [
-      `State snapshot: ${segment.stateType}`,
+      `Instantâneo de estado: ${segment.stateType}`,
       JSON.stringify(segment.payload, null, 2),
     ].join('\n')
   }
 
   if (segment.type === 'summary') {
     return [
-      'Summary:',
+      'Resumo:',
       segment.text,
       segment.metadata ? JSON.stringify(segment.metadata, null, 2) : undefined,
     ].filter(Boolean).join('\n')
@@ -75,7 +77,7 @@ export function renderSegmentText(segment: MessageSegment): string {
 
   if (segment.type === 'reference') {
     return [
-      `Reference: ${segment.refType} -> ${segment.targetId}`,
+      `Referência: ${segment.refType} -> ${segment.targetId}`,
       segment.note,
     ].filter(Boolean).join('\n')
   }

@@ -1,6 +1,7 @@
 import type { ChatSlicesChoices, ToolContent } from '@proj-airi/core-agent'
 import type { ExecutableTool, JSONSchema7 } from '@xsai/text'
 
+import { getPromptText } from '@proj-airi/stage-shared/prompts'
 import { tool } from '@xsai/text'
 import { array, description, literal, maxLength, minLength, nullable, object, parseJson, pipe, safeParse, strictObject, string, union } from 'valibot'
 import { toJsonSchema } from 'xsschema'
@@ -29,16 +30,16 @@ type AskQuestionsResult
 // A strict OpenAI-compatible provider rejects a tool whose properties are not all required, so `description` is nullable
 // instead of optional.
 const choiceParameters = strictObject({
-  label: pipe(string(), description('The answer as the owner would say it. Short.')),
-  description: nullable(pipe(string(), description('A short line that explains the answer, or null.'))),
+  label: pipe(string(), description('A resposta como o dono diria. Curta.')),
+  description: nullable(pipe(string(), description('Uma linha curta que explica a resposta, ou null.'))),
 })
 const questionParameters = strictObject({
-  header: pipe(string(), maxLength(HEADER_MAX_LENGTH), description(`A short name of the question, at most ${HEADER_MAX_LENGTH} characters, for example "Budget".`)),
-  question: pipe(string(), description('The question, as one sentence.')),
-  options: pipe(array(choiceParameters), minLength(ANSWERS.min), maxLength(ANSWERS.max), description(`${ANSWERS.min} to ${ANSWERS.max} likely answers.`)),
+  header: pipe(string(), maxLength(HEADER_MAX_LENGTH), description(`Um nome curto da pergunta, com no máximo ${HEADER_MAX_LENGTH} caracteres, por exemplo "Orçamento".`)),
+  question: pipe(string(), description('A pergunta, como uma frase.')),
+  options: pipe(array(choiceParameters), minLength(ANSWERS.min), maxLength(ANSWERS.max), description(`${ANSWERS.min} a ${ANSWERS.max} respostas prováveis.`)),
 })
 const askQuestionsParameters = strictObject({
-  questions: pipe(array(questionParameters), minLength(QUESTIONS.min), maxLength(QUESTIONS.max), description(`${QUESTIONS.min} to ${QUESTIONS.max} questions.`)),
+  questions: pipe(array(questionParameters), minLength(QUESTIONS.min), maxLength(QUESTIONS.max), description(`${QUESTIONS.min} a ${QUESTIONS.max} perguntas.`)),
 })
 
 const askQuestionsResultSchema = union([
@@ -91,14 +92,10 @@ export const askQuestionsContent: ToolContent = { kind: 'choices', contentOf: qu
  * about cards does. Without the tool, the questions go in the text.
  */
 export function composeAskQuestionsPrompt() {
-  return [
-    '',
-    '',
-    `Questions. When ${ASK_QUESTIONS_TOOL_NAME} is in your tools and you need to ask the owner something that has a few likely answers, call it, so the owner answers with taps. Without the tool, ask in your text.`,
-    `Before you ask, plan your whole answer, also what you will search for it. Then ask every question that the answer depends on in one call, up to ${QUESTIONS.max} questions.`,
-    'With the tool, your text says in one short sentence what you want to know, because it is spoken. The questions and their answers show under your reply, so do not repeat them in your text.',
-    'When the answers come back, answer with them, also when a detail is still missing: guess it and say your guess. Do not ask a second round to make your answer more exact.',
-  ].join('\n')
+  return getPromptText('tools.ask-questions', {
+    toolName: ASK_QUESTIONS_TOOL_NAME,
+    maxQuestions: QUESTIONS.max,
+  })
 }
 
 /**
@@ -115,8 +112,8 @@ export async function createAskQuestionsTool(): Promise<ExecutableTool[]> {
     tool({
       name: ASK_QUESTIONS_TOOL_NAME,
       description: [
-        `Asks the owner ${QUESTIONS.min} to ${QUESTIONS.max} questions under your reply, each with ${ANSWERS.min} to ${ANSWERS.max} answers to pick. The owner can also write an answer of their own. All the answers come back in the next message of the owner.`,
-        `Give each question a short header, at most ${HEADER_MAX_LENGTH} characters. Write each answer as the owner would say it, and keep it short. Add a description only when the answer needs one.`,
+        `Faz ao dono de ${QUESTIONS.min} a ${QUESTIONS.max} perguntas abaixo da sua resposta, cada uma com ${ANSWERS.min} a ${ANSWERS.max} respostas para escolher. O dono também pode escrever uma resposta própria. Todas as respostas voltam na próxima mensagem do dono.`,
+        `Dê a cada pergunta um cabeçalho curto, com no máximo ${HEADER_MAX_LENGTH} caracteres. Escreva cada resposta como o dono diria, e mantenha-a curta. Adicione uma descrição apenas quando a resposta precisar.`,
       ].join('\n'),
       inputSchema: await toJsonSchema(askQuestionsParameters) as JSONSchema7,
       strict: true,
@@ -127,7 +124,7 @@ export async function createAskQuestionsTool(): Promise<ExecutableTool[]> {
           problems.push(...parsed.issues.map(issue => `${issue.path?.map(item => item.key).join('.') ?? 'questions'}: ${issue.message}`))
         }
         else if (parsed.output.questions.some(question => !question.header.trim() || !question.question.trim() || question.options.some(option => !option.label.trim()))) {
-          problems.push('Every question needs a header, the question, and a label for each answer.')
+          problems.push('Toda pergunta precisa de um cabeçalho, do texto da pergunta e de um rótulo para cada resposta.')
         }
         const result: AskQuestionsResult = problems.length > 0 ? { status: 'problems', problems } : { status: 'shown' }
         return JSON.stringify(result)

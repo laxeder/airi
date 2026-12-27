@@ -1,0 +1,630 @@
+allow-visible-on-all-workspaces:
+  title: Visibilidade entre espaços
+  description: Permitir que a janela seja visível em todos os espaços de trabalho, apenas macOS.
+microphone-permission:
+  prompt:
+    title: Permitir acesso ao microfone?
+    description: O AIRI usa seu microfone para entrada de voz e transcrição. Esta opção permanece ativa até que você a redefina nas Configurações.
+    allow: Permitir
+    deny: Negar
+  states:
+    not-determined: Não definido
+    granted: Permitido
+    denied: Negado
+  settings:
+    title: Microfone
+    description: Controlar se o AIRI pode usar o microfone. Redefinir esta opção interrompe o fluxo de microfone atual e pergunta novamente na próxima vez.
+    revoke: Revogar acesso
+    reset: Redefinir decisão
+spotlight:
+  errors:
+    unknown: Erro desconhecido
+    prefix: 'Algo deu errado: {message}'
+    shortcutRegistrationFailed: 'Algo deu errado: falha ao registrar atalho do Spotlight.'
+  placeholder: Perguntar ao AIRI…
+pages:
+  connection:
+    apply-error:
+      title: Configurações de conexão não aplicadas
+  models:
+    godot-stage-error:
+      title: Erro do estágio Godot
+  modules:
+    mcp-server:
+      description: Conectar e gerenciar servidor MCP e ferramentas
+      title: Servidor MCP
+  system:
+    general:
+      hide-app-icon:
+        title: Ocultar a barra de tarefas/ícone do Dock
+        description: Manter o AIRI apenas na bandeja. Use o menu da bandeja para abrir janelas ou sair. As alterações são aplicadas imediatamente.
+        load-error: Falha ao carregar a configuração do ícone do aplicativo.
+        save-error: Falha ao atualizar a configuração do ícone do aplicativo.
+    sections:
+      section:
+        window-shortcuts:
+          title: Atalhos de teclado
+    window-shortcuts:
+      description: Modificar os atalhos de janela.
+      title: Atalhos de janela
+      empty: Não definido
+      spotlight:
+        title: Atalho Spotlight
+        description: Clique no atalho, depois pressione um novo atalho. Pressione Esc para cancelar.
+      push-to-talk:
+        title: Atalho Push to Talk
+        description: Mantenha este atalho em qualquer aplicativo enquanto fala com o AIRI. Clique no atalho, depois pressione um novo atalho. Pressione Esc para cancelar.
+        inactive: Este atalho funciona apenas quando o modo de entrada de audição é Push to Talk e o microfone está ligado.
+      actions:
+        recording: Pressione as teclas
+        reset: Redefinir
+      errors:
+        load: Falha ao carregar o atalho
+        conflict: O atalho já está em uso.
+        failed: Falha ao atualizar o atalho
+        requiresModifier: Use pelo menos um de Cmd, Ctrl, Alt ou Super.
+        requiresHoldModifier: Use Cmd, Ctrl, Alt ou Super, ou use uma tecla de função como F13. Apenas Shift não é suficiente.
+        denied: O AIRI não consegue ler teclas globais. Permita o AIRI nas configurações de Acessibilidade e tente novamente.
+        unsupported: Este sistema não consegue detectar quando você solta um atalho global.
+      toggle-move:
+        label: Alternar Mover
+      toggle-resize:
+        label: Alternar Redimensionar
+      toggle-ignore-mouse-event:
+        label: Alternar Ignorar Evento do Mouse
+      press-keys: Pressione Teclas...
+    developer:
+      sections:
+        section:
+          use-window-mouse:
+            title: usar Ferramenta Mouse da Janela
+            description: Teste a posição do cursor da janela do Electron
+devtools:
+  title: Desenvolvedor
+  pages:
+    context-flow:
+      title: Fluxo de Contexto
+      description: Inspecionar atualizações de contexto recebidas e eventos de fluxo de chat de saída
+    presence-bubble:
+      title: Bala de Presença
+      description: Direcione a bolha acima do personagem e observe-a na janela principal
+      override:
+        title: Direcione a bolha a partir daqui
+        description: Enquanto isso estiver desligado, o palco não mostra nenhuma bolha a menos que uma rodada de chat esteja em andamento.
+      thinking:
+        title: Pensando
+        description: Mostra os pontos. Tem precedência sobre a contagem de não lidos.
+      unread:
+        title: Mensagens não lidas
+        description: Mostrado como um painel na cabeça, com um marcador e a contagem.
+      main-window-note: As alterações aparecem na janela principal do AIRI.
+    live2d-ambient-light:
+      title: Luz Ambiente Live2D
+      description: Ajuste a amostragem da tela e o shader de luz colorida Live2D
+      controls:
+        title: Fonte de luz e saída
+      enabled:
+        title: Luz ambiente
+        description: Aplique o filtro de luz ambiente ao modelo Live2D ativo.
+      source:
+        title: Fonte de luz
+        options:
+          screen-capture: Captura de tela
+          forced-color: Cor forçada
+      mode:
+        title: Modo de iluminação
+        options:
+          window-gradient: Gradiente de janela
+          global: Ambiente global
+      forced-color:
+        title: Cor de teste
+        description: Aplique esta cor sem captura de tela.
+      strength:
+        title: Intensidade da luz
+        description: Defina a quantidade total do efeito. 1 é o visual projetado, e até 3 faz a luz envolver e o retroiluminar mais forte.
+      squint:
+        title: Estremeça com mudanças brilhantes
+        description: Feche os olhos quando a tela fica mais brilhante mais rápido do que o personagem se adaptou a ela. Uma tela que permanece brilhante deixa os olhos abertos. 0 desliga isso.
+      main-window-note: As mudanças aparecem na janela principal do AIRI.
+      diagnostics:
+        title: Capturar diagnósticos
+        waiting: Aguardando diagnósticos da janela principal do AIRI.
+        status:
+          disabled: Desativado
+          starting: Iniciando
+          capturing: Capturando
+          forced-color: Cor forçada
+          error: Erro
+        capture:
+          title: Estado de captura
+          description: Inspecione a tela selecionada, as dimensões da captura e as coordenadas de exclusão.
+          display: Tela e limites
+          video-size: Vídeo de origem
+          sample-size: Quadro de amostra
+          window-bounds: Limites da janela AIRI
+          excluded-region: Região excluída
+          exposure: Exposição da tela
+          behind-luminance: Luz atrás do personagem
+          updated: Última atualização
+        preview:
+          title: Captura com dimensionamento reduzido
+          description: O retângulo vermelho marca a janela AIRI. O retângulo tracejado marca a área que os mapas de luz cobrem.
+          unavailable: Nenhum quadro capturado está disponível.
+        pixels:
+          title: Decisões de pixel
+          total: Total
+          accepted: Aceito
+          excluded: Pintado
+          transparent: Transparente
+          see-through: Transparente
+        maps:
+          title: Mapas de luz
+          window: Cada mapa cobre a janela do AIRI e metade de uma janela em todos os lados. O contorno marca a janela.
+          unavailable: Nenhum ambiente está disponível.
+          target: Medido
+          applied: Aplicado após o suavização
+          surround:
+            title: Mapa de redor
+            description: Desfoque amplo da tela ao redor e atrás da janela. Carrega a cor da luz e o lado de onde ela vem.
+          contact:
+            title: Mapa de contato
+            description: Desfoque estreito do mesmo conteúdo. Este mapa direciona o envolto de luz e a borda de fundo.
+      sampling:
+        title: Amostragem de tela
+        capture-interval:
+          title: Intervalo de captura
+          description: Defina o tempo entre as amostras da tela. O fluxo de captura roda nessa taxa.
+        response-time:
+          title: Tempo de resposta
+          description: Defina a rapidez com que as cores amostradas se adaptam a uma mudança na tela.
+        sample-width:
+          title: Tamanho da amostra
+          description: Defina a largura do quadro capturado reduzido. Um quadro mais largo coloca mais detalhes nos mapas de luz. A altura segue seu display.
+        neutral-color-weight:
+          title: Peso de cor neutra
+          description: Defina o peso mínimo para cores com baixa saturação. Conteúdo colorido conta mais do que o cinza.
+      shader:
+        title: Resposta do shader
+        dark-base:
+          title: Piso de brilho
+          description: Defina o brilho do modelo sobre uma tela preta. Uma tela branca mostra o modelo como desenhado, e uma tela mais escura o atenua em direção a este piso.
+        base-curve:
+          title: Curva de brilho
+          description: Defina como o brilho do modelo aumenta entre o piso e a obra de arte. Acima de 1,5, uma tela iluminada mantém o modelo mais próximo do piso.
+        local-share:
+          title: Compartilhamento de luz local
+          description: Defina o quanto do brilho do modelo segue a luz ao lado dele em vez de todo o display. Em 0, o modelo mantém um brilho onde quer que sua janela esteja.
+        tint:
+          title: Tonalidade
+          description: Defina o quanto da tonalidade da tela o modelo adota. Em 0, apenas o brilho da tela atinge o modelo.
+        color-boost:
+          title: Impulso de cor de luz fraca
+          description: Defina o quanto de cor extra o modelo adota da luz fraca mas saturada. O brilho permanece onde a luz o colocou, e nenhum canal cai abaixo do modelo sem luz.
+        wrap-intensity:
+          title: Intensidade do enquadramento de luz
+          description: Defina o quão intensamente a cor de fundo vaza para a borda do modelo.
+        wrap-saturation:
+          title: Saturação do enquadramento de luz
+          description: Defina o quanto da tonalidade da tela a luz enquadrada mantém. 0 adiciona luz branca com o mesmo brilho. 1 adiciona a cor total da tela.
+        backlight:
+          title: Luz de fundo
+          description: Defina o quão intensamente a luz de trás ilumina a borda fina ao longo de toda a sua borda.
+        wrap-diffuse:
+          title: Largura da sobreposição de luz
+          description: Defina até onde a cor de fundo da sobreposição alcança dentro da borda do modelo.
+        translucent-wrap:
+          title: Reduza a sobreposição em partes translúcidas
+          description: Escala a sobreposição de luz e o contorno pelo quadrado da alfa do modelo. Partes desenhadas com alfa parcial já mostram o desktop através delas.
+      preview-shader:
+        title: Prévia do shader
+        description: Execute o shader real em um cartão de teste, com o ambiente ao vivo e as configurações acima.
+        window-mapping: O filtro usa esta tela como a janela de palco inteira, então a prévia não é uma cópia pixel-perfeita do palco.
+        filtered: Saída do shader
+        unavailable: A prévia precisa de WebGL, e esta janela não conseguiu criar um contexto.
+        environment:
+          live: A luz vem do último snapshot publicado pela janela principal do AIRI.
+          neutral: Ainda não chegou nenhum snapshot, então a prévia usa o ambiente neutro.
+        regions:
+          title: Regiões do cartão de teste
+          body: O corpo largo carrega uma rampa de tom de sRGB de {low} a {high}. Brilho, contraste, croma e headroom são mostrados ao longo dele.
+          bars: As barras têm {first}, {second}, {third}, {fourth} e {fifth} pixels de largura. Elas mostram até onde a sobreposição de luz alcança em uma forma fina.
+          patches: Os dois patches são desenhados com alfa de {strong} e {weak}, que é o que a opção de sobreposição translúcida atua.
+    editor:
+      title: Editor AIRI
+      description: Abrir a janela do Editor AIRI independente
+      button: Abrir Editor
+    lag-visualizer:
+      title: Visualizador de Lag
+    live2d-motion:
+      title: Controle de Movimento Live2D
+      description: Controlar o movimento dos olhos, cabeça e corpo do Live2D.
+      actions:
+        back: Voltar
+      system-audio:
+        title: Sincronização labial de áudio do sistema
+        description: Capturar áudio de outros jogadores. A mesma entrada controla a Sincronização de Batida e o movimento da boca do Live2D.
+        signal: Sinal de entrada
+        mouth-open: Boca aberta
+        input-volume-threshold: Limiar de volume de entrada
+        actions:
+          start: Iniciar entrada
+          stop: Parar entrada
+      panels:
+        direct-control: Controle direto
+        preview: Prévia do modelo
+        timeline: Linha do tempo
+        inference: Inferência do modelo
+      preview:
+        groups:
+          expression: Expressão
+          offset: Deslocamento de posição
+        values:
+          squint: Pescar
+          mouth-form: Forma
+          mouth-open: Abrir
+      joystick-label: Joystick de movimento Live2D
+      wave:
+        toggle: Modo barco
+      instructions: Arraste o joystick, ou use as teclas de seta para X/Y. R adiciona um leve estreitamento dos olhos. F adiciona um estreitamento mais forte. C fecha os olhos. W/S muda a forma da boca. Espaço abre a boca. A/D move o corpo no eixo X. Q/E inclina a cabeça. Teclas soltas retornam suavemente ao centro.
+      parameter-note: O joystick controla X/Y. R mapeia para 1/3 de estreitamento dos olhos. F mapeia para 2/3 de estreitamento dos olhos. C mapeia para olhos totalmente fechados. W/S mapeia para forma da boca ±1. Espaço mapeia para boca aberta 1. A/D mapeia para corpo X ±10°. Q/E mapeia para cabeça Z ±30°.
+      input:
+        keyboard: Teclado
+        controller: Controle
+      input-actions:
+        move-body-head: Mover corpo e cabeça
+        tilt-head: Inclinar a cabeça
+        blink: Piscar
+        open-mouth: Abrir a boca
+        mouth-shape: Mudar a forma da boca
+      eye-view:
+        title: Visão com olhos travados
+        description: Escolha um alvo. Os olhos compensam o movimento da cabeça para continuar olhando para ele.
+        pad-label: Alvo com olhos travados
+        actions:
+          enable: Habilitar fixação
+          disable: Desabilitar fixação
+          center: Centralizar alvo
+        counter:
+          label: Força da compensação da cabeça
+          description: Quão fortemente os olhos compensam o movimento da cabeça X/Y.
+        values:
+          target: Alvo
+          output: Saída dos olhos
+      editor:
+        title: Editor de movimento
+        instructions: A curva cinza é a fonte. Adicione sobreposições de movimento ou keyframes de alvo de visualização. Selecione uma trilha e arraste seus pontos.
+        play: Reproduzir linha do tempo
+        pause: Pausar linha do tempo
+        undo: Desfazer
+        redo: Refazer
+        crop-to-view: Cortar para a visualização
+        reset-view: Redefinir visualização
+        export-project: Exportar projeto
+        import-project: Importar projeto
+        import-error: Este arquivo não é um projeto de movimento AIRI Live2D válido.
+        playback:
+          label: Controles de reprodução da linha do tempo
+          start: Ir para o início
+          step-backward: Passo para trás
+          step-forward: Passo para frente
+          end: Ir para o fim
+          timecode: Tempo de código atual e total
+        input-actions:
+          play: Reproduzir
+          stop: Parar
+          start: Ir para o início
+          end: Ir para o fim
+          step-backward: Voltar
+          step-forward: Avançar
+          restart-recording: Gravar novamente
+          clear-timeline: Limpar linha do tempo
+          previous-track: Selecionar faixa anterior
+          next-track: Selecionar próxima faixa
+        timeline-label: Linha do tempo de movimento
+        timeline-help: Arraste a régua para ajustar. Use a roda para dar zoom e arraste uma parte vazia das faixas para mover. Dê um duplo clique em uma curva selecionada para adicionar um ponto, ou a um ponto para removê-lo. Cada tecla de alvo de visualização é mantida até a próxima tecla.
+        playhead: Cabeçalho de reprodução
+        resize-labels: Redimensionar os rótulos da faixa
+        timeline-items: Sobreposições e keyframes
+        keyframe-item: Keyframe em {time}, valor {value}
+        overlay-count: Sobreposições {count}
+        controls:
+          add: Adicionar
+          replace: Substituir
+          create-keyframes: Criar keyframes
+          weight: Peso
+          remove: Remover
+        tracks:
+          viewTargetX: Visualizar alvo X
+          viewTargetY: Visualizar alvo Y
+          eyeX: Olho X
+          eyeY: Olho Y
+          eyeOpen: Olho aberto
+          headX: Cabeça X
+          headY: Cabeça Y
+          headZ: Cabeça Z
+          bodyX: Corpo X
+          bodyY: Corpo Y
+          bodyZ: Corpo Z
+          mouthForm: Formato da boca
+          mouthOpen: Boca aberta
+      var:
+        title: Gerador de movimento de inatividade VAR
+        description: Ajusta o movimento gravado e, em seguida, gera uma nova sequência de inatividade.
+        actions:
+          fit: Ajustar movimento atual
+          refit: Reajustar movimento atual
+          generate: Gerar movimento
+          stop: Parar geração
+          new-seed: Nova semente
+        order:
+          label: Ordem VAR
+          description: Quadros passados usados para cada previsão.
+        residual:
+          label: Força residual
+          description: Variação gerada. Zero é determinístico.
+        diagnostics:
+          source: Fonte
+          model: Modelo
+          fit: Ajuste
+          run: Execução gerada
+        status:
+          no-source: Importe ou grave um movimento primeiro
+          source-ready: '{count} amostras · {duration}s'
+          fit-failed: O ajuste VAR falhou.
+        values:
+          frames: '{count} quadros'
+          model: '{channels} canais · {features} termos'
+          fit: '{frames} quadros · RMSE {error} · {duration}ms'
+          run: semente {seed} · {duration}
+      ar-hmm:
+        title: Gerador de movimento ocioso AR-HMM
+        description: Aprende estados e transições de movimento para movimentos ociosos variados.
+        actions:
+          fit: Movimento de ajuste
+          refit: Refazer
+          generate: Gerar
+          stop: Parar
+          new-seed: Nova semente
+        states:
+          label: Estados ocultos
+          description: Padrões de movimento que o modelo pode aprender.
+        order:
+          label: Ordem AR
+          description: Quadros passados usados dentro de cada estado.
+        residual:
+          label: Força da inovação
+          description: Variação dentro de cada estado.
+        diagnostics:
+          source: Fonte
+          model: Modelo
+          fit: Ajuste
+          states: Ocupação do estado
+          run: Execução gerada
+        status:
+          no-source: Importe ou registre um movimento primeiro
+          source-ready: '{count} amostras · {duration}s'
+          fit-failed: O ajuste AR-HMM falhou.
+        values:
+          count: '{count} estados'
+          frames: '{count} quadros'
+          model: '{states} estados · {channels} canais · {features} termos'
+          fit: log por quadro {likelihood} · {duration}ms
+          states: '{occupancy} · permaneça {dwell}s'
+          run: estado {state} · semente {seed} · {duration}
+      output-filter:
+        title: Filtro de saída do gerador
+        description: Suaviza a saída do gerador e mantém pequenas mudanças antes que a mola receba cada pose.
+        actions:
+          enable: Habilitar filtro
+          disable: Desabilitar filtro
+          reset: Redefinir estado
+        smoothing:
+          label: Suavização EMA
+          description: Mescla cada alvo aceito com a saída anterior. Valores mais altos removem mais tremor, mas adicionam mais atraso.
+        cutoff:
+          label: Mudar corte
+          description: Mantém um canal até que sua mudança normalizada cumulativa atinja este valor.
+        diagnostics:
+          status: Status
+          input-change: MAE da mudança bruta
+          output-change: MAE da mudança filtrada
+          cutoff-tracks: Canais mantidos
+        status:
+          waiting: Aguardando um gerador
+          filtering: Filtrando saída do gerador
+          bypassed: Passando saída bruta do gerador
+      breath:
+        title: Respiração manual
+        description: Controla ParamBreath com tempos ajustáveis de inspiração, expiração e permanência, sem adicionar dados de respiração às gravações.
+        actions:
+          enable: Habilitar respiração
+          disable: Desabilitar respiração
+          reset: Ciclo de reinicialização
+        cycle:
+          label: Duração da respiração
+          description: Define o tempo para uma inspiração e expiração, antes da permanência da expiração.
+        inhale:
+          label: Compartilhamento da inspiração
+          description: Define a parte da duração da respiração usada para inspirar. O tempo restante é a expiração.
+        dwell:
+          label: Permanência da expiração
+          description: Mantém o ParamBreath no mínimo antes da próxima inspiração.
+        minimum:
+          label: Mínimo
+          description: Define o valor mais baixo escrito em ParamBreath.
+        maximum:
+          label: Máximo
+          description: Define o valor mais alto escrito em ParamBreath.
+        diagnostics:
+          stage: Estágio
+          phase: Progresso do ciclo
+          output: Saída do ParamBreath
+        stage:
+          inhale: Inspiração
+          exhale: Expiração
+          dwell: Permanência da expiração
+      spring:
+        follow:
+          label: Seguir
+          description: Quão rápido o movimento segue o joystick.
+        inertia:
+          label: Inércia
+          description: Quanto de momento o movimento mantém.
+      groups:
+        eyes: Olhos
+        head: Cabeça
+        body: Corpo
+      recording:
+        actions:
+          record: Gravação
+          stop-recording: Parar gravação
+          play: Reproduzir
+          stop-playback: Parar reprodução
+          export: Exportar
+          import: Importar
+        status:
+          empty: Nenhuma gravação de movimento
+          recording: Gravando movimento
+          playing: Reproduzindo movimento
+          ready: '{count} amostras · {duration}'
+        import-error: Este arquivo não é uma gravação de movimento AIRI Live2D válida.
+    performance-visualizer:
+      title: Visualizador de Desempenho
+      description: Inspecione as métricas de desempenho ao vivo e diagnósticos de tempo de execução
+      resource-events:
+        title: Eventos de recurso recentes
+        description: O evento mais recente primeiro. O tempo é em milissegundos desde que o renderizador de origem começou.
+        empty: Nenhum evento de recurso registrado. Carregue ou altere um modelo VRM enquanto o rastreamento estiver ativado.
+        columns:
+          time: Tempo (ms)
+          phase: Fase
+          reason: Motivo
+          textures: Texturas
+          geometries: Geometrias
+          meshes: Malhas
+          materials: Materiais
+      controls:
+        enable-all:
+          label: Habilitar todas as métricas disponíveis
+          description: Habilitar cada métrica que este navegador suporta.
+        start-recording: Iniciar gravação
+        stop-recording: Parar gravação ({seconds}s)
+        export-last-recording: Exportar última gravação
+      metrics:
+        fps:
+          label: FPS
+          description: Taxa de quadros da animação durante os últimos 10 segundos. Cada amostra é 1000 dividido pelo intervalo de quadros em milissegundos.
+        frame-duration:
+          label: Tempo de quadro (ms)
+          description: Tempo entre os quadros da animação durante os últimos 10 segundos.
+        long-task:
+          label: Tarefas longas
+          description: Tarefas da thread principal que levam pelo menos 50 ms.
+          unsupported: Este navegador não expõe o tempo de tarefas longas.
+        memory:
+          label: Heap do JS (MB)
+          description: Uso da pilha JavaScript do desempenho do Chromium com a API performance.memory.
+          unsupported: Este navegador não expõe o uso da pilha JavaScript.
+      recording:
+        title: Última gravação
+        duration: Duração {duration} ms
+        limit: A gravação para após 60 segundos.
+      history:
+        title: Histórico de FPS
+        latest: Mais recente
+        minimum: Mín
+        maximum: Máx
+        seconds-ago: -{seconds} s
+        end: 0 s
+        empty: Nenhum amostra de FPS. Habilite o FPS para coletar amostras.
+      overlay:
+        title: Desempenho
+        move: Mover sobreposição de desempenho
+        reset-position: Redefinir posição da sobreposição
+        record: Gravar
+        stop: Parar
+        export: Exportar última gravação
+        average: média
+    markdown-stress:
+      title: Estresse Markdown
+      description: Processamento e renderização de markdown com payloads de chat pesados
+    io-tracer:
+      title: Rastreador de I/O
+      description: Registra o que voz, chat e agentes fazem, como faixas em um único relógio.
+      actions:
+        back: Voltar
+        record: Registrar
+        pause: Pausar
+        start-from-now: Começar a partir de agora
+        start-from-now-description: Limpa os registros até agora e segue a partir de agora.
+        export: Exportar JSONL
+        fit: Ajustar
+        show: Mostrar {name}
+        hide: Ocultar {name}
+        clear-cursor: Limpar cursor
+      toggles:
+        follow: Seguir
+      panels:
+        timeline: Linha do tempo
+        pipeline: Pipeline
+        log: Log de eventos
+        detail: Detalhes
+        metrics: Métricas
+      view:
+        label: Ver
+        all: Todas as trilhas
+      detail:
+        empty: Selecione um trecho, um evento ou um estado na linha do tempo.
+      status:
+        paused: Pausado
+        duration: Duração
+        running: Executando
+        idle: Ocioso
+        records: '{count} registros'
+        tokens: '{count} tokens'
+        late: '{count} atrasado'
+        reordered: '{count} reordenado'
+        reordered-description: Tempos em que a conversão do relógio colocou um registro antes de sua causa.
+      collection:
+        title: Mantenha os rastros de IO recentes na memória
+        description: Mantenha os registros de rastreamento dos últimos 30 minutos, até 16 MB, para que o Rastreador de IO possa mostrar o que aconteceu antes de ele abrir.
+      recording:
+        title: Registrar rastros de IO automaticamente
+        description: Salve os registros de rastreamento como JSON Lines na pasta de dados do aplicativo para que os agentes de codificação possam analisá-los. Arquivos com mais de sete dias são removidos.
+    widgets-calling:
+      title: Chamada de Widget
+      description: Gerar widgets de sobreposição e testar propriedades de componentes
+    displays:
+      title: Exibe
+      description: Visualize displays conectados e posição do cursor
+    relative-mouse:
+      title: Mouse Relativo
+      description: Obter a posição do mouse em relação à janela
+    beat-sync:
+      title: Visualizador de Sincronização de Batida
+      description: Plote alvos de V-motion, trajetória e Y/Z escalar ao longo do tempo
+    plugin-host:
+      title: Depuração do Host de Plugin
+      description: Inspecionar plugins descobertos/habilitados/carregados e controlar o ciclo de vida de carregamento/descarregamento
+    updater:
+      title: Atualizador
+      description: Inspecionar o estado do atualizador, sobrescritas de feed explícitas e ações de instalação
+    screen-capture:
+      title: Captura de Tela
+      description: Capture uma tela ou janela como vídeo, áudio ou ambos
+    vision-capture:
+      title: Captura de Visão
+      description: Capture um quadro de tela e inspecione a carga útil de saída
+    global-shortcut:
+      title: Atalho Global
+      description: Registre/desregistre atalhos globais e observe os eventos de acionamento serem disparados
+screen-capture:
+  permissions-prompt:
+    title: Captura de Tela
+    description: Para capturar telas ou janelas, as permissões de gravação de tela e áudio do sistema são necessárias.
+    open-preferences: Abrir Preferências do Sistema
+    dismiss: Descartar
+    instructions:
+      step-1: Abrir "Preferências do Sistema", selecione "Privacidade e Segurança" na barra lateral.
+      step-2: Nas seções "Gravação de Tela e Áudio do Sistema" e "Gravação de Áudio do Sistema Apenas", ative os interruptores para o AIRI.
+      step-2-note: Se o AIRI não estiver listado, por favor, adicione-o manualmente clicando no botão "+" e selecionando AIRI na pasta Aplicativos.

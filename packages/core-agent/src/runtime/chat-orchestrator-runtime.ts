@@ -8,6 +8,7 @@ import type { ChatCardSnapshot, ChatHistoryItem, ChatInvokedRecipe, ChatSlices, 
 import type { LlmUsage, StreamEvent, StreamOptions } from '../types/llm'
 import type { RecipeDecision } from './recipe'
 
+import { getPromptText } from '@proj-airi/stage-shared/prompts'
 import { createQueue } from '@proj-airi/stream-kit'
 
 import { chatMessagesToTurns } from '../messages/chat-completions'
@@ -74,7 +75,7 @@ function formatReplyPromptPrefix(replyToMessageId: string | undefined, messagesB
   // The exact block already contains this reply. A key links to it without copying its text into a summary.
   const exactKey = exactReplyKeys?.get(replyToMessageId)
   if (exactKey)
-    return `[Replying to: exact task reference ${exactKey}]\n`
+    return getPromptText('chat.reply-to-exact', { key: exactKey })
 
   const target = messagesById.get(replyToMessageId)
   if (!target)
@@ -85,8 +86,8 @@ function formatReplyPromptPrefix(replyToMessageId: string | undefined, messagesB
     ? `${targetText.slice(0, REPLY_PROMPT_REFERENCE_CHARACTER_LIMIT - 1).trimEnd()}…`
     : targetText
   return preview
-    ? `[Replying to: ${preview}]\n`
-    : `[Replying to message: ${replyToMessageId}]\n`
+    ? getPromptText('chat.reply-to-preview', { preview })
+    : getPromptText('chat.reply-to-id', { id: replyToMessageId })
 }
 
 function resolveReplyTargetId(replyToMessageId: string | undefined, messages: ChatHistoryItem[], exactReplyKeys?: ReadonlyMap<string, string>): string | undefined {
@@ -705,11 +706,11 @@ export function createChatOrchestratorRuntime(deps: ChatOrchestratorRuntimeDeps)
     const turns = history.flatMap((message, historyIndex): Turn[] => {
       if (message.role === 'assistant' && message.generationTranscript)
         return [structuredClone(unwrapMessage(message.generationTranscript))]
-      const noticePrefix = message.role === 'user' && message.notice ? `[Notice from ${message.notice.source}, not a message from the owner.]\n` : ''
+      const noticePrefix = message.role === 'user' && message.notice ? getPromptText('chat.notice-prefix', { source: message.notice.source }) : ''
       // A report already says that it is a notice, so only a message that a card sent for the owner gets this line.
-      const cardPrefix = message.role === 'user' && message.sentByCard && !message.notice ? `[The owner pressed a button of ${message.sentByCard.source}, and the card sent this text. The card wrote it, not the owner.]\n` : ''
+      const cardPrefix = message.role === 'user' && message.sentByCard && !message.notice ? getPromptText('chat.card-button-prefix', { source: message.sentByCard.source }) : ''
       // A conversation can show more than one card of a kind, so each line names its part, as the card event tool takes it.
-      const partsPrefix = !scope && message.role === 'user' && message.cards?.length ? `[Cards of your replies changed since the last message. Each card shows now:\n${message.cards.map(card => `- ${card.kind} (part ${card.id}): ${card.text}`).join('\n')}]\n` : ''
+      const partsPrefix = !scope && message.role === 'user' && message.cards?.length ? getPromptText('chat.cards-changed-prefix', { cards: message.cards.map(card => getPromptText('chat.cards-changed-item', { kind: card.kind, id: card.id, text: card.text })).join('\n') }) : ''
       const source = message.role === 'user'
         ? prependTextToContent(unwrapMessage(message), `${formatTimePrefix(getStablePromptTimestamp(message, nowTs))}${noticePrefix}${cardPrefix}${partsPrefix}${formatReplyPromptPrefix(message.replyToMessageId, messagesById, scope?.exactReplyKeys)}`)
         : unwrapMessage(message)
@@ -725,7 +726,7 @@ export function createChatOrchestratorRuntime(deps: ChatOrchestratorRuntimeDeps)
       if (invoked.length) {
         const userTurn = turns.find(turn => turn.type === 'user')
         if (userTurn?.type === 'user')
-          userTurn.content.push(...invoked.map(entry => ({ type: 'text' as const, text: `\n\n[The owner used the recipe "${entry.name}". Follow its steps in this reply and in later replies while they fit.]\n${[entry.instructions, 'reference' in entry ? entry.reference : undefined].filter(Boolean).join('\n\n')}` })))
+          userTurn.content.push(...invoked.map(entry => ({ type: 'text' as const, text: getPromptText('chat.invoked-recipe', { name: entry.name, instructions: entry.instructions, reference: 'reference' in entry && entry.reference ? `\n\n${entry.reference}` : '' }) })))
       }
       return turns
     })
@@ -1169,18 +1170,14 @@ export function createChatOrchestratorRuntime(deps: ChatOrchestratorRuntimeDeps)
       if (options.notice) {
         const lastTurn = context.turns.at(-1)
         if (lastTurn?.type === 'user')
-          lastTurn.content.push({ type: 'text', text: '\n[Speak about this notice only if it fits now, or stay quiet.]' })
+          lastTurn.content.push({ type: 'text', text: getPromptText('chat.notice-suffix') })
       }
       if (systemPrompt?.trim())
         context.turns.unshift({ id: 'system-identity', type: 'system', authority: 'system', content: [{ type: 'text', text: systemPrompt }] })
       const stickerPrompt = stickers?.length
-        ? [
-            'You can send one optional sticker per reply with a marker from this catalog.',
-            'Use stickers when the user requests one or when a lighthearted response fits. Avoid them in serious conversations.',
-            'Keep your text complete. Never invent sticker IDs or image URLs.',
-            'Choose the ID whose name and emotion tags best fit the conversation.',
-            ...stickers.map(sticker => `<|STICKER ${sticker.id}|>: ${sticker.description}`),
-          ].join('\n')
+        ? getPromptText('chat.sticker-prompt', {
+            stickers: stickers.map(sticker => `<|STICKER ${sticker.id}|>: ${sticker.description}`).join('\n'),
+          })
         : ''
       const systemPromptSupplement = [options.systemPromptSupplement?.trim(), stickerPrompt].filter(Boolean).join('\n\n')
       if (systemPromptSupplement) {

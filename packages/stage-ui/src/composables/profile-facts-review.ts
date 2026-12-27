@@ -3,6 +3,7 @@ import type { ProfileFact } from '@proj-airi/chat-importers'
 import { createProfileFactsReviewAgent } from '@proj-airi/agents/profile-facts-review'
 
 import { useConsciousnessStore } from '../stores/modules/consciousness'
+import { usePromptOverridesStore } from '../stores/prompts'
 import { useTextGeneration } from './text-generation'
 
 /**
@@ -18,6 +19,7 @@ import { useTextGeneration } from './text-generation'
  */
 export function useProfileFactsReview() {
   const consciousness = useConsciousnessStore()
+  const promptOverrides = usePromptOverridesStore()
   const { generateText } = useTextGeneration()
 
   function available() {
@@ -30,7 +32,7 @@ export function useProfileFactsReview() {
     if (!providerId || !model)
       throw new Error('No chat model is configured for the review of imported facts')
 
-    return createProfileFactsReviewAgent({ generateText: generateText({ providerId, model }) }).review(facts, signal)
+    return createProfileFactsReviewAgent({ generateText: generateText({ providerId, model }), instructions: promptOverrides.resolve('agents.profile-facts-review') }).review(facts, signal)
   }
 
   return { available, review }

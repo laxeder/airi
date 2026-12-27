@@ -1,0 +1,792 @@
+background-picker:
+  title: Escolha um fundo
+  add-custom: Adicionar fundo personalizado
+  custom: Fundo personalizado
+  preview: Prévia
+  no-preview: Sem prévia
+  select: Selecione um fundo
+  blur: Desfoque
+  remove: Remover fundo
+  sampling: Amostrando cores…
+  apply: Usar este fundo
+  presets:
+    colorful-wave:
+      label: Onda colorida
+      description: Ondas animadas sobre uma grade de cruz
+    transparent:
+      label: Transparente
+      description: Mostrar o fundo atrás da visualização do aplicativo
+character-switcher:
+  title: Alternar personagem
+  manage: Gerenciar personagens
+  on-stage: '{name} · no palco'
+  empty: Nenhum personagem ainda
+  failed: Não foi possível alternar personagens. Tente novamente.
+  edit: Editar personagem
+no-character:
+  title: Nenhum personagem ainda
+  description: Crie um personagem para conversar e vê-lo no Palco.
+  create: Criar a partir de modelo
+  creating: Criando…
+  manage: Criar ou importar
+  failed: Não foi possível criar o personagem. Tente novamente.
+mobile-tools:
+  sign-in: Faça login no AIRI
+  account-description: Conta e preferências
+  sound: Som
+  character-voice: Voz do personagem
+  title: Configurações
+  appearance: Aparência
+  application: Aplicativo
+  more: Mais
+  background: Fundo
+  settings: Configurações
+  about: Sobre
+  view: Visualizar
+  close-view: Salvar e fechar controles de visualização
+  hearing: Audição
+  menu: Menu
+  menu-unread: Menu, {count} notificações não lidas
+chat:
+  card-permission:
+    model: 'Pergunte ao personagem: {purpose}'
+    network: 'Carregar da rede: {purpose}'
+    timers: 'Definir um timer repetitivo ({every}): {purpose}'
+    allow-once: Permitir uma vez
+    allow-always: Sempre permitir
+    deny: Não permitir
+  card-window:
+    take-out: Mover para o desktop
+    put-back: Mover para o chat
+    away: Movido para o desktop
+    waiting: Aguardando aprovação
+    failed: A janela não abriu
+  timers:
+    title: Timers
+    count: Timer {count} | Timers {count}
+    empty: Sem timers
+    groups:
+      repeating: Repetir
+      once: Uma vez
+    next: 'Próximo: {when}'
+    missed: 'Perdido: {when}'
+    in: em "{title}"
+    stalled:
+      missed: Perdido
+      failed: Falhou
+      character: Personagem excluído
+    stop: Parar
+    remove: Remover
+    waiting: Aguardando aprovação
+    stops-with: Parar ou Remover também interrompe 1 timer adicional | Parar ou Remover também interrompe {count} outros timers
+    failed: Os timers não começaram
+    retry: Tentar novamente
+    stop-failed: O timer parou, mas o cartão não conseguiu mostrá-lo.
+    stop-not-running: O timer não pode ser parado agora. Tente novamente em breve.
+    when:
+      yesterday: Ontem {time}
+      today: Hoje {time}
+      tomorrow: Amanhã {time}
+      in-two-days: '{day} {time}'
+      day: '{day} {time}'
+  task-contexts:
+    title: Conjuntos de trabalho da tarefa · Experimental
+    on: ' · Em'
+    description: Novas rodadas vão para a tarefa escolhida. O chat original permanece visível, e mensagens mais antigas não são atribuídas automaticamente.
+    limits: Use um provedor de Conversações ou Respostas sem estado privado. Imagens requerem um modelo com capacidade de visão, e voz precisa de uma transcrição completa.
+    enable: Ativar neste chat
+    active: Tarefa ativa
+    empty: Crie uma tarefa para sua próxima mensagem.
+    choose: Selecionar uma tarefa
+    unsettled: '{title} (não resolvido)'
+    name: Novo nome de tarefa
+    create: Criar tarefa
+    turn-off: Desativar
+    turn-off-prompt: Desativar...
+    turn-off-warning: O chat comum pode usar a conversa completa novamente.
+    cancel: Cancelar
+    busy: Aguarde a solicitação de chat atual e suas ferramentas terminarem.
+    update-failed: AIRI não pode salvar esta alteração. Tente novamente.
+    unreadable: O estado do conjunto de trabalho da tarefa é ilegível. Nenhuma mensagem de tarefa será enviada.
+    exact-title: Referências exatas da tarefa
+    exact-help: Mantenha o texto original de uma resposta curta quando um detalhe deve sobreviver à sumarização. Use a mesma chave com uma resposta mais recente para substituí-la. Esta é uma referência, não uma verificação ou aprovação.
+    exact-empty: Esta tarefa não tem mais respostas curtas para manter.
+    exact-key: Chave de referência
+    exact-source: Selecionar uma resposta original
+    exact-pin: Mantenha a resposta exata
+    exact-revoke: Revogar
+    exact-revoked: Revogado
+    errors:
+      provider-url: Conjuntos de trabalho de tarefa exigem uma URL de provedor sem estado sem credenciais ou consulta incorporadas
+      provider-private: Conjuntos de trabalho de tarefa exigem um provedor sem estado privado
+      provider-tools: Respostas com escopo de tarefa não podem retomar ferramentas gerenciadas pelo provedor
+      route-changed: A rota do provedor mudou durante esta transmissão; escolha-a antes de iniciar uma nova rodada
+      no-task-selected: Escolha um conjunto de trabalho de tarefa antes de enviar
+      task-changed: A tarefa selecionada mudou antes que esta transmissão terminasse; envie novamente
+      history-reordered: O histórico da tarefa foi reordenado ou contém uma identidade duplicada
+      history-edited: O histórico da tarefa não está disponível ou foi editado; inspecione o chat original
+      history-changed: O histórico da tarefa mudou durante o envio; inspecione o chat original e tente novamente
+      state-unavailable: O conjunto de trabalho de tarefa armazenado não está disponível ou foi alterado; nenhuma mensagem de tarefa foi enviada.
+      state-lost: O conjunto de trabalho de tarefa ativado perdeu seu estado local
+      storage-unavailable: O armazenamento local da tarefa não está disponível
+      storage-unverifiable: Não é possível verificar o conjunto de trabalho de tarefa ativado neste dispositivo
+      session-unavailable: Conjuntos de trabalho de tarefa exigem uma sessão de chat local aberta e privada
+      session-changed: A sessão de tarefa ao vivo mudou
+      locking-unavailable: Conjuntos de trabalho de tarefa exigem bloqueio de escritor único neste dispositivo
+      already-sending: Outra janela já está enviando para esta sessão de tarefa
+      mode-changed: Conjuntos de trabalho da tarefa foram alterados ao preparar este envio; envie novamente
+      invalid-index: Índice de conjunto de trabalho da tarefa inválido
+      notice-or-recipe: Um conjunto de trabalho de tarefa não pode usar um aviso ou receita armazenado
+      owner-input-only: Conjuntos de trabalho de tarefa suportam apenas entrada direta do proprietário, não cenas, avisos ou receitas
+      unsettled-turn: A rodada anterior da tarefa não tem um recibo de execução completo
+      turn-unsettled: Uma rodada nesta tarefa não tem um recibo finalizado. Escolha outra tarefa ou desligue o experimento.
+      nonportable-receipt: Esta tarefa contém um recibo de ferramenta não portátil.
+      unsettled-tool-receipt: Conjuntos de trabalho de tarefa não podem enviar um recibo de ferramenta não resolvido ou não textual.
+      ambiguous-message: Identidade ambígua para a mensagem da tarefa.
+      request-settled: A solicitação da tarefa já foi resolvida.
+      state-changed: Estado do conjunto de trabalho da tarefa alterado durante o salvamento
+      journal-changed: O diário da tarefa foi alterado durante a validação da sua passagem
+      retry-unsupported: A repetição não é suportada dentro de conjuntos de trabalho experimentais da tarefa
+      voice-transcript: A entrada de voz da tarefa requer uma transcrição concluída
+      media-unsupported: Esta mensagem da tarefa não pode usar esse anexo.
+      media-too-large: A mídia da tarefa excede o limite de tamanho do anexo do chat.
+      media-missing: A mídia da tarefa está faltando ou não é de propriedade deste chat.
+      media-mismatch: A mídia da tarefa não corresponde à mensagem original nesta tarefa.
+      vision-unsupported: O modelo selecionado deve suportar explicitamente a entrada de imagem da tarefa
+      evidence-limit: As referências exatas da tarefa atingiram o limite. Revogue uma ou use um novo conjunto de trabalho.
+      evidence-key: Chave de referência exata da tarefa inválida
+      evidence-source-missing: A revogação da referência exata da tarefa não tem uma fonte atual
+      evidence-mismatch: A referência exata da tarefa não corresponde a uma resposta original atual nesta tarefa
+      evidence-budget: As referências exatas da tarefa excedem seu orçamento de bytes. Revogue uma referência antes de adicionar outra.
+  audio:
+    hearing-disabled: '[Gravação de áudio: a transcrição está desativada.]'
+    transcription-unavailable: '[Gravação de áudio: a transcrição não está disponível.]'
+  provider-configuration:
+    title: O provedor de chat não está configurado
+    description: Escolha e valide um provedor nas Configurações antes de enviar uma mensagem.
+    action: Abrir configurações do provedor
+    sign-in-title: Faça login para começar a conversar
+    sign-in-description: Faça login para usar o provedor oficial AIRI, ou configure seu próprio provedor nas Configurações.
+    sign-in-description-official-only: Faça login para usar o provedor oficial AIRI.
+    sign-in-action: Fazer login
+  archived-session:
+    description: Este chat está arquivado. Restaure-o para continuar.
+    restore: Restaurar
+    restore-failed: Não foi possível restaurar o chat
+  daily-check-in:
+    granted: Verificação diária · +{amount} Flux
+    granted-with-streak: Verificação diária · +{amount} Flux · {streak} sequência de dias
+    dont-show-again: Não mostrar novamente
+    dismiss: Descartar
+  voice-message:
+    recording: Gravação
+    starting: Iniciando microfone
+    preview: Mensagem de voz gravada
+    transcribing: Transcrevendo…
+    position: Posição de reprodução
+    no-speech: Nenhuma fala foi reconhecida, então a mensagem de voz não foi enviada.
+  voice-composer:
+    unavailable: O microfone não está disponível. Verifique se está ligado em Ouvir.
+    audio: Mensagem de voz
+    transcription: Ditado
+    walkie: Walkie-talkie
+    mode-hint: Pressione e segure ou clique com o botão direito para escolher a entrada de voz
+    hold-to-talk: Segure para falar
+    hold-too-short: Segure por mais tempo para gravar
+    release-to-send: Solte para enviar
+    release-to-insert: Solte para inserir o texto
+    release-to-cancel: Solte para cancelar
+    release-to-transcribe: Solte para transcrever
+    to-text: Para texto
+    keyboard: Use o teclado
+    listening: Ouvindo…
+    processing: Finalizando…
+    cancel: Cancelar
+    discard: Descartar mensagem de voz
+    failed: Falha na entrada de voz
+    configure-title: Configurar Audição
+    configure-description: Selecione um provedor de transcrição e modelo no Ouvir para usar a ditação.
+    configure-action: Abrir Ouvir
+    mode: Entrada de voz
+    auto-send: Enviar quando a gravação parar
+    input-device: Microfone
+    system-default: Padrão do sistema
+    listen: Ouvir continuamente
+    push-to-talk: Pressione para falar
+    push-to-talk-unavailable: Este dispositivo não tem tecla Pressione para Falar, então o AIRI não escuta. Altere o modo de entrada nas configurações de Ouvir.
+    wake-word: Ouvir por palavras de ativação
+    hearing-settings: Mais configurações de Ouvir…
+    use-microphone: Usar microfone
+    microphone-off: O microfone está desligado
+    microphone-off-description: Ligue o microfone para gravar.
+    turn-on-microphone: Ligar
+    options-hint: Passe o mouse ou clique com o botão direito para opções
+    recording: Gravação
+    stop: Parar de gravar
+    stop-send: Parar e enviar
+    play: Reproduzir gravação
+    pause: Pausar
+  voice-preview:
+    processing: Finalizando a transcrição
+    device: Dispositivo de entrada de áudio
+    device-description: Selecione o microfone para esta gravação.
+    device-placeholder: Selecione um microfone
+    level: Nível de entrada
+    activity: Atividade de fala
+    silence: Silêncio
+    speech: Fala
+    threshold: Limiar de detecção
+    sensitivity: Sensibilidade
+    sensitivity-description: Ajuste o limiar do indicador de fala.
+    start: Iniciar gravação
+    stop: Finalizar gravação
+    failed: A operação de áudio falhou.
+  voice-draft:
+    title: Rascunho de voz
+    discard: Descartar rascunho
+    listening: Ouvindo
+    finalizing: Finalizando...
+    sent: Enviado
+    dismiss: Descartar
+    issues:
+      show: Mostrar problema {count} | Mostrar {count} problemas
+      voice: Entrada de voz
+      microphone: Microfone
+      wake-words: Palavras de ativação
+  voice-input: Entrada de voz
+  composer:
+    add: Adicionar
+    images: Imagens
+    call: Chamada de voz
+    send-failed: A mensagem não foi enviada. {error}
+  call:
+    mute: Silenciar o microfone
+    unmute: Desativar o mudo do microfone
+    hang-up: Desligar
+    failed: Não foi possível iniciar a chamada de voz
+    microphone-denied: A AIRI não pode usar o microfone.
+    microphone-off: O microfone está desligado. Ligue-o em Ouvir para iniciar uma chamada de voz.
+    busy: Finalize ou cancele a gravação primeiro, depois inicie a chamada de voz.
+    configure-description: Selecione um provedor de transcrição e um modelo no Ouvir para iniciar uma chamada de voz.
+  card-preview-note: Esta é uma prévia. O que você faz aqui não é salvo, e os dados armazenados dos cartões permanecem os mesmos.
+  notice:
+    label: Relatório de fundo de {name}
+    card: Relatório do cartão de {name}
+    report: Relatório completo
+    task:
+      subtitle: Tarefa de fundo
+    terminal:
+      title: Comando do terminal
+      exit-code: Código de saída
+      duration: Duração
+      timed-out: '{duration}, atingiu o limite de tempo'
+      error: Erro
+      output: Saída
+      error-output: Saída de erro
+      truncated: Muito longo. Isso mantém os primeiros {shown} de {total} caracteres.
+      ids:
+        session: Sessão
+        turn: Ligar
+        call: Chamada
+        request: Solicitação
+        action: Ação
+      outcome:
+        executed: Executado · código de saída {code}
+        executed-plain: Executado
+        failed: Falhou · código de saída {code}
+        failed-plain: Falhou
+        timed-out: Tempo esgotado · código de saída {code}
+        rejected: Rejeitado. Não foi executado.
+        cancelled: Cancelado antes de ser executado.
+        expired: A aprovação expirou. Não foi executado.
+        unknown: Resultado desconhecido
+  background-tasks:
+    label: Tarefas em segundo plano
+    stop: Parar {name}
+    dismiss: Descartar {name}
+    status:
+      running: Trabalhando em
+      done: Concluído
+      failed: Não finalizado
+      interrupted: Parado
+  judgment:
+    running: Avaliando {name}
+    judged: Avaliado {name}
+    reread: Pediu {name} novamente
+    invalid: Não foi possível julgar {name}
+  judgment-tool-call:
+    answer: Resposta
+    next: Então
+    reply: Responda como de costume
+    stay-quiet: Fique quieto
+    hint: 'Responda, levando em consideração: {text}'
+    recipe-steps: Use a receita {name}
+    recipe-decision: Julgue {name}
+    recipe-background: Entregue para a receita {name}
+    reread: O personagem não leu esta versão da pergunta, então recebeu a pergunta novamente.
+  recipe:
+    using: Usando a receita {name}
+    loaded: Usou a receita {name}
+    started: Entregou para a receita {name}
+    pending: A receita {name} aguarda aprovação
+    disabled: A receita {name} está desligada
+    unknown: Receita {name} não encontrada
+    refused: Receita {name} não começou
+    failed: Receita {name} não começou
+  recipe-tool-call:
+    task: Tarefa
+    usable: Receitas que você pode usar agora
+    pending: Esta receita aguarda sua aprovação.
+    disabled: Esta receita está desligada.
+    unknown: Nenhuma receita tem este nome.
+    refused: A receita não pôde começar.
+  command-menu:
+    label: Receitas
+  invoked-recipe:
+    steps: Receita usada {name}
+    background: Entregue à receita {name}
+    decision: Receita usada {name}
+    question: Pergunta
+    yes: Sim
+    no: Não
+  home-assistant-tool-call:
+    shown: Mostrando {count} de {total} dispositivos
+  web-search-tool-call:
+    results: Resultados para "{query}" · {count}
+  export-recovery-preview:
+    local:
+      product: Uso do Computador
+      scope: Demo local
+      heading: Verificar exportações de desenho
+      intro: Esta demo verifica os arquivos SVG que ela cria. Ela não abre seus desenhos.
+      files: Arquivos
+      loading: Leitura de registros
+      writes: Tentativas de escrita
+      reads: Verificações somente leitura
+      connecting: Conectando
+      reconnect: Reconectar e verificar C.svg
+      edit: Mudar a origem do C.svg
+      close: Encerrar esta verificação
+      refresh: Verifique o status novamente
+      basis: A verificação compara a versão da origem e o *digest* do arquivo SHA-256. Ela não avalia o desenho.
+      javascript: Ligue o JavaScript e abra a demonstração local novamente.
+      unknown: Progresso desconhecido
+      ended: Esta verificação terminou
+      ended-detail: Os registros expiraram. Você pode fechar esta página.
+      waiting: Verificação pausada
+      waiting-detail: A solicitação de exportação para C.svg chegou, mas a conexão foi fechada antes da resposta. Reconecte para ler o arquivo sem outra exportação.
+      checked: Todos os três arquivos correspondem
+      checked-detail: A versão e o *digest* do C.svg correspondem. Mude sua origem para ver quais registros expiram.
+      edited: Apenas o registro do C.svg expirou
+      edited-detail: A versão da origem foi alterada. As verificações para A.svg e B.svg ainda se aplicam. A demonstração não exporta os arquivos novamente.
+      mismatch: Incompatibilidade do *digest* do arquivo
+      mismatch-detail: Verifique a origem do C.svg. O resultado da exportação é desconhecido.
+      offline: Progresso indisponível
+      offline-detail: Leia o status local novamente. Esta ação não repete a última solicitação.
+    title: Exportação do desenho
+    sample: Prévia com dados de amostra
+    progress: '{count}/{total} verificados'
+    closed: Verificação encerrada
+    closed-note: Nenhum registro atual está disponível. Isso não significa que a exportação falhou.
+    matched-note: Todas as versões e *digests* de arquivo correspondem. Esta verificação não abre os PDFs.
+    waiting-note: Verifique a versão e o *digest* do {name} antes de exportá-lo novamente.
+    stale-note: Apenas o {name} precisa de uma nova verificação. Os outros dois registros ainda estão atuais.
+    unknown-note: Verifique os arquivos atuais antes de exportá-los novamente.
+    state:
+      matched: Versão e *digest* correspondem
+      waiting: Solicitação entregue, arquivo não verificado
+      stale: Verificação anterior desatualizada
+      unknown: Nenhuma evidência atual
+      not-sent: Solicitação não enviada
+      mismatch: Verificação não correspondeu
+      unavailable: Registro indisponível
+  tool-calls:
+    computer-use:
+      review: 'Verifique os resultados do desktop. Chamadas de ferramenta: {count}.'
+      review-failed: 'Verifique os resultados do desktop. Outras falhas de ferramenta: {failed}.'
+      rejected: A ferramenta relata uma ação rejeitada.
+      unknown: Resultado desconhecido. Verifique o estado atual antes de tentar novamente.
+      manual-check: Verifique o resultado esperado no aplicativo, como o arquivo salvo ou o valor alterado. Apenas um título de janela correspondente não o verifica. Se você não souber, não repita a ação.
+      cancelled: A ferramenta relata cancelamento antes do despacho.
+      denied: A ferramenta relata nenhuma autorização ou entrega de entrada.
+      pending: A ferramenta está esperando autorização.
+      authorized: A ferramenta relata autorização e entrega de entrada. Tarefa não verificada.
+      observed: Chamada de observação retornada. Tarefa não verificada.
+      matched: A ferramenta relata correspondência de janela. Tarefa não verificada.
+      mismatch: A ferramenta relata incompatibilidade de janela. Tarefa não verificada.
+      png: A ferramenta relata marcadores PNG correspondentes. Tarefa não verificada.
+      invalid-png: A ferramenta relata falha na verificação PNG. Tarefa não verificada.
+    running-one: Usando {name}
+    failed-one: '{name} não terminou'
+    combo-running: Combo ×{count}
+    combo: Combo com acerto de {count}
+    combo-failed: Combo com acerto de {count}, {failed} errou
+    arguments: Argumentos
+    result: Resultado
+    copy: Copiar dados brutos
+    copied: Copiado
+    raw: Dados brutos
+    other: Outros dados
+    widget: Widget
+    rerun: Executar novamente
+    card-making: Criando um cartão para esta ferramenta...
+    card-remaking: Criando um novo cartão...
+    card-regenerate: Criar um novo cartão
+    card-failed: Não foi possível criar um cartão para esta ferramenta
+    card-retry: Tente novamente
+    state:
+      executing: Executando
+      done: Concluído
+      error: Falhou
+  reply-card:
+    drawing: Desenhando um cartão...
+    raw: Dados brutos
+    card: Cartão
+  card:
+    previous-page: Página anterior
+    next-page: Próxima página
+    page: Página {current} de {total}
+    show-all: Mostrar todos {count}
+    show-less: Mostrar menos
+    show-full: Mostrar todos
+    send: Enviar
+    next-steps: Continuar falando
+  reply-approval:
+    label: Precisa da sua aprovação
+    waiting: A resposta continua após sua aprovação
+    writing-recipe: Escrevendo a receita…
+    result:
+      approved: Aprovado
+      partly: Aprovado {count}/{total}
+      rejected: Não aprovado
+      stopped: Resposta interrompida
+      changes: Pediu alterações
+    revise:
+      placeholder: O que mudar
+      send: Enviar
+      cancel: Cancelar
+    memory-share:
+      title: Adicionar uma memória a segredos compartilhados | Adicionar {count} memórias a segredos compartilhados
+      from: Memória de {name}, {time}
+      approve: Compartilhar | Compartilhar {count}
+      reject: Não compartilhar
+    memory-change:
+      title: Alterar um segredo compartilhado | Alterar {count} segredos compartilhados
+      approve: Alterar | Alterar {count}
+      reject: Não mude
+      rewrite: Reescrever
+      merge: Mesclar
+      forget: Excluir
+    recipe:
+      title: Salvar uma receita | Salvar {count} receitas
+      change-title: Alterar uma receita | Alterar {count} receitas
+      approve: Salvar e ativar | Salvar e ativar {count}
+      change-approve: Salvar a alteração | Salvar {count} alterações
+      changed:
+        name: Nome alterado
+        description: Quando usar alterado
+        keywords: Palavras-chave alteradas
+        steps: Passos alterados
+        background: Execução em segundo plano alterada
+        code: Código alterado
+        cards: Cartões alterados
+        permissions: Permissões alteradas
+      reject: Não salvar
+      revise: Alterar
+      background: Executa em segundo plano
+      answer: '{meaning}: {does}'
+      reply: Responda como de costume
+      stay-quiet: Fique quieto
+      hint: 'Responda levando em consideração: {hint}'
+      goto: Vá para a receita {name}
+      storage-lost: A alteração dá uma nova forma aos dados armazenados desta receita e não converte os dados antigos. Após a aprovação, seus cartões não leem mais o que armazenaram.
+  reply-choices:
+    label: Perguntas
+    other: Ou escreva sua própria resposta
+    send: Enviar
+    next: Próxima pergunta
+    send-answers: Enviar respostas
+    review: Revisar
+    answer-line: '{header}: {answer}'
+    writing: Escrevendo perguntas…
+  error-kinds:
+    setup:
+      title: O chat ainda não está configurado
+      hint: Verifique o modelo de chat e o provedor deste personagem.
+    agent-loop:
+      title: Esta rodada não pôde ser concluída
+      hint: Tente novamente, ou pergunte de outra forma.
+    too-large:
+      title: Esta mensagem é muito grande para ser enviada
+      hint: Uma captura de tela ou um anexo nesta rodada excedeu o limite de tamanho do serviço. Tente novamente com menos conteúdo.
+    auth:
+      title: O serviço do modelo recusou o login
+      hint: Verifique a chave de API deste serviço nas configurações do provedor.
+      hint-signed-out: Você está desconectado. Faça login e tente novamente.
+      action-sign-in: Entrar
+      action-providers: Abrir Provedores
+    no-credit:
+      title: Fora do Fluxo para esta solicitação
+      hint: Recarregue ou assine na página de Assinatura, e tente novamente.
+      hint-provider: O serviço da sua chave não tem crédito restante. Recarregue lá e tente novamente.
+      action: Abrir Assinatura
+    rate-limit:
+      title: Muitas solicitações no momento
+      hint: Aguarde um momento e tente novamente.
+    not-found:
+      title: O modelo ou o endereço não foi encontrado
+      hint: Verifique o nome do modelo e a URL base nas configurações do provedor.
+    bad-request:
+      title: O serviço do modelo rejeitou esta solicitação
+      hint: Abra os detalhes para ver o motivo do serviço.
+    server:
+      title: O serviço do modelo está com problemas
+      hint: O problema está no lado do serviço. Tente novamente mais tarde.
+    timeout:
+      title: O serviço não respondeu a tempo
+      hint: Tente novamente. Se acontecer novamente, verifique sua rede.
+    network:
+      title: Não foi possível contatar o serviço
+      hint: Verifique sua conexão de rede e tente novamente.
+  error-details:
+    show: Detalhes
+    hide: Ocultar
+  images:
+    empty: Compartilhe um pensamento ou uma foto.
+    use-vision: Use o modelo de visão para imagens no chat.
+    use-vision-description: Escolha um provedor e modelo abaixo. Ele lê as imagens anexadas antes que o modelo de chat responda. Sem um modelo de visão, as imagens vão diretamente para o modelo de chat.
+    attach: Anexar imagens
+    remove: Remover {name}
+    unsupported: Use imagens PNG, JPEG, WebP ou GIF.
+    too-large: Cada imagem deve ter 3 MB ou menos.
+    too-many: Anexe até {count} imagens por vez.
+    total-too-large: Todas as imagens anexadas juntas devem ter 3 MB ou menos.
+    read-failed: Não foi possível ler esta imagem. Tente novamente.
+    no-description: O modelo de visão não retornou descrição da imagem. Verifique Configurações → Módulos → Visão e tente novamente.
+    reading: Lendo imagens…
+    description: Anexo de imagem
+    view-full: Ver tamanho completo
+  actions:
+    reply: Responder
+    retry: Tentar novamente
+    retry-busy: Aguarde este chat terminar suas solicitações atuais antes de tentar novamente.
+    retry-desktop-action: Verifique o resultado no aplicativo antes de enviar uma nova solicitação. Se você não souber o que aconteceu, não repita a ação.
+    send: Enviar mensagem
+    stop: Parar resposta
+  message:
+    character-name:
+      airi: AIRI
+      core-system: Sistema Central
+      you: Você
+  reply:
+    cancel: Cancelar resposta
+    message: Mensagem
+    replying-to: Respondendo a {name}
+  reasoning: Raciocínio
+  swipe-demo:
+    show-label: Mostrar rótulos
+    delete: Excluir
+    archive: Arquivar
+    pin: Fixar
+    actions: Mostrar ações
+    row: Chat {n}
+  sessions:
+    delete-short: Excluir
+    confirm-delete-short: Confirmar exclusão
+    title: Chats
+    new: Novo chat
+    new-with-character: Novo chat com {name}
+    current: Atual
+    confirm-delete: Excluir este chat e suas mensagens?
+    cancel: Cancelar
+    empty: Ainda não há chats. Use o Novo chat acima para começar um.
+    empty-character: Ainda não há chats com {name}. Use o botão acima para começar o primeiro.
+    new-chat-fallback: Novo chat
+    delete: Excluir chat
+    rename: Renomear chat
+    rename-short: Renomear
+    rename-input: Nome do chat
+    rename-placeholder: Inserir um nome de chat
+    save-rename: Salvar nome do chat
+    cancel-rename: Cancelar renomeação
+    select: Selecionar chats
+    select-all: Selecionar todos
+    clear-selection: Limpar seleção
+    done-selecting: Concluído
+    delete-selected: Excluir {count}
+    confirm-delete-selected: Confirmar exclusão de {count}
+    all-conversations: Todos os chats
+    last-message-you: 'Você: {text}'
+    character-settings: Configurações do personagem
+    switch-place: Alternar visualização
+    unknown-character: Personagem desconhecido
+    pinned: Fixado
+    archived: Arquivado
+    more-actions: Mais ações
+    pin: Fixar
+    unpin: Desfixar
+    archive: Arquivar
+    unarchive: Restaurar
+    selected: '{count} selecionado'
+    empty-archive: Nenhum chat arquivado. Chats arquivados ficam aqui.
+    search: Buscar chats
+    search-close: Fechar busca
+    search-clear: Limpar busca
+    search-empty: Nenhum chat contém "{query}"
+    searching: Buscando chats…
+    search-failed: Alguns chats não puderam ser pesquisados
+    save-failed: A alteração não pôde ser salva
+  panel:
+    resize: Arraste para redimensionar o painel de chat. Dê um duplo-clique para redefinir.
+avatar-model-missing:
+  title: Nenhum modelo selecionado
+  unavailable-title: Este modelo não está neste dispositivo
+  description: Selecione um modelo para mostrar {name} no Palco.
+  select: Selecionar modelo
+  downloading-title: Baixando o modelo de {name}
+  downloading-progress: '{percent}%'
+render-error:
+  title: O modelo {renderer} não pôde ser renderizado
+  description: O modelo foi selecionado, mas a Etapa não conseguiu exibi-lo.
+  report-description: 'A renderização de {renderer} falhou. ID do Modelo: {modelId} Erro: {error}'
+startup:
+  migrating: Atualizando seus dados…
+  failed: Inicialização falhou
+  failed-resource: Não foi possível carregar {resource}
+  recover: Tente novamente. Se falhar novamente, abra os detalhes abaixo.
+  recover-model: Tente novamente ou continue sem um personagem. Você pode selecionar outro modelo mais tarde.
+  details: O que aconteceu?
+  close-details: Fechar detalhes
+  retry: Tentar novamente
+  continue-without-model: Continuar de qualquer maneira
+  model-timeout: O modelo de personagem demorou muito para carregar. Verifique sua conexão e tente novamente.
+  resources:
+    auth: Configurações da conta
+    modelIndex: Lista de modelos
+    card: Configurações do personagem
+    chat: Histórico de conversas
+    services: Serviços do aplicativo
+    modelData: Modelos salvos
+    modelSelection: Configurações do modelo
+    audio: Configurações de áudio
+    route: Página
+    model: Modelo de personagem
+message: Diga algo...
+theme:
+  title: Tema
+  system: Sistema
+  light: Claro
+  dark: Escuro
+  switch-to-light: Mudar para o tema claro
+  switch-to-dark: Mudar para o tema escuro
+  switch-to-system: Seguir o tema do sistema
+send-mode:
+  title: Enviar tecla
+  enter: Entrar
+  ctrl-enter: Ctrl + Enter
+  double-enter: Enter duplo
+speech-output:
+  mute: Silenciar voz
+  unmute: Desativar silêncio da voz
+operations:
+  load-models: Carregando modelos
+  load-models-status:
+    loading: Carregando
+    ready: Pronto
+select-a-audio-input: Selecione uma Entrada de Áudio
+select-a-model: Selecione um modelo
+select-a-voice: Escolha uma voz
+viewers:
+  debug-menu:
+    emotions: Emoções
+    emotions-btn:
+      angry: 😠 Bravo
+      awkward: 😳 Envergonhado
+      happy: 😄 Feliz
+      neutral: 🙂 Neutro
+      question: 🤔 Pergunta
+      sad: 😫 Triste
+      surprised: 🤯 Surpreso
+      think: 🤨 Pensar
+    vrm:
+      camera: Câmera
+      model:
+        title: Modelo
+profile-switcher:
+  no-profile: Sem Perfil
+  no-profiles: Ainda não há perfis
+  save-as-new: Salvar como Novo Perfil
+  new-profile-name: Nome do personagem
+  manage: Gerenciar personagens
+waiting: Aguardando
+websocket-status:
+  connected: Conectado
+  disconnected: Sem conexão
+  open-settings: Abrir configurações de conexão
+status:
+  preparing: Preparando microfone
+  listening: Ouvindo
+  paused: Ouvindo pausado enquanto a AIRI fala
+  transcribing: Transcrevendo
+  hearing-error: Não foi possível transcrever o áudio
+  no-transcript: A fala reconhecida aparecerá aqui.
+  signing-in: Finalizar login no seu navegador
+  confirming: Confirmando login
+  signed-in: Logado
+  sign-in-error: Falha no login
+  sign-in-unconfirmed: Não foi possível confirmar sua sessão. Por favor, faça login novamente.
+  dismiss: Descartar
+  configure-hearing: Selecione e configure um provedor de audição nas Configurações.
+model-assets:
+  retry: Tentar novamente
+  errors:
+    network: Não foi possível conectar a {host}. Verifique sua rede ou configurações de proxy.
+    server: '{host} retornou um erro (HTTP {status}).'
+    incomplete: O download de {host} parou antes de terminar.
+    unknown: 'O download parou com um erro: {error}'
+notifications:
+  title: Notificações
+  open: Abrir notificações
+  open-unread: Abrir notificações, {count} não lidas
+  mark-all-read: Marcar todos como lidos
+  empty: Nenhuma notificação ainda
+  loading: Carregando notificações
+  back: Voltar
+  error: Não foi possível carregar as notificações.
+  retry: Tentar novamente
+  just-now: Acabou de agora
+  kinds:
+    flux-granted:
+      title: Você recebeu {amount} Flux
+    subscription-renewed:
+      title: '{plan} renovado'
+      body: Ativo até {periodEnd}.
+    subscription-payment-failed:
+      title: Pagamento de renovação falhou
+      body: Nós tentaremos novamente em {retryAt}. Atualize seu método de pagamento para manter {plan}.
+      body-no-retry: Atualize seu método de pagamento para manter {plan}.
+announcements:
+  cover: Capa do anúncio
+  title: Anúncios
+  open: Anúncios abertos
+  close: Anúncios fechados
+  loading: Carregando anúncios
+  empty: Nenhum anúncio no momento.
+  error: Não foi possível carregar os anúncios.
+  retry: Tentar novamente
+about:
+  build: Informações da compilação do aplicativo
+  version: Versão
+  branch: Branch
+  commit: Commit
+  built-on: Construído em
+  links: Sobre
+  home: Início
+  documentation: Documentação
+journal-preview:
+  download: Baixar imagem
+  close: Fechar
+  save: Salvar no computador
+godot:
+  title: Godot Stage (Experimental)
+  running: Godot Stage (experimental) está rodando...
