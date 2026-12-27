@@ -1727,6 +1727,7 @@ pages:
               placeholder: Enter the voice name, for example alloy or echo
             description: Customize how your AI assistant speaks
             pitch-description: Tune the pitch of the voice
+            speed-description: Adjust the speech speed (0.5x to 2x)
       title: Speech
     title: Modules
     vision:

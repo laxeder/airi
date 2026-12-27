@@ -569,6 +569,18 @@ describe('provider config store', () => {
     })
   })
 
+  it('returns cloneable providers from ensureProvider', () => {
+    const store = installStore()
+
+    const created = store.ensureProvider(localProvider.id, localProvider.definitionId, {
+      voiceSettings: { speed: 1 },
+    })
+    expect(() => structuredClone(created)).not.toThrow()
+
+    const existing = store.ensureProvider(localProvider.id, localProvider.definitionId)
+    expect(() => structuredClone(existing)).not.toThrow()
+  })
+
   it('keeps nested configuration cloneable after a patch or a model change', async () => {
     const store = installStore()
     store.providers[localProvider.id] = {

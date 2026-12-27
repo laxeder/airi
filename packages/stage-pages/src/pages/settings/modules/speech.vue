@@ -25,6 +25,7 @@ import {
   Skeleton,
   Textarea,
 } from '@proj-airi/ui'
+import { useDebounceFn } from '@vueuse/core'
 import { generateSpeech } from '@xsai/audio'
 import { storeToRefs } from 'pinia'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
@@ -62,6 +63,63 @@ const {
   trackVoiceSelected,
 } = useAnalytics()
 
+const errorMessage = ref('')
+const speedProviderId = computed(() => activeSpeechProvider.value)
+const supportsSpeechSpeed = computed(() => {
+  const providerId = speedProviderId.value
+  if (!providerId || providerId === 'speech-noop')
+    return false
+  if (providerId === 'kitsune-tts')
+    return true
+  const config = providerStore.getProviderConfig(providerId) as Record<string, unknown> | undefined
+  return !!config && typeof config.voiceSettings === 'object' && config.voiceSettings !== null
+})
+
+function readSpeechSpeed() {
+  const providerId = speedProviderId.value
+  if (!providerId)
+    return 1
+  const config = providerStore.getProviderConfig(providerId) as Record<string, unknown> | undefined
+  const voiceSettings = config?.voiceSettings as { speed?: unknown } | undefined
+  return typeof voiceSettings?.speed === 'number' ? voiceSettings.speed : 1
+}
+
+const speechSpeed = ref(readSpeechSpeed())
+watch(
+  [speedProviderId, () => providerStore.getProviderConfig(speedProviderId.value)?.voiceSettings],
+  () => {
+    speechSpeed.value = readSpeechSpeed()
+  },
+  { immediate: true, deep: true },
+)
+
+const persistSpeechSpeed = useDebounceFn(async (providerId: string, value: number) => {
+  try {
+    await providersStore.initializeProvider(providerId)
+    const config = providerStore.getProviderConfig(providerId) as Record<string, unknown> | undefined
+    if (!config)
+      return
+    const currentVoiceSettings = typeof config.voiceSettings === 'object' && config.voiceSettings !== null
+      ? config.voiceSettings as Record<string, unknown>
+      : {}
+    await providerStore.patchProviderConfig(providerId, {
+      voiceSettings: { ...currentVoiceSettings, speed: value },
+    })
+    await providersStore.validateProvider(providerId)
+  }
+  catch (error) {
+    errorMessage.value = errorMessageFrom(error) ?? 'An unknown error occurred'
+  }
+}, 350)
+
+function updateSpeechSpeed(value: number) {
+  speechSpeed.value = value
+  const providerId = speedProviderId.value
+  if (!providerId || providerId === 'speech-noop')
+    return
+  void persistSpeechSpeed(providerId, value)
+}
+
 const voiceSearchQuery = ref('')
 const useSSML = ref(false)
 const testText = ref(t('settings.pages.modules.speech.sections.section.playground.default-text'))
@@ -69,7 +127,6 @@ const ssmlText = ref('')
 const isGenerating = ref(false)
 const audioUrl = ref('')
 const audioPlayer = ref<HTMLAudioElement | null>(null)
-const errorMessage = ref('')
 let previewCancellation = new AbortController()
 
 watch(() => speechStore.enabled, (enabled) => {
@@ -974,6 +1031,16 @@ async function handleDeleteProvider(providerId: string) {
               :description="t('settings.pages.modules.speech.sections.section.voice-settings.pitch-description')"
               :min="-100" :max="100" :step="1"
               :format-value="value => `${value}%`"
+            />
+            <FieldRange
+              v-if="supportsSpeechSpeed"
+              :model-value="speechSpeed"
+              :label="t('settings.pages.providers.provider.common.fields.field.speed.label')"
+              :description="t('settings.pages.modules.speech.sections.section.voice-settings.speed-description')"
+              :min="0.5" :max="2" :step="0.01"
+              :default-value="1"
+              :format-value="value => `${Number(value).toFixed(2)}x`"
+              @update:model-value="updateSpeechSpeed"
             />
             <!-- SSML Support -->
             <FieldCheckbox

@@ -303,7 +303,7 @@ export const useProviderConfigStore = defineStore('provider-config', () => {
   }
 
   function ensureProvider(providerId: string, definitionId: string, config: Record<string, unknown> = {}) {
-    const current = providers.value[providerId]
+    const current = getRawProvider(providerId)
     if (current)
       return current
 
@@ -314,13 +314,13 @@ export const useProviderConfigStore = defineStore('provider-config', () => {
     const provider: StoredProvider = {
       id: providerId,
       definitionId,
-      config,
+      config: { ...config },
       status: 'unconfigured',
       configuredBy: definition.configuredBy ?? 'user',
     }
     providers.value[providerId] = provider
     delete pendingDeletes.value[providerId]
-    return provider
+    return getRawProvider(providerId) ?? provider
   }
 
   function markProviderAdded(providerId: string) {

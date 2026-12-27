@@ -2,6 +2,27 @@
 
 Registro das alterações feitas neste fork em relação ao `upstream/main`. A cada mudança relevante, adicione uma entrada no topo com data, objetivo, arquivos principais e forma de reverter.
 
+## 2026-12-27 — Velocidade da fala visível na página Fala
+
+### Objetivo
+
+- O controle de velocidade do Kitsune-TTS existia apenas na página de provedor e ficava pouco descoberto; além disso, abrir a página de um provedor ainda não configurado falhava com `DataCloneError` no `ensureProvider`.
+
+### Principais alterações
+
+- **Configurações → Fala** (`packages/stage-pages/src/pages/settings/modules/speech.vue`): adicionado slider **Velocidade** (0.5x–2.0x, padrão 1.0x) na seção *Configuração de Voz* quando o provedor ativo usa `voiceSettings.speed` (inclui Kitsune-TTS e VOICEVOX); alterações são salvas em `providers.configured.<id>.config.voiceSettings.speed` com debounce e revalidação do provedor.
+- **Correção do provedor** (`packages/stage-ui/src/stores/providers/config.ts`): `ensureProvider` agora retorna o registro sem proxy reativo (via `getRawProvider`), evitando `DataCloneError` ao abrir a página de um provedor ainda não criado em memória.
+- **i18n**: descrição `speed-description` adicionada em pt-BR/en.
+
+### Validação
+
+- Playwright/Brave em `localhost:5174`: página do Kitsune TTS abre sem erro e exibe Velocidade/Expressividade; slider da página **Fala** aparece para Kitsune e persiste `voiceSettings.speed` (testado 1.5x).
+- 25 testes de `config.test.ts` passando; typecheck `stage-ui`/`stage-pages` OK; eslint sem erros.
+
+### Reversão
+
+- `git revert <commit>`. O slider pode ser removido da página `speech.vue`; a correção de `ensureProvider` é independente e deve ser mantida.
+
 ## 2026-12-27 — Catálogo ampliado: Live2D, filtros e fonte remota
 
 ### Objetivo

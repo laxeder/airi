@@ -1665,6 +1665,7 @@ pages:
               placeholder: Insira o nome da voz, por exemplo alloy ou echo
             description: Personalize como seu assistente de IA fala
             pitch-description: Ajuste o tom da voz
+            speed-description: Ajuste a velocidade da fala (0,5x a 2x)
       title: Fala
     title: Módulos
     vision:
