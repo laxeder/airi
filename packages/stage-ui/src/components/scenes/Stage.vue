@@ -151,7 +151,7 @@ function onVRMInteract(target: VrmInteractionTarget) {
   vrmViewerRef.value?.setExpression(getVrmInteractionExpression(target), 1)
 }
 
-const { onBeforeMessageComposed, onBeforeSend, onTokenLiteral, onTokenSpecial, onToolCallStart, onStreamEnd, onAssistantResponseEnd } = useChatStore()
+const { onBeforeMessageComposed, onBeforeSend, onTokenLiteral, onTokenSpecial, onStreamEnd, onAssistantResponseEnd } = useChatStore()
 // This context registers the hooks that speak a reply, so chat actions must run here.
 const releaseSpeechPlayerRole = usePiniaSynced().addRole(syncedRoles.speechPlayer)
 const cardRuntime = useCardRuntimeStore()
@@ -531,13 +531,6 @@ chatHookCleanups.push(onTokenSpecial(async (special, context) => {
     await playSpecialToken(special, { turnId: context.turnId })
   else
     voice.getSpeech(context)?.special(special)
-}))
-
-chatHookCleanups.push(onToolCallStart(async (context) => {
-  if (!holdsVoice(context))
-    return
-  // Discard the pre-tool preamble (for example "let me check") before it plays; the next round speaks the result.
-  voice.restartSpeech(context)
 }))
 
 chatHookCleanups.push(onStreamEnd(async (context) => {

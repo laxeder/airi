@@ -313,19 +313,6 @@ export const useVoiceStore = defineStore('voice', () => {
     return responses.get(turnKey(turn))?.speech
   }
 
-  /**
-   * Drops queued speech of the current round and opens a fresh producer for the answer that follows a tool call.
-   * Preamble text before a tool call is stale by the time the tool returns, so it is cancelled before playback.
-   */
-  function restartSpeech(turn: TurnRef) {
-    const entry = responses.get(turnKey(turn))
-    if (!entry || entry.response.closed)
-      return undefined
-    entry.speech?.cancel('Tool call started')
-    entry.speech = entry.response.openSpeech({ purpose: 'answer' })
-    return entry.speech
-  }
-
   async function finishResponse(turn: TurnRef) {
     const key = turnKey(turn)
     const entry = responses.get(key)
@@ -765,5 +752,5 @@ export const useVoiceStore = defineStore('voice', () => {
     void stopListening()
   })
 
-  return { controller, state, transcript, error, drafts, activeTurns, callActive, callMuted, startCall, endCall, setCallMuted, beginInput, beginManual, endInput, cancelInput, sendDraft, discardDraft, startResponse, getSpeech, restartSpeech, finishResponse, interrupt, connectOutput, connectSpeechNode, connectTools, startListening, stopListening, resolveWakeTarget }
+  return { controller, state, transcript, error, drafts, activeTurns, callActive, callMuted, startCall, endCall, setCallMuted, beginInput, beginManual, endInput, cancelInput, sendDraft, discardDraft, startResponse, getSpeech, finishResponse, interrupt, connectOutput, connectSpeechNode, connectTools, startListening, stopListening, resolveWakeTarget }
 })

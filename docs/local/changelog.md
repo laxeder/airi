@@ -2,6 +2,28 @@
 
 Registro das alterações feitas neste fork em relação ao `upstream/main`. A cada mudança relevante, adicione uma entrada no topo com data, objetivo, arquivos principais e forma de reverter.
 
+## 2026-12-27 — Fala imediata de cada frase (incluindo pré-ferramenta)
+
+### Objetivo
+
+- A fala do preâmbulo antes de uma ferramenta estava sendo cancelada e o primeiro trecho da resposta final só saía depois de a mensagem estar quase/ totalmente pronta, porque o corte esperava 10 palavras e o TTS levava ~0,6 s.
+- O comportamento correto é falar tudo o que for escrito, em frases curtas, começando pelo preâmbulo e continuando na resposta final sem cortar nem esperar a mensagem inteira.
+
+### Principais alterações
+
+- **Sem cancelamento no tool call** (`packages/stage-ui/src/components/scenes/Stage.vue`, `stores/voice.ts`): removido o hook que chamava `voice.restartSpeech` para descartar o preâmbulo; a fala agora permanece no mesmo `SpeechStream` e o preâmbulo é reproduzido enquanto a ferramenta roda.
+- **Primeiro trecho mais curto** (`packages/core-agent/src/voice/output/speech-transformation/segmenter.ts`): com `earlyFlush`, o limite padrão caiu de 10 para **6 palavras** (e pontuação fraca após 3 palavras), então a síntese começa quase junto com o início do texto.
+- **Testes ajustados** para o novo limite de 6 palavras.
+
+### Validação
+
+- `core-agent` build/typecheck OK; testes de segmentador/response passando (32).
+- `stage-ui` typecheck OK; app reiniciado.
+
+### Reversão
+
+- `git revert <commit>`. Para voltar ao corte em 10 palavras, altere `maximumWords` em `segmenter.ts`.
+
 ## 2026-12-27 — Fala frase a frase (início imediato do áudio)
 
 ### Objetivo
