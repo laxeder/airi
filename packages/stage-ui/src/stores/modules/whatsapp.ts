@@ -19,10 +19,12 @@ import { nanoid } from 'nanoid'
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 
-import { useTextGeneration } from '../../composables/text-generation'
 import { useVisionInference } from '../../composables/vision/use-vision-inference'
+import { extractMessageText } from '../../libs/chat-sync'
 import { isIgnoreOutput, normalizeWebhookPayload, truncateText } from '../../libs/whatsapp/payload'
 import { useCharacterRuntimeConfig } from '../character/runtime-config'
+import { useChatStore } from '../chat'
+import { useChatSessionStore } from '../chat/session-store'
 import { usePromptOverridesStore } from '../prompts'
 import { useProviderConfigStore } from '../providers/config'
 import { useProviderStore } from '../providers/provider'
@@ -44,7 +46,6 @@ const DEFAULT_HOST = '127.0.0.1'
 const DEFAULT_PORT = 8788
 const MAX_EVENTS = 100
 const MAX_DEDUPE = 500
-const PROCESS_TIMEOUT_MS = 120_000
 
 let bridge: WhatsAppBridge | undefined
 
@@ -124,7 +125,6 @@ export const useWhatsAppStore = defineStore('whatsapp', () => {
   const hearing = useHearingStore()
   const vision = useVisionStore()
   const promptOverrides = usePromptOverridesStore()
-  const { generateText } = useTextGeneration()
   const { runVisionInference } = useVisionInference()
   const consciousness = useConsciousnessStore()
 
@@ -559,22 +559,27 @@ export const useWhatsAppStore = defineStore('whatsapp', () => {
       if (!systemText.trim() || !messageText.trim())
         throw new Error('Os prompts do WhatsApp estão desativados. Restaure os prompts em Configurações → Prompts.')
 
-      const turns = [
-        { id: `whatsapp-system-${eventId}`, type: 'system' as const, authority: 'system' as const, content: [{ type: 'text' as const, text: systemText }] },
-        { id: `whatsapp-message-${eventId}`, type: 'user' as const, content: [{ type: 'text' as const, text: messageText }] },
-      ]
-      const controller = new AbortController()
-      const timeout = setTimeout(() => controller.abort(new Error('Tempo esgotado ao processar a mensagem.')), PROCESS_TIMEOUT_MS)
-      let reply = ''
-      try {
-        reply = await generateText({ providerId: model.providerId, model: model.model, maxTokens: 900 })({ turns }, controller.signal)
-      }
-      finally {
-        clearTimeout(timeout)
-      }
+      const chat = useChatStore()
+      const chatSession = useChatSessionStore()
+      const sessionId = chatSession.activeSessionId
+      if (!sessionId || !await chatSession.loadSession(sessionId))
+        throw new Error('Nenhuma conversa ativa no chat da IA para receber a mensagem do WhatsApp.')
 
-      const result = reply.trim()
-      const ignored = isIgnoreOutput(result)
+      const receipt = await chat.notifyConversation(sessionId, {
+        source: 'WhatsApp',
+        messageId: `whatsapp:${eventId}`,
+        text: messageText,
+        systemPromptSupplement: systemText,
+        modelOverride: { providerId: model.providerId, model: model.model },
+      }, { waitForCompletion: true })
+      if (!receipt)
+        throw new Error('A conversa ativa do chat da IA não aceitou o aviso do WhatsApp.')
+
+      const reply = await chat.replyOf(receipt)
+      if (reply?.role === 'error')
+        throw new Error(reply.content)
+      const result = reply ? extractMessageText(reply).trim() : ''
+      const ignored = !result || isIgnoreOutput(result)
       if (!ignored) {
         await bridge?.notify?.({
           title: `WhatsApp · ${chatName}`,

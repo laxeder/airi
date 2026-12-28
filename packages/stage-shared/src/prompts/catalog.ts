@@ -823,18 +823,17 @@ Quando desenhar uma carta, ainda diga a resposta em si no seu texto, porque seu 
     id: 'whatsapp.system',
     group: 'whatsapp',
     title: 'WhatsApp — instruções da IA',
-    description: 'Prompt de sistema usado ao interpretar mensagens recebidas pelo WhatsApp. Variável: {{prompt}}.',
-    defaultText: `Você é o assistente de WhatsApp da AIRI. Você recebe mensagens que chegam pelo WhatsApp e prepara uma resposta curta e útil para o dono, seguindo as instruções abaixo.
+    description: 'Prompt de sistema complementar usado quando uma mensagem do WhatsApp entra no chat da IA. Variável: {{prompt}}.',
+    defaultText: `Chegou uma mensagem pelo WhatsApp para você avaliar no chat da AIRI. Ela não foi enviada pelo dono; é um aviso externo do WhatsApp.
 
-Instruções do dono:
+Instruções do dono para o WhatsApp:
 {{prompt}}
 
-Regras:
-- Responda em português do Brasil, de forma direta e clara.
-- Faça exatamente o que as instruções do dono pedirem com a mensagem.
-- Não invente informações que não estejam na mensagem.
-- Se a mensagem for de áudio, imagem ou documento, use a transcrição, descrição ou extração fornecida.
-- Se não houver nada que mereça a atenção do dono, responda apenas: IGNORAR`,
+Use as instruções acima junto com sua personalidade, memória, histórico e ferramentas do chat. Faça exatamente o que o dono pediu para fazer com mensagens do WhatsApp.
+- Se a mensagem exigir que você comente ou aja no chat da IA, responda normalmente no chat com o resultado pedido.
+- Se não houver nada que deva ser dito ou feito agora, não escreva nenhum texto de resposta: fique em silêncio (não responda "IGNORAR").
+- Não invente informações que não estejam na mensagem ou no contexto.
+- Se a mensagem for de áudio, imagem ou documento, use a transcrição, descrição ou extração fornecida.`,
   },
   {
     id: 'whatsapp.message',

@@ -2,6 +2,28 @@
 
 Registro das alterações feitas neste fork em relação ao `upstream/main`. A cada mudança relevante, adicione uma entrada no topo com data, objetivo, arquivos principais e forma de reverter.
 
+## 2026-12-28 — WhatsApp entra no chat da IA como aviso e o personagem decide se responde
+
+### Objetivo
+
+- Fazer mensagens recebidas pelo WhatsApp serem processadas pela conversa ativa da IA (personagem, histórico, memória, ferramentas e voz), e não por uma chamada isolada de modelo; a IA deve entender que é uma mensagem do WhatsApp, seguir o prompt configurado e decidir se comenta/age no chat ou fica em silêncio.
+- Corrigir o histórico do módulo, que marcava mensagens como "Respondido" mesmo sem resposta real.
+
+### Principais alterações
+
+- `packages/stage-ui/src/stores/modules/whatsapp.ts`: o processamento agora envia a mensagem como aviso (`chat.notifyConversation` com `source: 'WhatsApp'`, texto de `whatsapp.message`, `whatsapp.system` como `systemPromptSupplement` e modelo do módulo/personagem como `modelOverride`) para a sessão ativa do chat; aguarda o turno e lê a resposta proativa real via `chat.replyOf`. Sem texto ou com `IGNORAR` → status `ignored`; com resposta → `answered`; falha do chat → `error`. Remove a chamada direta a `generateText`.
+- `packages/stage-ui/src/stores/chat.ts`: `ChatSendPayload`/`notifyConversation` aceitam `systemPromptSupplement` e `modelOverride` opcionais por requisição; `prepareSend` e `resolveStep` usam o override sem trocar personagem, histórico ou ferramentas.
+- `packages/stage-shared/src/prompts/catalog.ts`: `whatsapp.system` reescrito para orientar a personagem do chat a usar as instruções do dono, responder no chat quando fizer sentido e não escrever nada (em vez de responder "IGNORAR") quando não houver o que comentar.
+
+### Validação
+
+- Typechecks `stage-ui`, `stage-pages`, `stage-tamagotchi`, `stage-shared` OK; testes de prompts (5/5) e payload WhatsApp (4/4) passando.
+- Em execução real no app: mensagens reais do WhatsApp apareceram no histórico como avisos (não como mensagem do dono), o personagem respondeu de forma proativa no chat usando o contexto/prompt (ex.: mensagem recebida do Laxeder sobre o que outra pessoa falou), mensagens sem interesse ficaram sem resposta com status `ignored`, e eventos sem texto passaram a ser `ignored` em vez de `answered`. O teste manual inserido no chat foi removido depois.
+
+### Reversão
+
+- `git revert <commit>`; o armazenamento de eventos e chats do módulo permanece compatível.
+
 ## 2026-12-28 — WhatsApp: mensagens de contatos com LID voltam a casar com os chats selecionados
 
 ### Objetivo

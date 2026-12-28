@@ -147,6 +147,10 @@ export interface ChatSendPayload {
   temperature?: number
   /** Request-specific top_p override. */
   topP?: number
+  /** Request-only system prompt supplement, such as module instructions. Never stored in history. */
+  systemPromptSupplement?: string
+  /** Request-only model selection override. The chat keeps the session character and its tools and history. */
+  modelOverride?: { providerId: string, model: string }
   /** The text comes from a card that the owner pressed, not from the owner. See `sentByCard` of a stored message. */
   sentByCard?: { source: string, recipeId: string }
   /** The reply whose question or card sent the text. A reply sends one message at a time, from all windows together. */
@@ -576,7 +580,7 @@ export const useChatStore = defineStore('chat', () => {
    * Tells a conversation about finished background work. The main agent reads the notice and decides what to say, or stays quiet.
    * Only the owner's own conversation gets a notice, so background results never reach a scene.
    */
-  async function notifyConversation(sessionId: string, notice: { source: string, text: string, messageId?: string, sentByCard?: ChatSendPayload['sentByCard'] }, options: {
+  async function notifyConversation(sessionId: string, notice: { source: string, text: string, messageId?: string, sentByCard?: ChatSendPayload['sentByCard'], systemPromptSupplement?: string, modelOverride?: ChatSendPayload['modelOverride'] }, options: {
     waitForCompletion?: boolean
     signal?: AbortSignal
     /** Continue with only the source turn's tools that the current request selection still permits. */
@@ -594,7 +598,14 @@ export const useChatStore = defineStore('chat', () => {
       // A notice that a card started keeps that card, and so does a notice that continues a turn of a card, for example the
       // result of a command that the owner approved there. The Host then reads what the owner allowed for that recipe.
       const sentByCard = notice.sentByCard ?? (source?.role === 'user' ? source.sentByCard : undefined)
-      const request = startSend({ sessionId, text: notice.text, messageId, tools }, { notice: { source: notice.source }, ...(sentByCard ? { sentByCard: { ...sentByCard } } : {}) })
+      const request = startSend({
+        sessionId,
+        text: notice.text,
+        messageId,
+        tools,
+        ...(notice.systemPromptSupplement?.trim() ? { systemPromptSupplement: notice.systemPromptSupplement } : {}),
+        ...(notice.modelOverride?.providerId && notice.modelOverride.model ? { modelOverride: { ...notice.modelOverride } } : {}),
+      }, { notice: { source: notice.source }, ...(sentByCard ? { sentByCard: { ...sentByCard } } : {}) })
       const cancel = () => {
         void cancelTurn({ sessionId, turnId: messageId })
       }
@@ -2166,12 +2177,15 @@ export const useChatStore = defineStore('chat', () => {
     await cardStore.ensureLive2DModelControlsForCharacter(characterId)
     signal.throwIfAborted()
 
-    const { provider: providerId, model: modelId, temperature: resolvedTemperature, topP: resolvedTopP } = resolved.consciousness
+    const { temperature: resolvedTemperature, topP: resolvedTopP } = resolved.consciousness
+    const modelOverride = payload.modelOverride?.providerId && payload.modelOverride.model ? payload.modelOverride : undefined
+    const providerId = modelOverride?.providerId || resolved.consciousness.provider
+    const modelId = modelOverride?.model || resolved.consciousness.model
 
     const temperature = payload.temperature ?? resolvedTemperature
     const topP = payload.topP ?? resolvedTopP
     const voice = payload.inputMode !== undefined && payload.inputMode !== 'text_input'
-    const supplements = scoped ? [] : [llmToolsetPromptsStore.activeToolsetPrompt]
+    const supplements = scoped ? [] : [llmToolsetPromptsStore.activeToolsetPrompt, payload.systemPromptSupplement ?? '']
 
     if (voice && !scoped && payload.speechContext)
       supplements.push(promptOverrides.resolve('chat.voice-context', { context: payload.speechContext }))
@@ -2216,7 +2230,7 @@ export const useChatStore = defineStore('chat', () => {
       const stepResolved = runtimeConfig.resolveForCharacter(characterId)
       if (!stepResolved)
         throw new ChatSetupError('The target session has no character')
-      const selection = stepResolved.consciousness
+      const selection = modelOverride ? { provider: modelOverride.providerId, model: modelOverride.model } : stepResolved.consciousness
       if (!isChatSelectionReady(selection.provider, selection.model))
         throw new ChatSetupError('No chat provider or model configured for this character')
 
