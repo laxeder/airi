@@ -520,6 +520,9 @@ meta:
   layout: settings
   titleKey: settings.pages.modules.integrations.title
   subtitleKey: settings.title
+  descriptionKey: settings.pages.modules.integrations.description
+  icon: i-solar:link-circle-bold-duotone
+  settingsEntry: true
   stageTransition:
     name: slide
     pageSpecificAvailable: true
