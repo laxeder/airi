@@ -2,6 +2,33 @@
 
 Registro das alterações feitas neste fork em relação ao `upstream/main`. A cada mudança relevante, adicione uma entrada no topo com data, objetivo, arquivos principais e forma de reverter.
 
+## 2026-12-28 — WhatsApp como módulo nativo no lugar do módulo Integrações
+
+### Objetivo
+
+- Transformar a integração de WhatsApp em um módulo do sistema, dentro de **Configurações → Módulos**, removendo a aba/página específica de Integrações e toda a configuração manual de webhooks, roteiros prontos, IDs, nomes e identidade do dono.
+- Ter prompt livre digitado pelo usuário, seleção visual de chats (com busca e filtro por tipo), modelo próprio do módulo com seletores iguais aos da Consciência e override por personagem.
+
+### Principais alterações
+
+- **Página do módulo**: `packages/stage-pages/src/pages/settings/modules/whatsapp.vue` (rota `/settings/modules/whatsapp`, sem `settingsEntry`) substitui `integrations.vue`/`integrations.search.ts`; item `whatsapp` em `use-modules-list.ts` (categoria Mensagens) e `settings-search.ts`.
+- **Prompt livre**: removidos `recipes.ts`, `IntegrationRecipeId` e os campos de roteiro/prompt por chat; o módulo tem um único `FieldTextArea` de prompt. Os prompts configuráveis passaram a ser `whatsapp.system` e `whatsapp.message` (sem IDs de chat/remetente, sem dados brutos), editáveis em Configurações → Prompts.
+- **Chats**: ponte Go expõe `GET /chats` (grupos via `GetJoinedGroups`, contatos nomeados via store de contatos, mais chats conhecidos persistidos em `chats.json`). A página lista apenas nomes, com busca e filtro Todos/Contatos/Grupos, checkboxes para selecionar/deselecionar e botão de atualizar; nenhum ID, nome ou número é digitado ou exibido.
+- **Sem webhook visível**: removidos URL/token/regenerar, webhook de saída, notificação configurável, identidade do dono, `chatMode`, campos manuais de chat e roteiros. O webhook continua apenas como transporte interno entre a ponte Go e o processo main do AIRI.
+- **Modelo do módulo**: novo store `packages/stage-ui/src/stores/modules/whatsapp.ts` com `activeProvider`/`activeModel`/`customModelName` próprios, seletores de provedor/modelo no padrão da Consciência (com busca e modelo personalizado) e fallback inicial para o modelo global da Consciência quando vazio.
+- **Override por personagem**: `AiriExtension.modules.whatsapp` (`types/airiCard.ts`), editor de personagem (`CardEditor.vue`), `airi-card-editor.ts`, import/export e normalização do card; o processamento resolve o modelo pelo personagem ativo via `useCharacterRuntimeConfig().resolveStageCharacter()`.
+- **Tipos/ponte**: `libs/whatsapp/{types.ts,payload.ts}` substituem `libs/integrations`; bridge do renderer/main/Eventa atualizados (sem `postWebhook`), store antigo removido.
+- **Go/Whatsmeow**: `services/whatsapp-bridge/main.go` ganhou `/chats`, persistência de chats conhecidos, nomes amigáveis para contatos/grupos sem nome e fallback de remetente sem ID; binário recompilado fora do repositório.
+
+### Validação
+
+- Typechecks `stage-ui`, `stage-pages`, `stage-tamagotchi`, `stage-shared` OK; testes novos/atualizados: payload WhatsApp 4/4, card editor 5/5, prompts 5/5, auth 1/1, Go 4/4; ESLint sem erros nos arquivos alterados.
+- Em CDP no app real: Configurações não mostra mais Integrações; Módulos mostra WhatsApp; página exibe conexão, prompt, seletores de modelo e 1008 chats reais (22 grupos, 986 contatos) com busca/filtro, sem IDs/roteiro/webhook/owner; editor de personagem mostra seção WhatsApp; processamento simulado com Ollama respondeu `OK` e histórico não contém `@g.us`.
+
+### Reversão
+
+- `git revert <commit>`; a sessão SQLite do WhatsApp permanece no diretório de dados local fora do repositório. Recompilar o binário Go ou reverter `services/whatsapp-bridge` junto.
+
 ## 2026-12-28 — Layout compacto e redimensionável para superfícies do painel
 
 ### Objetivo

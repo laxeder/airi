@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"testing"
 
 	"go.mau.fi/whatsmeow/proto/waE2E"
@@ -48,5 +49,26 @@ func TestExtensionForMime(t *testing.T) {
 	}
 	if extensionForMime("application/octet-stream", "bin") != "bin" {
 		t.Fatal("expected fallback")
+	}
+}
+
+func TestKnownChatsListing(t *testing.T) {
+	m := &manager{
+		ctx:        context.Background(),
+		dataDir:    t.TempDir(),
+		groupNames: map[string]string{},
+		knownChats: map[string]chatInfo{},
+	}
+	m.rememberChat("grupo-1@g.us", "Família", true)
+	m.rememberChat("contato-1@s.whatsapp.net", "", false)
+	chats := m.listChats(context.Background())
+	if len(chats) != 2 {
+		t.Fatalf("expected 2 chats, got %#v", chats)
+	}
+	if !chats[0].IsGroup || chats[0].Name != "Família" {
+		t.Fatalf("expected group first with its name, got %#v", chats[0])
+	}
+	if chats[1].Name != "Contato sem nome" {
+		t.Fatalf("expected unnamed contact fallback, got %#v", chats[1])
 	}
 }

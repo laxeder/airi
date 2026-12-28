@@ -1,58 +1,58 @@
 import type { TranscriptionProvider } from '@proj-airi/provider-inference'
 
-import type { NormalizedIncomingMessage } from '../libs/integrations/payload'
+import type { NormalizedIncomingMessage } from '../../libs/whatsapp/payload'
 import type {
-  IntegrationChatRule,
-  IntegrationEvent,
-  IntegrationItem,
-  IntegrationKind,
-  IntegrationsBridge,
   IntegrationsServerInfo,
-  IntegrationsWhatsAppBridgeInfo,
-  IntegrationWebhookEnvelope,
-} from '../libs/integrations/types'
+  WhatsAppBridge,
+  WhatsAppBridgeInfo,
+  WhatsAppChat,
+  WhatsAppEvent,
+  WhatsAppSelectedChat,
+  WhatsAppWebhookEnvelope,
+  WhatsAppWebhookRegistration,
+} from '../../libs/whatsapp/types'
 
 import { errorMessageFrom } from '@moeru/std'
 import { defineProfileSetting, useProfileSetting } from '@proj-airi/stage-shared/storage'
 import { generateTranscription } from '@xsai/audio'
 import { nanoid } from 'nanoid'
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 
-import { useTextGeneration } from '../composables/text-generation'
-import { useVisionInference } from '../composables/vision/use-vision-inference'
-import {
-  findChatRule,
-  isChatAllowed,
-  isIgnoreOutput,
-  isOwnerMentioned,
-  normalizeWebhookPayload,
-  truncateText,
-} from '../libs/integrations/payload'
-import { DEFAULT_INTEGRATION_GENERAL_PROMPT, getIntegrationRecipe } from '../libs/integrations/recipes'
-import { useConsciousnessStore } from './modules/consciousness'
-import { useHearingStore } from './modules/hearing'
-import { useVisionStore } from './modules/vision/store'
-import { usePromptOverridesStore } from './prompts'
-import { useProviderConfigStore } from './providers/config'
-import { useProviderStore } from './providers/provider'
+import { useTextGeneration } from '../../composables/text-generation'
+import { useVisionInference } from '../../composables/vision/use-vision-inference'
+import { isIgnoreOutput, normalizeWebhookPayload, truncateText } from '../../libs/whatsapp/payload'
+import { useCharacterRuntimeConfig } from '../character/runtime-config'
+import { usePromptOverridesStore } from '../prompts'
+import { useProviderConfigStore } from '../providers/config'
+import { useProviderStore } from '../providers/provider'
+import { useConsciousnessStore } from './consciousness'
+import { useHearingStore } from './hearing'
+import { useVisionStore } from './vision/store'
 
-defineProfileSetting('integrations', 'items', { syncGroup: 'preferences', secret: true })
-defineProfileSetting('integrations', 'events', { syncGroup: 'none' })
+defineProfileSetting('whatsapp', 'enabled', { syncGroup: 'preferences' })
+defineProfileSetting('whatsapp', 'token', { syncGroup: 'preferences', secret: true })
+defineProfileSetting('whatsapp', 'prompt', { syncGroup: 'preferences' })
+defineProfileSetting('whatsapp', 'chats', { syncGroup: 'preferences' })
+defineProfileSetting('whatsapp', 'events', { syncGroup: 'none' })
+defineProfileSetting('whatsapp', 'active-provider', { syncGroup: 'preferences' })
+defineProfileSetting('whatsapp', 'active-model', { syncGroup: 'preferences' })
+defineProfileSetting('whatsapp', 'active-custom-model', { syncGroup: 'preferences' })
 
+const MODULE_ID = 'whatsapp'
 const DEFAULT_HOST = '127.0.0.1'
 const DEFAULT_PORT = 8788
 const MAX_EVENTS = 100
 const MAX_DEDUPE = 500
 const PROCESS_TIMEOUT_MS = 120_000
 
-let bridge: IntegrationsBridge | undefined
+let bridge: WhatsAppBridge | undefined
 
-export function setIntegrationsBridge(next: IntegrationsBridge | undefined) {
+export function setWhatsAppBridge(next: WhatsAppBridge | undefined) {
   bridge = next
 }
 
-export function getIntegrationsBridge() {
+export function getWhatsAppBridge() {
   return bridge
 }
 
@@ -62,34 +62,6 @@ function nowIso() {
 
 function createToken() {
   return nanoid(40)
-}
-
-function defaultChats(): IntegrationChatRule[] {
-  return []
-}
-
-function createIntegrationItem(kind: IntegrationKind): IntegrationItem {
-  const kindLabel = kind === 'whatsapp' ? 'WhatsApp' : 'Webhook'
-  const now = nowIso()
-  return {
-    id: `${kind}-${nanoid(8)}`,
-    name: kindLabel,
-    kind,
-    enabled: true,
-    token: createToken(),
-    recipeId: kind === 'whatsapp' ? 'mention-watcher' : 'summarize',
-    generalPrompt: DEFAULT_INTEGRATION_GENERAL_PROMPT,
-    providerId: '',
-    modelId: '',
-    chatMode: kind === 'whatsapp' ? 'all' : 'all',
-    chats: defaultChats(),
-    ownerName: '',
-    ownerIds: '',
-    responseWebhookUrl: '',
-    responseWebhookToken: '',
-    createdAt: now,
-    updatedAt: now,
-  }
 }
 
 function decodeBase64(base64: string): Uint8Array {
@@ -111,22 +83,42 @@ function parseDataUrl(value: string): { mime: string, base64: string } | undefin
   }
 }
 
-function messageKey(integrationId: string, message: NormalizedIncomingMessage) {
-  return `${integrationId}:${message.messageId || `${message.chatId}:${message.senderId}:${message.text}:${message.timestamp ?? ''}`}`
+function displayChatName(message: Pick<NormalizedIncomingMessage, 'chatName' | 'isGroup'>) {
+  return message.chatName?.trim() || (message.isGroup ? 'Grupo sem nome' : 'Contato sem nome')
 }
 
-export const useIntegrationsStore = defineStore('integrations', () => {
-  const items = useProfileSetting<IntegrationItem[]>('integrations.items', [])
-  const events = useProfileSetting<IntegrationEvent[]>('integrations.events', [])
+function displaySenderName(message: Pick<NormalizedIncomingMessage, 'senderName'>) {
+  return message.senderName?.trim() || 'Remetente'
+}
+
+function messageKey(message: NormalizedIncomingMessage) {
+  return `whatsapp:${message.messageId || `${message.chatId}:${message.senderId}:${message.text}:${message.timestamp ?? ''}`}`
+}
+
+export const useWhatsAppStore = defineStore('whatsapp', () => {
+  const persistenceOptions = { listenToChanges: false }
+
+  const enabled = useProfileSetting<boolean>('whatsapp.enabled', true, persistenceOptions)
+  const token = useProfileSetting<string>('whatsapp.token', '', persistenceOptions)
+  const prompt = useProfileSetting<string>('whatsapp.prompt', '', persistenceOptions)
+  const selectedChats = useProfileSetting<WhatsAppSelectedChat[]>('whatsapp.chats', [], persistenceOptions)
+  const events = useProfileSetting<WhatsAppEvent[]>('whatsapp.events', [])
+  const activeProvider = useProfileSetting<string>('whatsapp.active-provider', '', persistenceOptions)
+  const activeModel = useProfileSetting<string>('whatsapp.active-model', '', persistenceOptions)
+  const activeCustomModelName = useProfileSetting<string>('whatsapp.active-custom-model', '', persistenceOptions)
+  const modelSearchQuery = ref('')
+
   const serverInfo = ref<IntegrationsServerInfo>({
     host: DEFAULT_HOST,
     port: DEFAULT_PORT,
     baseUrl: `http://${DEFAULT_HOST}:${DEFAULT_PORT}`,
   })
-  const whatsappBridge = ref<IntegrationsWhatsAppBridgeInfo>({ url: 'http://127.0.0.1:8790', available: false })
+  const whatsappBridge = ref<WhatsAppBridgeInfo>({ url: 'http://127.0.0.1:8790', available: false })
+  const availableChats = ref<WhatsAppChat[]>([])
+  const isLoadingChats = ref(false)
+  const chatsError = ref('')
   const processing = ref(0)
 
-  const consciousness = useConsciousnessStore()
   const providersStore = useProviderStore()
   const providerConfig = useProviderConfigStore()
   const hearing = useHearingStore()
@@ -134,129 +126,159 @@ export const useIntegrationsStore = defineStore('integrations', () => {
   const promptOverrides = usePromptOverridesStore()
   const { generateText } = useTextGeneration()
   const { runVisionInference } = useVisionInference()
+  const consciousness = useConsciousnessStore()
+
+  if (!activeProvider.value && consciousness.activeProvider) {
+    const provider = consciousness.activeProvider
+    const model = consciousness.activeModel
+    activeProvider.value = provider
+    if (model)
+      activeModel.value = model
+  }
 
   const chains = new Map<string, Promise<void>>()
   const seenKeys: string[] = []
   const seen = new Set<string>()
 
-  const integrations = computed(() => items.value ?? [])
-  const configured = computed(() => integrations.value.some(item => item.enabled))
+  const configured = computed(() => enabled.value && !!activeProvider.value && !!activeModel.value)
+  const supportsModelListing = computed(() => providersStore.offersModelList(activeProvider.value))
+  const providerModels = computed(() => providersStore.getModelsForProvider(activeProvider.value))
+  const isLoadingActiveProviderModels = computed(() => providersStore.isLoadingModels[activeProvider.value] || false)
+  const activeProviderModelError = computed(() => providersStore.modelLoadError[activeProvider.value] || null)
+  const filteredModels = computed(() => {
+    const query = modelSearchQuery.value.toLowerCase().trim()
+    if (!query)
+      return providerModels.value
+    return providerModels.value.filter(model =>
+      model.name.toLowerCase().includes(query)
+      || model.id.toLowerCase().includes(query)
+      || (model.description && model.description.toLowerCase().includes(query)),
+    )
+  })
 
-  const webhookRegistrations = computed(() => integrations.value.map(item => ({
-    id: item.id,
-    token: item.token,
-    enabled: item.enabled,
-    kind: item.kind,
-  })))
+  const webhookRegistration = computed<WhatsAppWebhookRegistration>(() => ({
+    id: MODULE_ID,
+    token: token.value,
+    enabled: enabled.value,
+    kind: 'whatsapp',
+  }))
 
-  function integrationById(id: string) {
-    return integrations.value.find(item => item.id === id)
-  }
+  const chatsForSelection = computed<WhatsAppChat[]>(() => {
+    const fetched = availableChats.value
+    const knownIds = new Set(fetched.map(chat => chat.id))
+    const stored = (selectedChats.value ?? [])
+      .filter(chat => chat?.id && !knownIds.has(chat.id))
+      .map(chat => ({ id: chat.id, name: chat.name || '', isGroup: Boolean(chat.isGroup) }))
+    return [...fetched, ...stored]
+  })
 
-  function webhookUrl(integration: IntegrationItem) {
-    const base = serverInfo.value.baseUrl.replace(/\/+$/, '')
-    return `${base}/api/integrations/${encodeURIComponent(integration.id)}/webhook?token=${encodeURIComponent(integration.token)}`
-  }
-
-  function createIntegration(kind: IntegrationKind) {
-    const item = createIntegrationItem(kind)
-    items.value = [...integrations.value, item]
-    return item.id
-  }
-
-  function updateIntegration(id: string, patch: Partial<IntegrationItem>) {
-    const current = integrationById(id)
-    if (!current)
+  watch(activeProvider, (provider, oldProvider) => {
+    if (provider === oldProvider)
       return
-    items.value = integrations.value.map(item => item.id === id
-      ? { ...item, ...patch, id: item.id, updatedAt: nowIso() }
-      : item)
+    activeModel.value = ''
+    activeCustomModelName.value = ''
+  }, { flush: 'sync' })
+
+  function ensureToken() {
+    if (!token.value)
+      token.value = createToken()
+    return token.value
   }
 
-  function removeIntegration(id: string) {
-    items.value = integrations.value.filter(item => item.id !== id)
+  function isChatSelected(chatId: string) {
+    return (selectedChats.value ?? []).some(chat => chat.id === chatId)
   }
 
-  function regenerateToken(id: string) {
-    updateIntegration(id, { token: createToken() })
-  }
-
-  function rememberChat(integrationId: string, chat: { id: string, name?: string }) {
-    if (!chat.id || chat.id === 'unknown')
-      return
-    const current = integrationById(integrationId)
-    if (!current)
-      return
-    const existing = current.chats.find(entry => entry.id === chat.id)
-    const now = nowIso()
-    if (existing) {
-      const nextName = chat.name && chat.name !== existing.name ? chat.name : existing.name
-      if (nextName === existing.name && existing.lastSeenAt === now)
-        return
-      updateIntegration(integrationId, {
-        chats: current.chats.map(entry => entry.id === chat.id ? { ...entry, name: nextName, lastSeenAt: now } : entry),
-      })
+  function setChatSelected(chat: WhatsAppChat, selected: boolean) {
+    const current = selectedChats.value ?? []
+    if (!selected) {
+      selectedChats.value = current.filter(item => item.id !== chat.id)
       return
     }
-    updateIntegration(integrationId, {
-      chats: [...current.chats, {
-        id: chat.id,
-        name: chat.name || chat.id,
-        selected: current.chatMode === 'all',
-        prompt: '',
-        lastSeenAt: now,
-      }],
-    })
+    const existing = current.find(item => item.id === chat.id)
+    if (existing) {
+      if (existing.name !== chat.name || existing.isGroup !== chat.isGroup) {
+        selectedChats.value = current.map(item => item.id === chat.id
+          ? { id: chat.id, name: chat.name || '', isGroup: Boolean(chat.isGroup) }
+          : item)
+      }
+      return
+    }
+    selectedChats.value = [...current, { id: chat.id, name: chat.name || '', isGroup: Boolean(chat.isGroup) }]
   }
 
-  function addChat(integrationId: string, chatId: string, chatName = '') {
-    const id = chatId.trim()
-    if (!id)
+  function updateSelectedChatName(chatId: string, name: string, isGroup: boolean) {
+    const nextName = name.trim()
+    if (!nextName || nextName === 'Grupo' || nextName === 'Contato' || nextName === 'Grupo sem nome' || nextName === 'Contato sem nome')
       return
-    const current = integrationById(integrationId)
-    if (!current || current.chats.some(entry => entry.id === id))
+    const current = selectedChats.value ?? []
+    if (!current.some(item => item.id === chatId))
       return
-    updateIntegration(integrationId, {
-      chats: [...current.chats, {
-        id,
-        name: chatName.trim() || id,
-        selected: current.chatMode === 'all',
-        prompt: '',
-        lastSeenAt: nowIso(),
-      }],
-    })
+    if (current.some(item => item.id === chatId && item.name === nextName && item.isGroup === isGroup))
+      return
+    selectedChats.value = current.map(item => item.id === chatId ? { ...item, name: nextName, isGroup } : item)
   }
 
-  function updateChat(integrationId: string, chatId: string, patch: Partial<IntegrationChatRule>) {
-    const current = integrationById(integrationId)
-    if (!current)
+  async function refreshChats() {
+    if (!whatsappBridge.value.available) {
+      availableChats.value = []
       return
-    updateIntegration(integrationId, {
-      chats: current.chats.map(entry => entry.id === chatId ? { ...entry, ...patch, id: entry.id } : entry),
-    })
+    }
+    isLoadingChats.value = true
+    chatsError.value = ''
+    try {
+      const response = await fetch(`${whatsappBridge.value.url.replace(/\/+$/, '')}/chats`, { cache: 'no-store' })
+      if (!response.ok)
+        throw new Error(`HTTP ${response.status}`)
+      const body = await response.json() as { chats?: WhatsAppChat[] }
+      availableChats.value = Array.isArray(body.chats)
+        ? body.chats
+            .filter(chat => chat && typeof chat.id === 'string' && chat.id.trim())
+            .map(chat => ({
+              id: chat.id,
+              name: typeof chat.name === 'string' ? chat.name.trim() : '',
+              isGroup: Boolean(chat.isGroup),
+              ...(chat.lastSeenAt ? { lastSeenAt: chat.lastSeenAt } : {}),
+            }))
+        : []
+    }
+    catch (error) {
+      chatsError.value = errorMessageFrom(error) ?? 'Falha ao carregar chats'
+    }
+    finally {
+      isLoadingChats.value = false
+    }
   }
 
-  function removeChat(integrationId: string, chatId: string) {
-    const current = integrationById(integrationId)
-    if (!current)
-      return
-    updateIntegration(integrationId, {
-      chats: current.chats.filter(entry => entry.id !== chatId),
-    })
+  async function loadModelsForProvider(provider: string) {
+    if (provider && providersStore.supportsModelListing(provider))
+      await providersStore.fetchModelsForProvider(provider)
   }
 
-  function clearEvents() {
-    events.value = []
+  async function getModelsForProvider(provider: string) {
+    if (!providersStore.supportsModelListing(provider))
+      return []
+    const status = providersStore.modelListStatus(provider)
+    if (status === 'idle' || status === 'loading')
+      await loadModelsForProvider(provider)
+    return providersStore.getModelsForProvider(provider)
+  }
+
+  function resetModelSelection() {
+    activeModel.value = ''
+    activeCustomModelName.value = ''
+    modelSearchQuery.value = ''
   }
 
   async function syncWebhooks() {
+    ensureToken()
     try {
-      const info = await bridge?.syncWebhooks?.(webhookRegistrations.value)
+      const info = await bridge?.syncWebhooks?.([webhookRegistration.value])
       if (info)
         serverInfo.value = info
     }
     catch (error) {
-      console.warn('[integrations] Failed to sync webhook configuration:', errorMessageFrom(error))
+      console.warn('[whatsapp] Failed to sync webhook configuration:', errorMessageFrom(error))
     }
   }
 
@@ -264,24 +286,26 @@ export const useIntegrationsStore = defineStore('integrations', () => {
     serverInfo.value = info
   }
 
-  function setWhatsAppBridgeInfo(info: IntegrationsWhatsAppBridgeInfo) {
+  function setWhatsAppBridgeInfo(info: WhatsAppBridgeInfo) {
     whatsappBridge.value = info
   }
 
-  function resolveModel(integration: IntegrationItem) {
-    if (integration.providerId.trim() && integration.modelId.trim()) {
-      return {
-        providerId: integration.providerId.trim(),
-        model: integration.modelId.trim(),
-      }
+  function resolveModel() {
+    const runtimeConfig = useCharacterRuntimeConfig()
+    const card = runtimeConfig.resolveStageCharacter()?.card
+    const own = card?.extensions?.airi?.modules?.whatsapp
+    const globalProvider = activeProvider.value.trim()
+    const globalModel = activeModel.value.trim()
+
+    if (own && (own.provider?.trim() || own.model?.trim())) {
+      const providerId = own.provider?.trim() || globalProvider
+      const model = own.model?.trim() || (providerId === globalProvider ? globalModel : '')
+      return { providerId, model }
     }
-    return {
-      providerId: consciousness.activeProvider,
-      model: consciousness.activeModel,
-    }
+    return { providerId: globalProvider, model: globalModel }
   }
 
-  function pushEvent(event: IntegrationEvent) {
+  function pushEvent(event: WhatsAppEvent) {
     events.value = [event, ...events.value].slice(0, MAX_EVENTS)
   }
 
@@ -489,78 +513,55 @@ export const useIntegrationsStore = defineStore('integrations', () => {
       parts.push(text || '(mensagem sem texto)')
     }
 
-    if (message.mediaUrl && !message.mediaUrl.startsWith('data:'))
-      parts.push(`URL da mídia: ${message.mediaUrl}`)
     if (message.fileName && !parts.some(part => part.includes(message.fileName)))
       parts.push(`Arquivo: ${message.fileName}`)
 
     return parts.join('\n').trim() || text || '(mensagem sem conteúdo textual)'
   }
 
-  async function processMessage(integration: IntegrationItem, message: NormalizedIncomingMessage, envelope: IntegrationWebhookEnvelope) {
-    if (!integration.enabled || message.fromMe)
+  async function processMessage(message: NormalizedIncomingMessage, envelope: WhatsAppWebhookEnvelope) {
+    if (!enabled.value || message.fromMe)
       return
-    if (message.chatId && message.chatId !== 'unknown')
-      rememberChat(integration.id, { id: message.chatId, name: message.chatName })
-
-    const current = integrationById(integration.id)
-    if (!current || !current.enabled)
+    if (!prompt.value.trim())
       return
-    if (!isChatAllowed(current, message.chatId))
+    if (!isChatSelected(message.chatId))
       return
 
-    const key = messageKey(current.id, message)
+    const key = messageKey(message)
     if (!markSeen(key))
       return
 
+    const chatName = displayChatName(message)
+    const senderName = displaySenderName(message)
+    updateSelectedChatName(message.chatId, chatName, message.isGroup)
+
     const eventId = envelope.eventId || nanoid(12)
     const receivedAt = message.timestamp || envelope.receivedAt || nowIso()
-    const chatRule = findChatRule(current, message.chatId)
     processing.value += 1
 
     try {
       const content = await buildContent(message)
-      const recipe = getIntegrationRecipe(current.recipeId)
-      const model = resolveModel(current)
+      const model = resolveModel()
       if (!model.providerId || !model.model)
-        throw new Error('Nenhum modelo de chat configurado (global ou na integração).')
+        throw new Error('Nenhum modelo configurado no módulo WhatsApp (ou no personagem ativo).')
 
-      const ownerIdentity = [current.ownerName, current.ownerIds].filter(part => part.trim()).join(' — ') || 'não informado'
-      const mentionedOwner = isOwnerMentioned(current, message) ? 'sim' : 'não'
-      const raw = (() => {
-        try {
-          return truncateText(JSON.stringify(message.raw), 3000)
-        }
-        catch {
-          return '[não serializável]'
-        }
-      })()
-      const systemText = promptOverrides.resolve('integrations.system', {
-        integrationName: current.name,
-        kind: current.kind === 'whatsapp' ? 'WhatsApp' : 'Webhook/API',
-        recipeTitle: recipe.title,
-        recipePrompt: recipe.systemPrompt,
-        generalPrompt: current.generalPrompt.trim() || '(sem instruções gerais)',
-        chatPrompt: chatRule?.prompt.trim() || '(sem instruções específicas deste chat)',
-        ownerIdentity,
+      const systemText = promptOverrides.resolve('whatsapp.system', {
+        prompt: prompt.value.trim(),
       })
-      const userText = promptOverrides.resolve('integrations.event', {
-        integrationName: current.name,
-        chat: `${message.chatName} (${message.chatId})${message.isGroup ? ' [grupo]' : ''}`,
-        sender: `${message.senderName} (${message.senderId || 'id desconhecido'})`,
+      const messageText = promptOverrides.resolve('whatsapp.message', {
+        chat: chatName,
+        chatType: message.isGroup ? 'grupo' : 'individual',
+        sender: senderName,
         messageType: message.type,
         receivedAt,
-        mentions: message.mentions.length ? message.mentions.join(', ') : 'nenhuma',
-        mentionedOwner,
         content,
-        raw,
       })
-      if (!systemText.trim() || !userText.trim())
-        throw new Error('Os prompts de integração estão desativados. Restaure os prompts em Configurações → Prompts.')
+      if (!systemText.trim() || !messageText.trim())
+        throw new Error('Os prompts do WhatsApp estão desativados. Restaure os prompts em Configurações → Prompts.')
 
       const turns = [
-        { id: `integration-system-${eventId}`, type: 'system' as const, authority: 'system' as const, content: [{ type: 'text' as const, text: systemText }] },
-        { id: `integration-event-${eventId}`, type: 'user' as const, content: [{ type: 'text' as const, text: userText }] },
+        { id: `whatsapp-system-${eventId}`, type: 'system' as const, authority: 'system' as const, content: [{ type: 'text' as const, text: systemText }] },
+        { id: `whatsapp-message-${eventId}`, type: 'user' as const, content: [{ type: 'text' as const, text: messageText }] },
       ]
       const controller = new AbortController()
       const timeout = setTimeout(() => controller.abort(new Error('Tempo esgotado ao processar a mensagem.')), PROCESS_TIMEOUT_MS)
@@ -574,69 +575,32 @@ export const useIntegrationsStore = defineStore('integrations', () => {
 
       const result = reply.trim()
       const ignored = isIgnoreOutput(result)
-      let deliveryError: string | undefined
-
       if (!ignored) {
         await bridge?.notify?.({
-          title: current.name,
+          title: `WhatsApp · ${chatName}`,
           body: truncateText(result, 600),
-        }).catch((error) => {
-          deliveryError = errorMessageFrom(error) ?? 'Falha ao exibir notificação'
-        })
-
-        const responseUrl = current.responseWebhookUrl.trim()
-        if (responseUrl) {
-          try {
-            const delivery = await bridge?.postWebhook?.({
-              url: responseUrl,
-              token: current.responseWebhookToken.trim() || undefined,
-              payload: {
-                integrationId: current.id,
-                integrationName: current.name,
-                eventId,
-                chatId: message.chatId,
-                chatName: message.chatName,
-                senderId: message.senderId,
-                senderName: message.senderName,
-                messageId: message.messageId,
-                messageType: message.type,
-                receivedAt,
-                result,
-              },
-            })
-            if (delivery && !delivery.ok)
-              deliveryError = delivery.error || `Webhook de saída respondeu HTTP ${delivery.status ?? 'erro'}`
-          }
-          catch (error) {
-            deliveryError = errorMessageFrom(error) ?? 'Falha ao enviar o webhook de saída'
-          }
-        }
+        }).catch(() => {})
       }
 
       pushEvent({
         id: eventId,
-        integrationId: current.id,
-        integrationName: current.name,
-        chatId: message.chatId,
-        chatName: message.chatName,
-        senderName: message.senderName || message.senderId,
+        chatName,
+        isGroup: message.isGroup,
+        senderName,
         messageType: message.type,
         receivedAt,
         processedAt: nowIso(),
         result: ignored ? '' : result,
         status: ignored ? 'ignored' : 'answered',
-        ...(deliveryError ? { error: deliveryError } : {}),
       })
     }
     catch (error) {
       const messageText = errorMessageFrom(error) ?? 'Erro desconhecido'
       pushEvent({
         id: eventId,
-        integrationId: current.id,
-        integrationName: current.name,
-        chatId: message.chatId,
-        chatName: message.chatName,
-        senderName: message.senderName || message.senderId,
+        chatName,
+        isGroup: message.isGroup,
+        senderName,
         messageType: message.type,
         receivedAt,
         processedAt: nowIso(),
@@ -645,7 +609,7 @@ export const useIntegrationsStore = defineStore('integrations', () => {
         error: messageText,
       })
       await bridge?.notify?.({
-        title: current.name,
+        title: 'WhatsApp',
         body: `Falha ao processar mensagem: ${truncateText(messageText, 300)}`,
       }).catch(() => {})
     }
@@ -654,66 +618,86 @@ export const useIntegrationsStore = defineStore('integrations', () => {
     }
   }
 
-  function enqueue(integrationId: string, task: () => Promise<void>) {
-    const previous = chains.get(integrationId) ?? Promise.resolve()
+  function enqueue(task: () => Promise<void>) {
+    const previous = chains.get(MODULE_ID) ?? Promise.resolve()
     const next = previous.then(task, task).catch((error) => {
-      console.warn('[integrations] Failed to process incoming webhook:', errorMessageFrom(error))
+      console.warn('[whatsapp] Failed to process incoming message:', errorMessageFrom(error))
     })
-    chains.set(integrationId, next)
+    chains.set(MODULE_ID, next)
     void next.finally(() => {
-      if (chains.get(integrationId) === next)
-        chains.delete(integrationId)
+      if (chains.get(MODULE_ID) === next)
+        chains.delete(MODULE_ID)
     })
     return next
   }
 
-  async function handleIncomingWebhook(envelope: IntegrationWebhookEnvelope) {
-    const integration = integrationById(envelope.integrationId)
-    if (!integration?.enabled)
+  async function handleIncomingWebhook(envelope: WhatsAppWebhookEnvelope) {
+    if (!enabled.value || !prompt.value.trim())
       return
     const messages = normalizeWebhookPayload(envelope.payload)
     if (!messages.length)
       return
-    await enqueue(envelope.integrationId, async () => {
+    await enqueue(async () => {
       for (const message of messages) {
-        const latest = integrationById(envelope.integrationId)
-        if (!latest?.enabled)
+        if (!enabled.value || !prompt.value.trim())
           continue
-        await processMessage(latest, message, envelope)
+        await processMessage(message, envelope)
       }
     })
   }
 
+  function clearEvents() {
+    events.value = []
+  }
+
   function resetState() {
-    items.reset()
+    selectedChats.reset()
     events.reset()
+    prompt.reset()
+    activeProvider.reset()
+    activeModel.reset()
+    activeCustomModelName.reset()
+    enabled.reset()
+    token.reset()
   }
 
   return {
-    items,
+    enabled,
+    token,
+    prompt,
+    selectedChats,
     events,
-    integrations,
+    activeProvider,
+    activeModel,
+    customModelName: activeCustomModelName,
+    modelSearchQuery,
     configured,
+    supportsModelListing,
+    providerModels,
+    isLoadingActiveProviderModels,
+    activeProviderModelError,
+    filteredModels,
     processing,
     serverInfo,
     whatsappBridge,
-    webhookRegistrations,
+    availableChats,
+    chatsForSelection,
+    isLoadingChats,
+    chatsError,
+    webhookRegistration,
 
-    integrationById,
-    webhookUrl,
-    createIntegration,
-    updateIntegration,
-    removeIntegration,
-    regenerateToken,
-    rememberChat,
-    addChat,
-    updateChat,
-    removeChat,
-    clearEvents,
+    ensureToken,
+    loadModelsForProvider,
+    getModelsForProvider,
+    resetModelSelection,
+    refreshChats,
+    isChatSelected,
+    setChatSelected,
     syncWebhooks,
     setServerInfo,
     setWhatsAppBridgeInfo,
     resolveModel,
+    clearEvents,
     handleIncomingWebhook,
     resetState,
   }

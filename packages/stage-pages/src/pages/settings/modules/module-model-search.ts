@@ -9,7 +9,7 @@ import { useSpeechStore } from '@proj-airi/stage-ui/stores/modules/speech'
 import { useProviderStore } from '@proj-airi/stage-ui/stores/providers/provider'
 
 /** A module page that picks a provider, then a model of it. */
-export type ModelSearchModule = 'consciousness' | 'vision' | 'transcription' | 'speech'
+export type ModelSearchModule = 'consciousness' | 'vision' | 'transcription' | 'speech' | 'whatsapp'
 
 /** The marker of a provider card on a module page. */
 export function moduleProviderSearchKey(module: ModelSearchModule, providerId: string) {

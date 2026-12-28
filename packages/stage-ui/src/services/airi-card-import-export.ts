@@ -259,6 +259,7 @@ function sanitizeAiri(
     modules: {
       consciousness: providerModel(modules.consciousness),
       vision: providerModel(modules.vision),
+      whatsapp: providerModel(modules.whatsapp),
       speech: {
         ...providerModel(modules.speech),
         voice_id: stringValue(speech.voice_id),

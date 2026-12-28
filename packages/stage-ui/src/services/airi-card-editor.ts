@@ -25,6 +25,7 @@ interface AiriCardEditorModules {
   contextWindow: number
   consciousness: AiriExtension['modules']['consciousness']
   vision: AiriExtension['modules']['vision']
+  whatsapp: { provider: string, model: string }
   speech: Pick<AiriExtension['modules']['speech'], 'provider' | 'model' | 'voice_id'>
   artistry: Pick<
     NonNullable<AiriExtension['modules']['artistry']>,
@@ -46,7 +47,7 @@ interface AiriCardEditorModules {
  */
 export function getAiriCardEditorModuleSettings(
   card: Card | undefined,
-): Pick<AiriCardEditorModules, 'contextWindow' | 'consciousness' | 'vision' | 'speech'> & { displayModelId: string } {
+): Pick<AiriCardEditorModules, 'contextWindow' | 'consciousness' | 'vision' | 'whatsapp' | 'speech'> & { displayModelId: string } {
   const extension = isAiriExtension(card?.extensions?.airi) ? card.extensions.airi : undefined
   const modules = getAiriCardModules(extension)
 
@@ -59,6 +60,10 @@ export function getAiriCardEditorModuleSettings(
     vision: {
       provider: getModuleString(modules?.vision, 'provider'),
       model: getModuleString(modules?.vision, 'model'),
+    },
+    whatsapp: {
+      provider: getModuleString(modules?.whatsapp, 'provider'),
+      model: getModuleString(modules?.whatsapp, 'model'),
     },
     speech: {
       provider: getModuleString(modules?.speech, 'provider'),
@@ -175,6 +180,7 @@ export function applyAiriCardEditorModules(
           ...existingModules,
           consciousness: edited.consciousness,
           vision: edited.vision,
+          whatsapp: edited.whatsapp,
           speech: {
             ...existing?.modules.speech,
             ...edited.speech,

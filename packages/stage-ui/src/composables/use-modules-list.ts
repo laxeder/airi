@@ -6,7 +6,6 @@ import { useI18n } from 'vue-i18n'
 
 import factorioIcon from '../assets/factorio-simple.png'
 
-import { useIntegrationsStore } from '../stores/integrations'
 import { useMcpStore } from '../stores/mcp'
 import { useArtistryStore } from '../stores/modules/artistry'
 import { useConsciousnessStore } from '../stores/modules/consciousness'
@@ -20,6 +19,7 @@ import { useSpeechStore } from '../stores/modules/speech'
 import { useStickersStore } from '../stores/modules/stickers'
 import { useVisionStore } from '../stores/modules/vision'
 import { useWebSearchStore } from '../stores/modules/web-search'
+import { useWhatsAppStore } from '../stores/modules/whatsapp'
 import { useToolCardsStore } from '../stores/tool-cards'
 
 export interface Module {
@@ -49,7 +49,7 @@ export function useModulesList() {
   const minecraftStore = useMinecraftStore()
   const factorioStore = useFactorioStore()
   const homeAssistantStore = useHomeAssistantStore()
-  const integrationsStore = useIntegrationsStore()
+  const whatsappStore = useWhatsAppStore()
   const artistryStore = useArtistryStore()
   const mcpStore = useMcpStore()
   const toolCardsStore = useToolCardsStore()
@@ -150,13 +150,13 @@ export function useModulesList() {
       category: 'essential',
     },
     {
-      id: 'integrations',
-      name: t('settings.pages.modules.integrations.title'),
-      description: t('settings.pages.modules.integrations.description'),
-      icon: 'i-solar:link-circle-bold-duotone',
-      to: '/settings/modules/integrations',
-      configured: integrationsStore.configured,
-      category: 'integrations',
+      id: 'whatsapp',
+      name: t('settings.pages.modules.whatsapp.title'),
+      description: t('settings.pages.modules.whatsapp.description'),
+      icon: 'i-simple-icons:whatsapp',
+      to: '/settings/modules/whatsapp',
+      configured: whatsappStore.configured,
+      category: 'messaging',
     },
     {
       id: 'messaging-discord',
@@ -240,7 +240,6 @@ export function useModulesList() {
   const categoryNames = computed(() => ({
     essential: t('settings.pages.modules.categories.essential'),
     messaging: t('settings.pages.modules.categories.messaging'),
-    integrations: t('settings.pages.modules.categories.integrations'),
     gaming: t('settings.pages.modules.categories.gaming'),
   }))
 

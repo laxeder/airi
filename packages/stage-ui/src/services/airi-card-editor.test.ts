@@ -175,6 +175,7 @@ describe('airi card editor validation', () => {
       contextWindow: 42,
       consciousness: { provider: 'new-chat', model: 'new-chat-model' },
       vision: { provider: 'new-vision', model: 'new-vision-model' },
+      whatsapp: { provider: 'new-whatsapp', model: 'new-whatsapp-model' },
       speech: { provider: 'new-speech', model: 'new-speech-model', voice_id: 'new-voice' },
       artistry: {
         provider: 'new-artistry',
@@ -194,6 +195,7 @@ describe('airi card editor validation', () => {
     expect(extension).toHaveProperty('futureRootField', { keep: true })
     expect(extension.modules.consciousness).toEqual({ provider: 'new-chat', model: 'new-chat-model' })
     expect(extension.modules.vision).toEqual({ provider: 'new-vision', model: 'new-vision-model' })
+    expect(extension.modules.whatsapp).toEqual({ provider: 'new-whatsapp', model: 'new-whatsapp-model' })
     expect(extension.modules.speech).toEqual({
       provider: 'new-speech',
       model: 'new-speech-model',

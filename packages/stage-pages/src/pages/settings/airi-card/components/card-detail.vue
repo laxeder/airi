@@ -65,6 +65,7 @@ const historyLabels = new Map<string, () => string | undefined>([
   ['consciousness', () => te('settings.pages.card.sync.history.fields.consciousness') ? t('settings.pages.card.sync.history.fields.consciousness') : undefined],
   ['vision', () => te('settings.pages.card.sync.history.fields.vision') ? t('settings.pages.card.sync.history.fields.vision') : undefined],
   ['speech', () => te('settings.pages.card.sync.history.fields.speech') ? t('settings.pages.card.sync.history.fields.speech') : undefined],
+  ['whatsapp', () => te('settings.pages.card.sync.history.fields.whatsapp') ? t('settings.pages.card.sync.history.fields.whatsapp') : undefined],
   ['vrm', () => te('settings.pages.card.sync.history.fields.vrm') ? t('settings.pages.card.sync.history.fields.vrm') : undefined],
   ['live2d', () => te('settings.pages.card.sync.history.fields.live2d') ? t('settings.pages.card.sync.history.fields.live2d') : undefined],
   ['displayModelId', () => te('settings.pages.card.sync.history.fields.displayModelId') ? t('settings.pages.card.sync.history.fields.displayModelId') : undefined],

@@ -1,5 +1,3 @@
-import type { IntegrationItem } from './types'
-
 export type IncomingMessageType = 'text' | 'audio' | 'image' | 'document' | 'video' | 'location' | 'contact' | 'unknown'
 
 export interface NormalizedIncomingMessage {
@@ -409,10 +407,10 @@ function normalizeOne(candidate: unknown, wrapper?: UnknownRecord): NormalizedIn
 
   return {
     chatId: chatId || 'unknown',
-    chatName: chatName || chatId || 'Chat desconhecido',
+    chatName: chatName || (isGroup ? 'Grupo' : 'Contato'),
     isGroup,
     senderId,
-    senderName: senderName || senderId || 'Remetente desconhecido',
+    senderName: senderName || 'Remetente',
     messageId,
     type,
     text,
@@ -459,36 +457,6 @@ export function normalizeWebhookPayload(payload: unknown): NormalizedIncomingMes
     return nested.map(item => normalizeOne(item, record))
 
   return [normalizeOne(payload)]
-}
-
-export function findChatRule(integration: IntegrationItem, chatId: string) {
-  return integration.chats.find(chat => chat.id === chatId)
-}
-
-export function isChatAllowed(integration: IntegrationItem, chatId: string): boolean {
-  if (integration.chatMode === 'all')
-    return true
-  return Boolean(findChatRule(integration, chatId)?.selected)
-}
-
-function ownerIdentifiers(integration: IntegrationItem): string[] {
-  return [
-    integration.ownerName,
-    ...integration.ownerIds.split(/[\s,;]+/),
-  ]
-    .map(value => value.trim().toLowerCase())
-    .filter(Boolean)
-}
-
-export function isOwnerMentioned(integration: IntegrationItem, message: NormalizedIncomingMessage): boolean {
-  const identifiers = ownerIdentifiers(integration)
-  if (!identifiers.length)
-    return false
-  const mentions = message.mentions.map(value => value.toLowerCase())
-  if (identifiers.some(identifier => mentions.some(mention => mention === identifier || mention.includes(identifier) || identifier.includes(mention))))
-    return true
-  const content = `${message.text} ${message.chatName}`.toLowerCase()
-  return identifiers.some(identifier => content.includes(`@${identifier}`) || content.includes(identifier))
 }
 
 export function isIgnoreOutput(text: string): boolean {

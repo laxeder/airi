@@ -1,4 +1,4 @@
-import type { IntegrationWebhookRegistration } from '@proj-airi/stage-ui/libs/integrations/types'
+import type { WhatsAppWebhookRegistration } from '@proj-airi/stage-ui/libs/whatsapp/types'
 import type { H3Event } from 'h3'
 import type { LifecycleContext } from 'injeca'
 
@@ -20,7 +20,6 @@ import {
   integrationsGetServerInfo,
   integrationsGetWhatsAppBridgeInfo,
   integrationsNotify,
-  integrationsPostWebhook,
   integrationsSetWebhooks,
   integrationWebhookReceived,
 } from '../../../../shared/eventa/integrations'
@@ -35,7 +34,6 @@ const DEFAULT_HOST = '127.0.0.1'
 const DEFAULT_PORT = 8788
 const MAX_BODY_BYTES = 15 * 1024 * 1024
 const MAX_RESOURCE_BYTES = 25 * 1024 * 1024
-const OUTBOUND_TIMEOUT_MS = 15_000
 const RESOURCE_TIMEOUT_MS = 30_000
 
 function configuredHost() {
@@ -130,7 +128,7 @@ function validHttpUrl(value: string) {
 export function setupIntegrations(params: { on: LifecycleContext['on'] }) {
   const host = configuredHost()
   const port = configuredPort()
-  const registrations = new Map<string, IntegrationWebhookRegistration>()
+  const registrations = new Map<string, WhatsAppWebhookRegistration>()
   const serverInfo = { host, port, baseUrl: `http://${host}:${port}` }
   const broadcast = createWindowBroadcast(error => log.withError(error).warn('Failed to broadcast integration webhook'))
   const whatsappBridge = createWhatsAppBridgeSupervisor()
@@ -213,7 +211,7 @@ export function setupIntegrations(params: { on: LifecycleContext['on'] }) {
         id: item.id,
         token: item.token,
         enabled: item.enabled === true,
-        ...(item.kind === 'whatsapp' || item.kind === 'webhook' ? { kind: item.kind } : {}),
+        ...(item.kind === 'whatsapp' ? { kind: item.kind } : {}),
       })
     }
     whatsappBridge.updateTargets(Array.from(registrations.values()), serverInfo.baseUrl)
@@ -225,29 +223,6 @@ export function setupIntegrations(params: { on: LifecycleContext['on'] }) {
     if (!body)
       return
     showNotification({ title, body })
-  })
-  defineInvokeHandler(context, integrationsPostWebhook, async (payload) => {
-    const target = validHttpUrl(String(payload?.url ?? '').trim())
-    const headers: Record<string, string> = { 'content-type': 'application/json' }
-    if (typeof payload?.token === 'string' && payload.token.trim())
-      headers.authorization = `Bearer ${payload.token.trim()}`
-    try {
-      const response = await fetch(target, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(payload?.payload ?? null),
-        signal: AbortSignal.timeout(OUTBOUND_TIMEOUT_MS),
-      })
-      const text = await response.text().catch(() => '')
-      return {
-        ok: response.ok,
-        status: response.status,
-        ...(response.ok ? {} : { error: text.trim().slice(0, 500) || `HTTP ${response.status}` }),
-      }
-    }
-    catch (error) {
-      return { ok: false, error: errorMessageFrom(error) ?? 'Falha de rede ao enviar o webhook' }
-    }
   })
   defineInvokeHandler(context, integrationsFetchResource, async (payload) => {
     const target = validHttpUrl(String(payload?.url ?? '').trim())

@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"sort"
 	"strings"
 	"sync"
 	"syscall"
@@ -37,6 +38,17 @@ type storedConfig struct {
 	Webhooks []string `json:"webhooks"`
 }
 
+type chatInfo struct {
+	ID         string `json:"id"`
+	Name       string `json:"name"`
+	IsGroup    bool   `json:"isGroup"`
+	LastSeenAt string `json:"lastSeenAt,omitempty"`
+}
+
+type storedChats struct {
+	Chats []chatInfo `json:"chats"`
+}
+
 type bridgeStatus struct {
 	OK        bool   `json:"ok"`
 	Service   string `json:"service"`
@@ -59,6 +71,7 @@ type manager struct {
 	qrDataURL  string
 	lastError  string
 	groupNames map[string]string
+	knownChats map[string]chatInfo
 }
 
 func newManager(ctx context.Context, dataDir string) (*manager, error) {
@@ -75,8 +88,10 @@ func newManager(ctx context.Context, dataDir string) (*manager, error) {
 		dataDir:    dataDir,
 		container:  container,
 		groupNames: map[string]string{},
+		knownChats: map[string]chatInfo{},
 	}
 	m.loadConfig()
+	m.loadChats()
 	return m, nil
 }
 
@@ -115,6 +130,158 @@ func (m *manager) saveConfig() error {
 		return err
 	}
 	return os.Rename(tmp, path)
+}
+
+func (m *manager) loadChats() {
+	data, err := os.ReadFile(filepath.Join(m.dataDir, "chats.json"))
+	if err != nil {
+		return
+	}
+	var stored storedChats
+	if err := json.Unmarshal(data, &stored); err != nil {
+		log.Printf("chats.json inválido: %v", err)
+		return
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for _, chat := range stored.Chats {
+		if strings.TrimSpace(chat.ID) == "" {
+			continue
+		}
+		m.knownChats[chat.ID] = chat
+	}
+}
+
+func (m *manager) saveChats(snapshot map[string]chatInfo) error {
+	items := make([]chatInfo, 0, len(snapshot))
+	for _, chat := range snapshot {
+		items = append(items, chat)
+	}
+	data, err := json.MarshalIndent(storedChats{Chats: items}, "", "  ")
+	if err != nil {
+		return err
+	}
+	path := filepath.Join(m.dataDir, "chats.json")
+	tmp := path + ".tmp"
+	if err := os.WriteFile(tmp, data, 0o600); err != nil {
+		return err
+	}
+	return os.Rename(tmp, path)
+}
+
+func (m *manager) rememberChat(chatID, name string, isGroup bool) {
+	chatID = strings.TrimSpace(chatID)
+	if chatID == "" {
+		return
+	}
+	name = strings.TrimSpace(name)
+	if name == "" || name == chatID {
+		if isGroup {
+			name = "Grupo sem nome"
+		} else {
+			name = "Contato sem nome"
+		}
+	}
+	m.mu.Lock()
+	previous, exists := m.knownChats[chatID]
+	chat := chatInfo{
+		ID:         chatID,
+		Name:       name,
+		IsGroup:    isGroup,
+		LastSeenAt: time.Now().UTC().Format(time.RFC3339),
+	}
+	if exists && previous.Name == name && previous.IsGroup == isGroup {
+		chat.LastSeenAt = previous.LastSeenAt
+	}
+	m.knownChats[chatID] = chat
+	snapshot := make(map[string]chatInfo, len(m.knownChats))
+	for key, value := range m.knownChats {
+		snapshot[key] = value
+	}
+	m.mu.Unlock()
+	if err := m.saveChats(snapshot); err != nil {
+		log.Printf("Falha ao salvar chats.json: %v", err)
+	}
+}
+
+func (m *manager) listChats(ctx context.Context) []chatInfo {
+	result := map[string]chatInfo{}
+	m.mu.RLock()
+	client := m.client
+	for id, chat := range m.knownChats {
+		result[id] = chat
+	}
+	m.mu.RUnlock()
+
+	if client != nil && client.IsLoggedIn() {
+		if groups, err := client.GetJoinedGroups(ctx); err != nil {
+			log.Printf("Falha ao listar grupos: %v", err)
+		} else {
+			for _, group := range groups {
+				if group == nil {
+					continue
+				}
+				id := group.JID.String()
+				name := strings.TrimSpace(group.Name)
+				if name == "" {
+					name = "Grupo sem nome"
+				}
+				result[id] = chatInfo{ID: id, Name: name, IsGroup: true}
+				m.mu.Lock()
+				m.groupNames[id] = name
+				m.mu.Unlock()
+			}
+		}
+
+		if client.Store != nil && client.Store.Contacts != nil {
+			if contacts, err := client.Store.Contacts.GetAllContacts(ctx); err != nil {
+				log.Printf("Falha ao listar contatos: %v", err)
+			} else {
+				for jid, contact := range contacts {
+					if jid.Server != types.DefaultUserServer {
+						continue
+					}
+					name := firstNonEmpty(contact.FullName, contact.PushName, contact.BusinessName, contact.FirstName)
+					if name == "" {
+						continue
+					}
+					id := jid.String()
+					if existing, ok := result[id]; ok && existing.IsGroup {
+						continue
+					}
+					result[id] = chatInfo{ID: id, Name: name, IsGroup: false}
+				}
+			}
+		}
+	}
+
+	items := make([]chatInfo, 0, len(result))
+	for _, chat := range result {
+		if strings.TrimSpace(chat.Name) == "" {
+			if chat.IsGroup {
+				chat.Name = "Grupo sem nome"
+			} else {
+				chat.Name = "Contato sem nome"
+			}
+		}
+		items = append(items, chat)
+	}
+	sort.Slice(items, func(i, j int) bool {
+		if items[i].IsGroup != items[j].IsGroup {
+			return items[i].IsGroup
+		}
+		return strings.ToLower(items[i].Name) < strings.ToLower(items[j].Name)
+	})
+	return items
+}
+
+func firstNonEmpty(values ...string) string {
+	for _, value := range values {
+		if trimmed := strings.TrimSpace(value); trimmed != "" {
+			return trimmed
+		}
+	}
+	return ""
 }
 
 func normalizeWebhook(value string) string {
@@ -329,7 +496,7 @@ func (m *manager) handleEvent(raw any) {
 		}
 	case *events.LoggedOut:
 		m.clearQR()
-		m.setError(errors.New("sessão do WhatsApp desconectada; reconecte no painel de Integrações"))
+		m.setError(errors.New("sessão do WhatsApp desconectada; reconecte no módulo WhatsApp"))
 		log.Printf("WhatsApp desconectado pelo celular: %v", evt)
 	case *events.StreamReplaced:
 		m.setError(errors.New("outra instância conectada com a mesma sessão do WhatsApp"))
@@ -380,12 +547,10 @@ func (m *manager) handleMessage(evt *events.Message) {
 		Timestamp:  evt.Info.Timestamp.Unix(),
 	}
 	if payload.SenderName == "" {
-		payload.SenderName = payload.SenderID
+		payload.SenderName = "Remetente"
 	}
 	payload.ChatName = m.chatName(ctx, evt)
-	if evt.Info.Chat.Server == types.GroupServer && payload.ChatName == "" {
-		payload.ChatName = payload.ChatID
-	}
+	m.rememberChat(payload.ChatID, payload.ChatName, payload.IsGroup)
 
 	if media != nil && (messageType == "audio" || messageType == "image" || messageType == "document") {
 		mediaCtx, mediaCancel := context.WithTimeout(ctx, 45*time.Second)
@@ -441,10 +606,20 @@ func (m *manager) snapshotWebhooks() []string {
 
 func (m *manager) chatName(ctx context.Context, evt *events.Message) string {
 	if !evt.Info.IsGroup {
-		if evt.Info.PushName != "" {
-			return evt.Info.PushName
+		if name := strings.TrimSpace(evt.Info.PushName); name != "" {
+			return name
 		}
-		return evt.Info.Sender.String()
+		if m.client != nil && m.client.Store != nil && m.client.Store.Contacts != nil {
+			contactCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+			contact, err := m.client.Store.Contacts.GetContact(contactCtx, evt.Info.Sender)
+			cancel()
+			if err == nil {
+				if name := firstNonEmpty(contact.FullName, contact.PushName, contact.BusinessName, contact.FirstName); name != "" {
+					return name
+				}
+			}
+		}
+		return "Contato sem nome"
 	}
 	chatID := evt.Info.Chat.String()
 	m.mu.RLock()
@@ -457,12 +632,12 @@ func (m *manager) chatName(ctx context.Context, evt *events.Message) string {
 	defer cancel()
 	info, err := m.client.GetGroupInfo(groupCtx, evt.Info.Chat)
 	if err != nil {
-		log.Printf("Falha ao obter nome do grupo %s: %v", chatID, err)
-		return chatID
+		log.Printf("Falha ao obter nome do grupo: %v", err)
+		return "Grupo sem nome"
 	}
-	name := info.Name
+	name := strings.TrimSpace(info.Name)
 	if name == "" {
-		name = chatID
+		name = "Grupo sem nome"
 	}
 	m.mu.Lock()
 	m.groupNames[chatID] = name
@@ -634,6 +809,15 @@ func main() {
 			return
 		}
 		writeJSON(w, http.StatusOK, m.status())
+	})
+	mux.HandleFunc("/chats", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			writeJSON(w, http.StatusMethodNotAllowed, map[string]any{"ok": false, "error": "use GET"})
+			return
+		}
+		listCtx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
+		defer cancel()
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "chats": m.listChats(listCtx)})
 	})
 	mux.HandleFunc("/config", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {

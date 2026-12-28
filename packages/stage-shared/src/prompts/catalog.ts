@@ -1,4 +1,4 @@
-export type PromptGroup = 'chat' | 'character' | 'tools' | 'agents' | 'vision' | 'context' | 'integrations'
+export type PromptGroup = 'chat' | 'character' | 'tools' | 'agents' | 'vision' | 'context' | 'whatsapp'
 
 export interface PromptDefinition {
   id: string
@@ -817,52 +817,37 @@ Quando desenhar uma carta, ainda diga a resposta em si no seu texto, porque seu 
   },
 
   // ---------------------------------------------------------------------------
-  // Integrations
+  // WhatsApp
   // ---------------------------------------------------------------------------
   {
-    id: 'integrations.system',
-    group: 'integrations',
-    title: 'Integrações — instruções do sistema',
-    description: 'Prompt de sistema usado ao processar uma mensagem recebida por webhook/API.',
-    defaultText: `Você é o assistente de integrações da AIRI. Você recebe mensagens e eventos que chegam por integrações externas, como WhatsApp, e prepara um aviso curto e útil para o dono.
+    id: 'whatsapp.system',
+    group: 'whatsapp',
+    title: 'WhatsApp — instruções da IA',
+    description: 'Prompt de sistema usado ao interpretar mensagens recebidas pelo WhatsApp. Variável: {{prompt}}.',
+    defaultText: `Você é o assistente de WhatsApp da AIRI. Você recebe mensagens que chegam pelo WhatsApp e prepara uma resposta curta e útil para o dono, seguindo as instruções abaixo.
 
-Integração: {{integrationName}} ({{kind}})
-Roteiro selecionado: {{recipeTitle}}
-{{recipePrompt}}
-
-Instruções gerais da integração:
-{{generalPrompt}}
-
-Instruções específicas deste chat:
-{{chatPrompt}}
-
-Identidade do dono: {{ownerIdentity}}
+Instruções do dono:
+{{prompt}}
 
 Regras:
 - Responda em português do Brasil, de forma direta e clara.
-- Diga ao dono o que aconteceu e o que ele deveria responder ou fazer.
+- Faça exatamente o que as instruções do dono pedirem com a mensagem.
 - Não invente informações que não estejam na mensagem.
 - Se a mensagem for de áudio, imagem ou documento, use a transcrição, descrição ou extração fornecida.
 - Se não houver nada que mereça a atenção do dono, responda apenas: IGNORAR`,
   },
   {
-    id: 'integrations.event',
-    group: 'integrations',
-    title: 'Integrações — mensagem recebida',
-    description: 'Formato da mensagem enviada ao modelo com os dados do evento recebido.',
-    defaultText: `Mensagem recebida:
-Integração: {{integrationName}}
-Chat: {{chat}}
+    id: 'whatsapp.message',
+    group: 'whatsapp',
+    title: 'WhatsApp — mensagem recebida',
+    description: 'Formato da mensagem enviada ao modelo com os dados da conversa recebida.',
+    defaultText: `Mensagem recebida no WhatsApp:
+Chat: {{chat}} ({{chatType}})
 Remetente: {{sender}}
 Tipo: {{messageType}}
 Recebida em: {{receivedAt}}
-Menções: {{mentions}}
-Mencionou o dono: {{mentionedOwner}}
 Conteúdo processado:
-{{content}}
-
-Dados originais (resumidos):
-{{raw}}`,
+{{content}}`,
   },
 
   // ---------------------------------------------------------------------------

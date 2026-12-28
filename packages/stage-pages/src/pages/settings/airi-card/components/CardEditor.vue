@@ -15,6 +15,7 @@ import { useDisplayModelsStore } from '@proj-airi/stage-ui/stores/display-models
 import { useAiriCardStore } from '@proj-airi/stage-ui/stores/modules/airi-card'
 import { useConsciousnessStore } from '@proj-airi/stage-ui/stores/modules/consciousness'
 import { useVisionStore } from '@proj-airi/stage-ui/stores/modules/vision'
+import { useWhatsAppStore } from '@proj-airi/stage-ui/stores/modules/whatsapp'
 import { usePromptOverridesStore } from '@proj-airi/stage-ui/stores/prompts'
 import { useProviderStore } from '@proj-airi/stage-ui/stores/providers/provider'
 import { Alert, Button, FieldInput, FieldValues, GhostButton, IconButton, Input } from '@proj-airi/ui'
@@ -81,12 +82,14 @@ const cardStore = useAiriCardStore()
 const promptOverrides = usePromptOverridesStore()
 const consciousnessStore = useConsciousnessStore()
 const visionStore = useVisionStore()
+const whatsappStore = useWhatsAppStore()
 const providersStore = useProviderStore()
 const displayModelsStore = useDisplayModelsStore()
 
 const consciousnessProvider = computed(() => cardStore.moduleDefaults?.consciousness.provider ?? '')
 const visionProvider = computed(() => cardStore.moduleDefaults?.vision.provider ?? '')
 const speechProvider = computed(() => cardStore.moduleDefaults?.speech.provider ?? '')
+const whatsappProvider = computed(() => whatsappStore.activeProvider || '')
 const { displayModels } = storeToRefs(displayModelsStore)
 
 // Determine if we're in edit mode
@@ -98,6 +101,8 @@ const selectedConsciousnessProvider = ref<string>('')
 const selectedConsciousnessModel = ref<string>('')
 const selectedVisionProvider = ref<string>('')
 const selectedVisionModel = ref<string>('')
+const selectedWhatsappProvider = ref<string>('')
+const selectedWhatsappModel = ref<string>('')
 const selectedSpeechProvider = ref<string>('')
 const selectedSpeechModel = ref<string>('')
 const selectedSpeechVoiceId = ref<string>('')
@@ -133,6 +138,8 @@ const consciousnessProviderSelection = createInheritableSelection(selectedConsci
 const consciousnessModelSelection = createInheritableSelection(selectedConsciousnessModel)
 const visionProviderSelection = createInheritableSelection(selectedVisionProvider)
 const visionModelSelection = createInheritableSelection(selectedVisionModel)
+const whatsappProviderSelection = createInheritableSelection(selectedWhatsappProvider)
+const whatsappModelSelection = createInheritableSelection(selectedWhatsappModel)
 const speechProviderSelection = createInheritableSelection(selectedSpeechProvider)
 const speechModelSelection = createInheritableSelection(selectedSpeechModel)
 const speechVoiceSelection = createInheritableSelection(selectedSpeechVoiceId)
@@ -226,6 +233,35 @@ const visionModelOptions = computed(() => {
   })), selectedVisionModel.value)
 })
 
+// Computed: available WhatsApp provider options
+const whatsappProviderOptions = computed(() => {
+  return withInheritGlobalSetting(providersStore.configuredChatProvidersMetadata.map(provider => ({
+    value: provider.id,
+    label: provider.localizedName || provider.name,
+  })), selectedWhatsappProvider.value)
+})
+
+// Computed: available WhatsApp models options
+const whatsappModelOptions = computed(() => {
+  const provider = selectedWhatsappProvider.value || whatsappProvider.value
+  if (!provider)
+    return withInheritGlobalSetting([], selectedWhatsappModel.value)
+  const models = providersStore.getModelsForProvider(provider)
+  return withInheritGlobalSetting(models.map(model => ({
+    value: model.id,
+    label: model.name || model.id,
+  })), selectedWhatsappModel.value)
+})
+
+const whatsappOffersModelList = computed(() => {
+  const provider = selectedWhatsappProvider.value || whatsappProvider.value
+  return !provider || providersStore.offersModelList(provider)
+})
+const whatsappModelPlaceholder = computed(() => {
+  const inherits = !selectedWhatsappProvider.value || selectedWhatsappProvider.value === whatsappProvider.value
+  return inherits ? getDefaultPlaceholder() : t('settings.pages.card.consciousness.model_name_placeholder')
+})
+
 // A card has no None for speech. It inherits the global speech setting or names a provider.
 const speechProviderOptions = computed(() => {
   return withInheritGlobalSetting(providersStore.configuredSpeechProvidersMetadata.filter(provider => provider.id !== SPEECH_NOOP_PROVIDER_ID).map(provider => ({
@@ -285,6 +321,10 @@ async function loadSelectedModuleOptions() {
   if (visionProviderId)
     loads.push(visionStore.loadModelsForProvider(visionProviderId))
 
+  const whatsappProviderId = selectedWhatsappProvider.value || whatsappProvider.value
+  if (whatsappProviderId && providersStore.supportsModelListing(whatsappProviderId))
+    loads.push(providersStore.fetchModelsForProvider(whatsappProviderId))
+
   const speechProviderId = selectedSpeechProvider.value || speechProvider.value
   if (speechProviderId) {
     if (providersStore.supportsModelListing(speechProviderId))
@@ -318,6 +358,16 @@ watch(selectedVisionProvider, async (newProvider, oldProvider) => {
   if (!isInitializingModuleSelections && newProvider !== oldProvider) {
     selectedVisionModel.value = ''
     await visionStore.loadModelsForProvider(newProvider || visionProvider.value)
+  }
+}, { flush: 'sync' })
+
+// Watch WhatsApp provider changes and reload models
+watch(selectedWhatsappProvider, async (newProvider, oldProvider) => {
+  if (!isInitializingModuleSelections && newProvider !== oldProvider) {
+    selectedWhatsappModel.value = ''
+    const provider = newProvider || whatsappProvider.value
+    if (provider && providersStore.supportsModelListing(provider))
+      await providersStore.fetchModelsForProvider(provider)
   }
 }, { flush: 'sync' })
 
@@ -488,6 +538,8 @@ function initializeCard(): Card {
   selectedConsciousnessModel.value = moduleSettings.consciousness.model
   selectedVisionProvider.value = moduleSettings.vision.provider
   selectedVisionModel.value = moduleSettings.vision.model
+  selectedWhatsappProvider.value = moduleSettings.whatsapp.provider
+  selectedWhatsappModel.value = moduleSettings.whatsapp.model
   selectedSpeechProvider.value = moduleSettings.speech.provider
   selectedSpeechModel.value = moduleSettings.speech.model
   selectedSpeechVoiceId.value = moduleSettings.speech.voice_id
@@ -532,6 +584,10 @@ interface EditorSnapshot {
     provider: string
     model: string
   }
+  whatsapp: {
+    provider: string
+    model: string
+  }
   speech: {
     provider: string
     model: string
@@ -562,6 +618,10 @@ function createEditorSnapshot(): EditorSnapshot {
     vision: {
       provider: selectedVisionProvider.value,
       model: selectedVisionModel.value,
+    },
+    whatsapp: {
+      provider: selectedWhatsappProvider.value,
+      model: selectedWhatsappModel.value,
     },
     speech: {
       provider: selectedSpeechProvider.value,
@@ -677,6 +737,7 @@ async function handleSave(activate: boolean) {
       const missingModel = [
         { selection: { provider: selectedConsciousnessProvider.value, model: selectedConsciousnessModel.value }, defaults: defaults.consciousness },
         { selection: { provider: selectedVisionProvider.value, model: selectedVisionModel.value }, defaults: defaults.vision },
+        { selection: { provider: selectedWhatsappProvider.value, model: selectedWhatsappModel.value }, defaults: { provider: whatsappProvider.value, model: whatsappStore.activeModel || '' } },
       ].some(({ selection, defaults }) => selection.provider && !resolveModuleSelection(selection, defaults).model)
       if (missingModel) {
         showError.value = true
@@ -702,6 +763,10 @@ async function handleSave(activate: boolean) {
       vision: {
         provider: selectedVisionProvider.value,
         model: selectedVisionModel.value,
+      },
+      whatsapp: {
+        provider: selectedWhatsappProvider.value,
+        model: selectedWhatsappModel.value,
       },
       speech: {
         provider: selectedSpeechProvider.value,
@@ -1050,6 +1115,45 @@ function handleBack() {
                       :placeholder="getDefaultPlaceholder()"
                       class="w-full"
                     />
+                  </div>
+                </div>
+              </section>
+
+              <!-- WhatsApp -->
+              <section :class="moduleSectionClasses">
+                <div :class="moduleSectionHeaderClasses">
+                  <div
+                    :class="[
+                      'i-simple-icons:whatsapp',
+                      'text-base text-primary-500 dark:text-primary-400',
+                    ]"
+                  />
+                  {{ t('settings.pages.card.creation.sections.whatsapp') }}
+                </div>
+                <div :class="['grid grid-cols-1 gap-4', 'sm:grid-cols-2']">
+                  <div :class="['flex flex-col gap-1.5']">
+                    <label :class="moduleFieldLabelClasses">
+                      {{ t('settings.pages.card.whatsapp.provider') }}
+                    </label>
+                    <ComboboxSelect
+                      v-model="whatsappProviderSelection"
+                      :options="whatsappProviderOptions"
+                      :placeholder="getDefaultPlaceholder()"
+                      class="w-full"
+                    />
+                  </div>
+                  <div :class="['flex flex-col gap-1.5']">
+                    <label :class="moduleFieldLabelClasses">
+                      {{ t('settings.pages.card.whatsapp.model') }}
+                    </label>
+                    <ComboboxSelect
+                      v-if="whatsappOffersModelList"
+                      v-model="whatsappModelSelection"
+                      :options="whatsappModelOptions"
+                      :placeholder="getDefaultPlaceholder()"
+                      class="w-full"
+                    />
+                    <Input v-else v-model="selectedWhatsappModel" :placeholder="whatsappModelPlaceholder" />
                   </div>
                 </div>
               </section>

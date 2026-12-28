@@ -1,7 +1,7 @@
 import type { Buffer } from 'node:buffer'
 import type { ChildProcess } from 'node:child_process'
 
-import type { IntegrationsWhatsAppBridgeInfo, IntegrationWebhookRegistration } from '@proj-airi/stage-ui/libs/integrations/types'
+import type { WhatsAppBridgeInfo, WhatsAppWebhookRegistration } from '@proj-airi/stage-ui/libs/whatsapp/types'
 
 import process, { env } from 'node:process'
 
@@ -17,8 +17,8 @@ const log = useLogg('main/whatsapp-bridge').useGlobalConfig()
 export interface WhatsAppBridgeSupervisor {
   start: () => Promise<void>
   stop: () => Promise<void>
-  updateTargets: (registrations: IntegrationWebhookRegistration[], webhookBaseUrl: string) => void
-  info: () => IntegrationsWhatsAppBridgeInfo
+  updateTargets: (registrations: WhatsAppWebhookRegistration[], webhookBaseUrl: string) => void
+  info: () => WhatsAppBridgeInfo
 }
 
 function defaultDataRoot() {
@@ -26,7 +26,7 @@ function defaultDataRoot() {
   return join(dataHome, 'airi-local', 'whatsapp-bridge')
 }
 
-function buildTargets(registrations: IntegrationWebhookRegistration[], webhookBaseUrl: string) {
+function buildTargets(registrations: WhatsAppWebhookRegistration[], webhookBaseUrl: string) {
   const base = webhookBaseUrl.replace(/\/+$/, '')
   return registrations
     .filter(item => item.enabled && item.kind === 'whatsapp' && item.token)

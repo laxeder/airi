@@ -1,12 +1,11 @@
 import { useElectronEventaContext, useElectronEventaInvoke } from '@proj-airi/electron-vueuse'
-import { setIntegrationsBridge, useIntegrationsStore } from '@proj-airi/stage-ui/stores/integrations'
+import { setWhatsAppBridge, useWhatsAppStore } from '@proj-airi/stage-ui/stores/modules/whatsapp'
 import { watch } from 'vue'
 
 import {
   integrationsFetchResource,
   integrationsGetWhatsAppBridgeInfo,
   integrationsNotify,
-  integrationsPostWebhook,
   integrationsSetWebhooks,
   integrationWebhookReceived,
 } from '../../shared/eventa/integrations'
@@ -19,23 +18,19 @@ export function initializeIntegrationsBridge(params: {
   isLeader: () => boolean
   onLeadershipChange?: (listener: (isLeader: boolean) => void) => () => void
 }) {
-  const store = useIntegrationsStore()
+  const store = useWhatsAppStore()
   const context = useElectronEventaContext().value
   const setWebhooks = useElectronEventaInvoke(integrationsSetWebhooks)
   const notify = useElectronEventaInvoke(integrationsNotify)
-  const postWebhook = useElectronEventaInvoke(integrationsPostWebhook)
   const fetchResource = useElectronEventaInvoke(integrationsFetchResource)
   const getWhatsAppBridgeInfo = useElectronEventaInvoke(integrationsGetWhatsAppBridgeInfo)
 
-  setIntegrationsBridge({
+  setWhatsAppBridge({
     async syncWebhooks(items) {
       return await setWebhooks(items)
     },
     async notify(payload) {
       await notify(payload)
-    },
-    async postWebhook(payload) {
-      return await postWebhook(payload)
     },
     async fetchResource(url) {
       return await fetchResource({ url })
@@ -43,7 +38,7 @@ export function initializeIntegrationsBridge(params: {
   })
 
   const stopWatch = watch(
-    () => store.webhookRegistrations,
+    () => store.webhookRegistration,
     () => {
       if (!params.isLeader())
         return
@@ -58,11 +53,15 @@ export function initializeIntegrationsBridge(params: {
     void store.handleIncomingWebhook(body)
   })
 
-  if (params.isLeader())
+  if (params.isLeader()) {
+    store.ensureToken()
     void store.syncWebhooks()
+  }
   const stopLeadership = params.onLeadershipChange?.((isLeader) => {
-    if (isLeader)
+    if (isLeader) {
+      store.ensureToken()
       void store.syncWebhooks()
+    }
   })
   void getWhatsAppBridgeInfo()
     .then(info => store.setWhatsAppBridgeInfo(info))
@@ -72,6 +71,6 @@ export function initializeIntegrationsBridge(params: {
     stopLeadership?.()
     stopWatch()
     stopWebhook()
-    setIntegrationsBridge(undefined)
+    setWhatsAppBridge(undefined)
   }
 }

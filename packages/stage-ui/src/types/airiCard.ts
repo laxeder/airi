@@ -41,6 +41,11 @@ export interface AiriExtension {
       model: string
     }
 
+    whatsapp?: {
+      provider: string
+      model: string
+    }
+
     speech: {
       provider: string
       model: string

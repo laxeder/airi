@@ -1,13 +1,14 @@
 # AIRI WhatsApp Bridge
 
-Local WhatsApp bridge for the **Integrations** module. It uses [whatsmeow](https://github.com/tulir/whatsmeow) to pair a WhatsApp companion device and forwards incoming messages to the AIRI integration webhook.
+Local WhatsApp bridge for the **WhatsApp** setting module. It uses [whatsmeow](https://github.com/tulir/whatsmeow) to pair a WhatsApp companion device, list the account chats, and forward incoming messages to the AIRI WhatsApp module.
 
 ## What it does
 
-- Pairs a WhatsApp account through a QR code shown in **Configurações → Módulos → Integrações**.
+- Pairs a WhatsApp account through a QR code shown in **Configurações → Módulos → WhatsApp**.
 - Persists the session in a local SQLite database (`whatsapp.db`) under the data directory.
 - Receives text, audio, image, document, and video messages, downloads supported media, and forwards a normalized JSON payload to every enabled AIRI WhatsApp integration webhook.
-- Exposes a small loopback HTTP API for status, QR code, webhook configuration, and logout.
+- Lists joined groups and named contacts so the module page can offer searchable chat selection by name and type without typing IDs.
+- Exposes a small loopback HTTP API for status, QR code, chats, internal webhook configuration, and logout.
 
 ## Build and run
 
@@ -29,7 +30,8 @@ Environment variables:
 
 - `GET /health`: liveness and connection summary.
 - `GET /status`: connection state, paired JID, push name, and QR PNG data URL when pairing is needed.
-- `POST /config`: replaces the webhook target list (`{ "webhooks": ["http://127.0.0.1:8788/api/integrations/<id>/webhook?token=<token>"] }`).
+- `GET /chats`: joined groups and named contacts, plus chats remembered from received messages (id is used internally by the UI as a key and is never displayed).
+- `POST /config`: internal webhook target list used by the AIRI main process (`{ "webhooks": ["http://127.0.0.1:8788/api/integrations/whatsapp/webhook?token=<token>"] }`); not exposed in the UI.
 - `POST /logout`: unlinks the current session and starts a new pairing flow.
 
 ## Payload sent to AIRI

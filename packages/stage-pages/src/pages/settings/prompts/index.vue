@@ -19,7 +19,7 @@ const groupLabels: Record<PromptGroup, string> = {
   agents: 'Agentes internos',
   vision: 'Visão e direção de arte',
   context: 'Contextos dinâmicos',
-  integrations: 'Integrações',
+  whatsapp: 'WhatsApp',
 }
 
 const filtered = computed(() => {

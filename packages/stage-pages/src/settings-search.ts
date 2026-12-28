@@ -33,7 +33,7 @@ export const settingsSearchModules: Readonly<Record<string, SettingsSearchModule
   'modules:tool-cards': () => import('./pages/settings/modules/tool-cards.search'),
   'modules:memories': () => import('./pages/settings/modules/memory-long-term-memories.search'),
   'modules:recipes': () => import('./pages/settings/modules/memory-long-term-recipes.search'),
-  'modules:integrations': () => import('./pages/settings/modules/integrations.search'),
+  'modules:whatsapp': { routes: ['/settings/modules/whatsapp'] },
   'settings:providers': () => import('./pages/settings/providers/index.search'),
   'providers:comfyui': () => import('./pages/settings/providers/artistry/comfyui.search'),
   'settings:scene': () => import('./pages/settings/scene/index.search'),

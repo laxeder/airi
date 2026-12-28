@@ -1,64 +1,30 @@
 import { describe, expect, it } from 'vitest'
 
-import {
-  findChatRule,
-  isChatAllowed,
-  isIgnoreOutput,
-  isOwnerMentioned,
-  normalizeWebhookPayload,
-  truncateText,
-} from './payload'
-import { DEFAULT_INTEGRATION_GENERAL_PROMPT, getIntegrationRecipe, INTEGRATION_RECIPES } from './recipes'
+import { isIgnoreOutput, normalizeWebhookPayload, truncateText } from './payload'
 
-function integration(overrides: Record<string, unknown> = {}) {
-  return {
-    id: 'whatsapp-1',
-    name: 'WhatsApp',
-    kind: 'whatsapp' as const,
-    enabled: true,
-    token: 'token',
-    recipeId: 'mention-watcher' as const,
-    generalPrompt: DEFAULT_INTEGRATION_GENERAL_PROMPT,
-    providerId: '',
-    modelId: '',
-    chatMode: 'all' as const,
-    chats: [],
-    ownerName: 'Laxe',
-    ownerIds: '5511999999999',
-    responseWebhookUrl: '',
-    responseWebhookToken: '',
-    createdAt: '2026-01-01T00:00:00.000Z',
-    updatedAt: '2026-01-01T00:00:00.000Z',
-    ...overrides,
-  }
-}
-
-describe('integration payload', () => {
-  it('normalizes a simple generic WhatsApp webhook', () => {
+describe('whatsapp payload', () => {
+  it('normalizes a simple message without exposing raw ids in display names', () => {
     const [message] = normalizeWebhookPayload({
       chatId: 'grupo-1@g.us',
-      chatName: 'Grupo Teste',
-      senderName: 'Maria',
+      chatName: '',
+      senderName: '',
       senderId: '5511888888888',
       messageId: 'abc',
-      text: 'Oi @Laxe, precisa revisar isso',
-      mentions: ['5511999999999'],
+      text: 'Oi, precisa revisar isso',
       timestamp: 1767225600,
     })
 
     expect(message).toMatchObject({
       chatId: 'grupo-1@g.us',
-      chatName: 'Grupo Teste',
+      chatName: 'Grupo',
       isGroup: true,
-      senderName: 'Maria',
+      senderName: 'Remetente',
       messageId: 'abc',
       type: 'text',
-      text: 'Oi @Laxe, precisa revisar isso',
+      text: 'Oi, precisa revisar isso',
       fromMe: false,
     })
-    expect(message.mentions).toEqual(['5511999999999'])
     expect(message.timestamp).toBe('2026-01-01T00:00:00.000Z')
-    expect(isOwnerMentioned(integration(), message)).toBe(true)
   })
 
   it('reads the nested Evolution API messages.upsert shape', () => {
@@ -111,37 +77,11 @@ describe('integration payload', () => {
     expect(document?.mediaBase64).toBe('SGVsbG8=')
   })
 
-  it('filters chats by the selected rule', () => {
-    const config = integration({
-      chatMode: 'selected',
-      chats: [{ id: 'grupo-1@g.us', name: 'Grupo', selected: true, prompt: 'focar em menções' }],
-    })
-
-    expect(isChatAllowed(config, 'grupo-1@g.us')).toBe(true)
-    expect(isChatAllowed(config, 'outro@g.us')).toBe(false)
-    expect(findChatRule(config, 'grupo-1@g.us')?.prompt).toBe('focar em menções')
-  })
-
-  it('matches owner mentions by configured id or name', () => {
-    const [byId, byText] = normalizeWebhookPayload({
-      messages: [
-        { chatId: 'c1', text: 'oi', mentions: ['5511999999999'] },
-        { chatId: 'c1', text: 'ei Laxe, olha isso' },
-      ],
-    })
-    expect(isOwnerMentioned(integration(), byId!)).toBe(true)
-    expect(isOwnerMentioned(integration(), byText!)).toBe(true)
-    expect(isOwnerMentioned(integration({ ownerName: 'Outro', ownerIds: '123' }), byText!)).toBe(false)
-  })
-
-  it('recognizes ignore outputs, truncates long text, and exposes built-in recipes', () => {
+  it('recognizes ignore outputs and truncates long text', () => {
     expect(isIgnoreOutput('IGNORAR')).toBe(true)
     expect(isIgnoreOutput('[ignore]')).toBe(true)
     expect(isIgnoreOutput('**IGNORAR**')).toBe(true)
     expect(isIgnoreOutput('Alguém mencionou você no grupo')).toBe(false)
     expect(truncateText('abcdef', 4)).toBe('abc…')
-    expect(INTEGRATION_RECIPES.length).toBeGreaterThanOrEqual(4)
-    expect(getIntegrationRecipe('reply-helper').title).toContain('Sugerir')
-    expect(getIntegrationRecipe('missing-id').id).toBe('mention-watcher')
   })
 })

@@ -747,6 +747,7 @@ export const useAiriCardStore = defineStore('airi-card', () => {
     const defaultModules = {
       consciousness: { provider: '', model: '' },
       vision: { provider: '', model: '' },
+      whatsapp: { provider: '', model: '' },
       speech: { provider: '', model: '', voice_id: '' },
       artistry: {
         enabled: false,
@@ -809,6 +810,11 @@ export const useAiriCardStore = defineStore('airi-card', () => {
           ...existingExtension.modules?.vision,
           provider: existingExtension.modules?.vision?.provider ?? defaultModules.vision.provider,
           model: existingExtension.modules?.vision?.model ?? defaultModules.vision.model,
+        },
+        whatsapp: {
+          ...existingExtension.modules?.whatsapp,
+          provider: existingExtension.modules?.whatsapp?.provider ?? defaultModules.whatsapp.provider,
+          model: existingExtension.modules?.whatsapp?.model ?? defaultModules.whatsapp.model,
         },
         speech: normalizeCardSpeech({
           ...existingExtension.modules?.speech,
