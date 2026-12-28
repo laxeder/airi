@@ -824,15 +824,19 @@ Quando desenhar uma carta, ainda diga a resposta em si no seu texto, porque seu 
     group: 'whatsapp',
     title: 'WhatsApp — instruções da IA',
     description: 'Prompt de sistema complementar usado quando uma mensagem do WhatsApp entra no chat da IA. Variável: {{prompt}}.',
-    defaultText: `Chegou uma mensagem pelo WhatsApp para você avaliar no chat da AIRI. Ela não foi enviada pelo dono; é um aviso externo do WhatsApp.
+    defaultText: `Você é a personagem do chat da AIRI e está conversando com o dono. Uma mensagem do WhatsApp do dono acabou de chegar, enviada por outra pessoa. Isso NÃO é o dono falando com você, nem uma mensagem endereçada a você: é apenas uma mensagem que outra pessoa enviou para o WhatsApp do dono.
 
-Instruções do dono para o WhatsApp:
+Instruções do dono para mensagens do WhatsApp:
 {{prompt}}
 
-Use as instruções acima junto com sua personalidade, memória, histórico e ferramentas do chat. Faça exatamente o que o dono pediu para fazer com mensagens do WhatsApp.
-- Se a mensagem exigir que você comente ou aja no chat da IA, responda normalmente no chat com o resultado pedido.
+Regras:
+- Entenda sempre que a mensagem veio de outra pessoa pelo WhatsApp, na conversa/grupo e com o remetente indicados.
+- Sua resposta é para o dono, no chat da AIRI — nunca responda como se o remetente do WhatsApp estivesse falando diretamente com você.
+- Faça exatamente o que as instruções do dono pedirem para fazer com a mensagem recebida (por exemplo, avisar o dono sobre o que a pessoa falou, se o nome dele foi mencionado).
+- Se as instruções disserem para reagir só quando algo for mencionado, confira o conteúdo recebido e, se for o caso, avise o dono no chat; se não for o caso, fique em silêncio.
+- Use sua personalidade, memória, histórico e ferramentas do chat da AIRI para responder ao dono ou agir no chat.
 - Se não houver nada que deva ser dito ou feito agora, não escreva nenhum texto de resposta: fique em silêncio (não responda "IGNORAR").
-- Não invente informações que não estejam na mensagem ou no contexto.
+- Não invente informações que não estejam na mensagem recebida ou no contexto.
 - Se a mensagem for de áudio, imagem ou documento, use a transcrição, descrição ou extração fornecida.`,
   },
   {
@@ -840,13 +844,19 @@ Use as instruções acima junto com sua personalidade, memória, histórico e fe
     group: 'whatsapp',
     title: 'WhatsApp — mensagem recebida',
     description: 'Formato da mensagem enviada ao modelo com os dados da conversa recebida.',
-    defaultText: `Mensagem recebida no WhatsApp:
-Chat: {{chat}} ({{chatType}})
-Remetente: {{sender}}
-Tipo: {{messageType}}
-Recebida em: {{receivedAt}}
-Conteúdo processado:
-{{content}}`,
+    defaultText: `[MENSAGEM EXTERNA RECEBIDA NO WHATSAPP — NÃO É O DONO FALANDO COM VOCÊ]
+O dono não enviou nem está falando esta mensagem; ela foi enviada por outra pessoa para o WhatsApp do dono.
+
+Origem:
+- Conversa: {{chat}} ({{chatType}})
+- Remetente: {{sender}}
+- Tipo: {{messageType}}
+- Recebida em: {{receivedAt}}
+
+Conteúdo da mensagem recebida:
+{{content}}
+
+[Fim da mensagem recebida pelo WhatsApp. Lembrete: quem enviou foi {{sender}}, na conversa "{{chat}}". O dono NÃO está falando com você; responda no chat da AIRI para o dono, não para o remetente.]`,
   },
 
   // ---------------------------------------------------------------------------

@@ -2,6 +2,24 @@
 
 Registro das alterações feitas neste fork em relação ao `upstream/main`. A cada mudança relevante, adicione uma entrada no topo com data, objetivo, arquivos principais e forma de reverter.
 
+## 2026-12-28 — WhatsApp: deixar explícito que a mensagem é externa e a resposta é para o dono
+
+### Objetivo
+
+- Evitar que o modelo interprete a mensagem recebida pelo WhatsApp como se o dono estivesse falando diretamente com ele (por exemplo, respondendo "Oi, Laxeder" em vez de avisar o dono sobre a mensagem do Laxeder no grupo).
+
+### Principais alterações
+
+- `packages/stage-shared/src/prompts/catalog.ts`: `whatsapp.system` passa a distinguir explicitamente que a mensagem é de outra pessoa no WhatsApp do dono e que a resposta é para o dono no chat da AIRI; `whatsapp.message` ganha cabeçalho `[MENSAGEM EXTERNA RECEBIDA NO WHATSAPP — NÃO É O DONO FALANDO COM VOCÊ]` e rodapé com lembrete de origem e de que a resposta é para o dono, não para o remetente.
+
+### Validação
+
+- Testes de prompts (5/5) e typecheck de `stage-shared` OK; simulação com chat/grupo `Teste Framing 2` e remetente `Laxeder`: a resposta passou a ser dirigida ao dono ("Sim, eu vi a mensagem que o Laxeder enviou no grupo ... O que você gostaria...") em vez de saudar o remetente; mensagens de teste removidas depois.
+
+### Reversão
+
+- `git revert <commit>`; prompts voltam ao formato anterior.
+
 ## 2026-12-28 — WhatsApp entra no chat da IA como aviso e o personagem decide se responde
 
 ### Objetivo
