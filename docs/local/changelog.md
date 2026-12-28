@@ -2,6 +2,26 @@
 
 Registro das alterações feitas neste fork em relação ao `upstream/main`. A cada mudança relevante, adicione uma entrada no topo com data, objetivo, arquivos principais e forma de reverter.
 
+## 2026-12-28 — Layout compacto e redimensionável para superfícies do painel
+
+### Objetivo
+
+- O painel web aparecia sempre com a largura mínima de Configurações (600 px) e ocupava toda a altura da tela, parecendo tela cheia. Superfícies agora podem declarar um layout próprio, com largura/altura iniciais, mínimas e máximas e redimensionamento vertical.
+
+### Principais alterações
+
+- `FullscreenSurfaceLayout` em `apps/stage-tamagotchi/src/renderer/components/fullscreen/surfaces.ts` (`minWidth`, `defaultWidthShare`, `maxWidth`, `minHeight`, `heightShare`, `maxHeight`, `marginBottom`, `resizableHeight`). A superfície `web` usa 320 px de largura mínima, 32% de largura inicial, máximo 760 px, altura inicial 72% (máx. 860 px), margem inferior de 24 px e redimensionamento vertical; Configurações/Chat continuam com o comportamento anterior.
+- `use-fullscreen-layout.ts` passou a considerar o layout da superfície atual (incluindo `useFullscreenStore`), persistir largura do painel web em `fullscreen.web-surface-width` e altura em `fullscreen.web-surface-height`, e expor `surfaceHeight`, `surfaceLayout` e os handlers de arraste vertical da borda superior.
+- `fullscreen-overlay.vue` aplica altura/margem inferior quando a superfície tem altura limitada (cantos arredondados e sombra) e mostra uma alça horizontal no topo para redimensionar a altura quando `resizableHeight` está ligado.
+
+### Validação
+
+- Typecheck de `stage-tamagotchi` e testes de `fullscreen.test.ts`; painel web em tamanho compacto (cerca de 1/3 da largura e 72% da altura), redimensionável nas bordas esquerda e superior, sem afetar Configurações/Chat.
+
+### Reversão
+
+- `git revert <commit>`; remover `layout` da superfície `web` volta ao tamanho de tela cheia compartilhado.
+
 ## 2026-12-28 — Painel Web genérico na ilha de tela cheia
 
 ### Objetivo

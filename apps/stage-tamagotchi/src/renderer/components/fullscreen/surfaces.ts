@@ -15,6 +15,25 @@ const SETTINGS_HOME = '/settings'
  * A surface that the fullscreen mode can show beside the character. The mode, its island, and the main page read only
  * this registry, so a new surface needs one entry here and its id in {@link FullscreenSurfaceId}.
  */
+export interface FullscreenSurfaceLayout {
+  /** Largura mínima da superfície no modo tela cheia. */
+  minWidth?: number
+  /** Fração da largura da área usada como largura inicial. */
+  defaultWidthShare?: number
+  /** Largura máxima da superfície. */
+  maxWidth?: number
+  /** Altura mínima; quando omitido junto com os demais campos de altura, ocupa toda a altura disponível. */
+  minHeight?: number
+  /** Fração da altura da área usada como altura inicial. */
+  heightShare?: number
+  /** Altura máxima da superfície. */
+  maxHeight?: number
+  /** Margem inferior extra, deixando a superfície flutuando acima da borda. */
+  marginBottom?: number
+  /** Permite arrastar a borda superior para redimensionar a altura. */
+  resizableHeight?: boolean
+}
+
 export interface FullscreenSurface {
   /** The icon of its island button. */
   icon: string
@@ -32,6 +51,8 @@ export interface FullscreenSurface {
   prefixes?: string[]
   /** Runs before the surface shows. `page` comes from the request that opens it, such as a settings entry point. */
   prepare?: (context: { router: Router, page?: string }) => Promise<void>
+  /** Overrides de tamanho e posição no modo tela cheia; sem eles a superfície ocupa a altura toda. */
+  layout?: FullscreenSurfaceLayout
 }
 
 export const fullscreenSurfaces: Record<FullscreenSurfaceId, FullscreenSurface> = {
@@ -60,6 +81,16 @@ export const fullscreenSurfaces: Record<FullscreenSurfaceId, FullscreenSurface> 
     icon: 'i-mingcute:terminal-line',
     label: t => webPanelLabel || t('tamagotchi.stage.fullscreen-island.web'),
     panel: defineAsyncComponent(() => import('./web-panel.vue')),
+    layout: {
+      minWidth: 320,
+      defaultWidthShare: 0.32,
+      maxWidth: 760,
+      minHeight: 280,
+      heightShare: 0.72,
+      maxHeight: 860,
+      marginBottom: 24,
+      resizableHeight: true,
+    },
     async prepare() {
       if (!hasWebPanel())
         throw new Error('O painel web não está configurado (VITE_AIRI_WEB_PANEL_URL).')
