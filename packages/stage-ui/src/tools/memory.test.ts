@@ -95,8 +95,10 @@ describe('memory tools', () => {
     expect(parameters.additionalProperties).toBe(false)
     expect(item.required.sort()).toEqual(Object.keys(item.properties).sort())
     expect(item.additionalProperties).toBe(false)
-    expect(item.properties.description).toMatchObject({ minLength: 1, maxLength: 150, pattern: '\\S' })
-    expect(item.properties.body).toMatchObject({ minLength: 1, maxLength: 2000, pattern: '\\S' })
+    expect(item.properties.description).toMatchObject({ minLength: 1, maxLength: 150 })
+    expect(item.properties.description).not.toHaveProperty('pattern')
+    expect(item.properties.body).toMatchObject({ minLength: 1, maxLength: 2000 })
+    expect(item.properties.body).not.toHaveProperty('pattern')
   })
 
   it('asks for few, plain writes and shows the index', () => {

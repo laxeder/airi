@@ -2,6 +2,27 @@
 
 Registro das alterações feitas neste fork em relação ao `upstream/main`. A cada mudança relevante, adicione uma entrada no topo com data, objetivo, arquivos principais e forma de reverter.
 
+## 2026-12-27 — Correção do salvamento de memória (modelos que liam pattern \S como um caractere)
+
+### Objetivo
+
+- O modelo `xiaomi/mimo-v2.6-flash` (OpenRouter) interpretava `pattern: "\\S"` nos campos `description` e `body` da ferramenta `builtIn_writeMemory` como “um único caractere não espaço”, salvando entradas como `"A"`, `"B"`, `"O"`, `"S"` e entrando em loop de tentativas.
+
+### Principais alterações
+
+- **Schema da ferramenta** (`packages/stage-ui/src/tools/memory.ts`): removido `regex(/\S/)` de `description`/`body` (não vai mais `pattern` no JSON Schema); a validação de texto em branco passou para o `execute`, antes de qualquer escrita, com a mesma mensagem de erro por entrada.
+- Textos de descrição dos campos reforçam que deve ser texto real, nunca um único caractere.
+- Teste do schema atualizado para exigir ausência de `pattern`.
+
+### Validação
+
+- Reprodução com o modelo real: antes salvava `description/body = "O"`; depois da correção a chamada gerou `"O usuário gosta de café sem açúcar"` / `"O usuário gosta de café sem açúcar."` e salvou corretamente.
+- Entradas de lixo criadas pelo bug (`A`, `B`, `d`, `f`, `e`, `a`, `S`, `O`) removidas do perfil; memória legítima sobre a programação da AIRI criada corretamente.
+
+### Reversão
+
+- `git revert <commit>`. Reintroduzir o `regex(/\S/)` no schema reativa o bug em modelos que interpretam `pattern` literalmente.
+
 ## 2026-12-27 — Fala imediata de cada frase (incluindo pré-ferramenta)
 
 ### Objetivo

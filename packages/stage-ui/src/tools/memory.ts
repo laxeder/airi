@@ -6,7 +6,7 @@ import type { ApprovalRequest, ApprovalText } from './approval'
 
 import { getPromptText } from '@proj-airi/stage-shared/prompts'
 import { tool } from '@xsai/text'
-import { array, description, maxLength, minLength, nullable, picklist, pipe, regex, safeParse, strictObject, string } from 'valibot'
+import { array, description, maxLength, minLength, nullable, picklist, pipe, safeParse, strictObject, string } from 'valibot'
 import { toJsonSchema } from 'xsschema'
 
 import { approvalProblems, approvalSettled, keptUnits, requestApproval } from './approval'
@@ -32,8 +32,9 @@ const BODY_LIMIT = 2000
 // Strict function calling needs every property in `required`, in nested objects too, so a new entry gives a null id.
 const entrySchema = strictObject({
   id: pipe(nullable(string()), description('O id da entrada a mudar, como o índice de memória mostra. Null para uma entrada nova.')),
-  description: pipe(string(), minLength(1), maxLength(DESCRIPTION_LIMIT), regex(/\S/), description('Uma linha para o índice. Quando o fato couber em uma linha, escreva o próprio fato. Caso contrário, escreva quando o fato importa.')),
-  body: pipe(string(), minLength(1), maxLength(BODY_LIMIT), regex(/\S/), description('O próprio fato, com o que o torna verdadeiro ou quando foi dito.')),
+  // Do not send `pattern: \S` to the model: some models read it as "one non-space character" and save single letters.
+  description: pipe(string(), minLength(1), maxLength(DESCRIPTION_LIMIT), description('Uma linha para o índice, com texto de verdade (nunca um único caractere). Quando o fato couber em uma linha, escreva o próprio fato. Caso contrário, escreva quando o fato importa.')),
+  body: pipe(string(), minLength(1), maxLength(BODY_LIMIT), description('O próprio fato completo, em texto normal (nunca um único caractere), com o que o torna verdadeiro ou quando foi dito.')),
 })
 const writeParameters = strictObject({
   entries: pipe(array(entrySchema), minLength(1), description('Todo fato a salvar neste turno, uma entrada por fato.')),
@@ -134,6 +135,11 @@ export async function createMemoryTools(options: CreateMemoryToolsOptions): Prom
         const parsed = safeParse(writeParameters, rawInput, { abortEarly: true })
         if (!parsed.success)
           return `Nenhuma memória salva. ${writeProblem(parsed.issues[0])}`
+        const blank = parsed.output.entries.findIndex(entry => !entry.description.trim() || !entry.body.trim())
+        if (blank >= 0) {
+          const field = !parsed.output.entries[blank].description.trim() ? 'description' : 'body'
+          return `Nenhuma memória salva. Entrada ${blank + 1} precisa de um ${field} não vazio.`
+        }
         const lines: string[] = []
         for (const input of parsed.output.entries) {
           const entry = await options.write({ id: input.id ?? undefined, description: input.description, body: input.body })
