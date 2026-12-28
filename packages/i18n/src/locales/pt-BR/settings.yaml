@@ -1116,6 +1116,7 @@ pages:
     categories:
       essential: Essencial
       messaging: Mensagens
+      integrations: Integrações
       gaming: Jogos
       artistry: Arte
     consciousness:
@@ -1579,6 +1580,87 @@ pages:
     memory-short-term:
       description: Configurações e gerenciamento de memória de curto prazo
       title: Memória de Curto Prazo
+    integrations:
+      title: Integrações
+      description: Webhooks e APIs externas processados pela IA
+      page-description: Adicione recursos externos que enviam mensagens e eventos por webhook ou API. A IA lê cada mensagem com o roteiro, o prompt geral, o prompt do chat e o modelo escolhidos, e me diz o que precisa ser feito ou respondido.
+      server-title: Servidor de webhooks
+      server-description: Endereço local que as integrações usam para enviar eventos. Copie a URL de cada integração e configure-a no serviço externo, como um conector de WhatsApp.
+      add-whatsapp: Adicionar WhatsApp
+      add-webhook: Adicionar API/Webhook
+      empty: Nenhuma integração ainda. Adicione o WhatsApp ou uma API/webhook genérica para começar.
+      processing: Processando {count} mensagem(ns)...
+      enabled: Ativa
+      disabled: Desativada
+      enabled-description: Quando desligada, o webhook desta integração é recusado e nada é processado.
+      name: Nome da integração
+      webhook-url: URL do webhook (configure no serviço externo)
+      copy: Copiar URL
+      copied: Copiado!
+      regenerate-token: Gerar novo token
+      recipe: Roteiro pronto
+      recipe-description: Define o foco principal da análise da IA. As instruções gerais e do chat são somadas a ele.
+      chat-mode: Chats monitorados
+      chat-mode-description: Processe todas as conversas recebidas ou somente os chats marcados abaixo.
+      chat-mode-all: Todos os chats
+      chat-mode-selected: Somente chats selecionados
+      general-prompt: Prompt geral da integração
+      general-prompt-description: Instruções aplicadas a toda mensagem recebida por esta integração.
+      general-prompt-placeholder: 'Ex.: me avise quando alguém me marcar ou pedir algo importante.'
+      provider: Provedor do modelo (opcional)
+      provider-description: Use o modelo global do chat ou escolha um provedor só para esta integração.
+      model-global-option: Usar modelo global
+      model-global-missing: Nenhum modelo global configurado
+      model-id: Modelo (opcional)
+      model-id-description: Sobrescreve o modelo global somente para esta integração.
+      model-placeholder: 'ID do modelo, ex.: xiaomi/mimo-v2.6-flash'
+      owner-name: Seu nome (opcional)
+      owner-name-description: Nome usado pela IA para reconhecer menções a você.
+      owner-name-placeholder: 'Ex.: João'
+      owner-ids: Seus IDs ou números (opcional)
+      owner-ids-description: IDs, números ou JIDs separados por vírgula, usados para detectar menções a você.
+      owner-ids-placeholder: 'Ex.: 5500000000000, 1234567890'
+      chats-title: Chats e prompts por chat
+      chats-description: Os chats aparecem aqui conforme as mensagens chegam. Marque os chats quando usar Somente chats selecionados e adicione um prompt específico para cada um.
+      no-chats: Nenhum chat conhecido ainda. Você também pode adicionar um chat manualmente abaixo.
+      chat-selected: Selecionado
+      chat-prompt: Prompt deste chat
+      chat-prompt-placeholder: 'Ex.: neste grupo, foque apenas em mensagens que mencionarem meu nome.'
+      chat-id: ID do chat
+      chat-id-placeholder: 'ID do chat, ex.: grupo-123'
+      chat-name: Nome do chat
+      chat-name-placeholder: Nome do chat (opcional)
+      add-chat: Adicionar chat
+      remove-chat: Remover
+      response-title: Webhook de saída (opcional)
+      response-description: Quando a IA concluir, envie o resultado também para uma API ou webhook externo. Se vazio, o resultado fica só na notificação e no histórico abaixo.
+      response-url: URL do webhook de saída
+      response-url-placeholder: https://exemplo.com/webhook
+      response-token: Token de autorização (opcional)
+      response-token-placeholder: Enviado como Bearer no cabeçalho Authorization
+      whatsapp-title: Conexão WhatsApp (Go + Whatsmeow)
+      whatsapp-description: A ponte local em Go usa Whatsmeow para parear seu WhatsApp e encaminhar as mensagens recebidas para esta integração.
+      whatsapp-connected: Conectado
+      whatsapp-waiting: Aguardando pareamento
+      whatsapp-paired: Conectado como {name}{jid}.
+      whatsapp-qr-description: Abra o WhatsApp no celular, vá em Dispositivos conectados e escaneie o QR abaixo. Ele é renovado automaticamente.
+      whatsapp-qr-alt: QR code para conectar o WhatsApp
+      whatsapp-connecting: Conectando ao WhatsApp e preparando o QR code...
+      whatsapp-unavailable: Binário da ponte Go/Whatsmeow não encontrado. Compile o serviço services/whatsapp-bridge para ativar a conexão direta.
+      whatsapp-disconnect: Desconectar
+      whatsapp-confirm-disconnect: Confirmar desconexão?
+      whatsapp-error: 'Falha ao consultar a ponte do WhatsApp: {error}'
+      whatsapp-targets: 'Webhooks ativos: {count} · ponte em {url}'
+      delete: Excluir
+      confirm-delete: Confirmar exclusão?
+      delete-confirm: Excluir a integração "{name}" e todas as suas configurações?
+      events-title: Mensagens processadas
+      events-description: Últimos resultados produzidos pela IA para você revisar o que foi dito.
+      events-empty: Nenhuma mensagem processada ainda. Use a URL do webhook para enviar um evento de teste.
+      clear-events: Limpar histórico
+      status-answered: Respondido
+      status-ignored: Ignorado
+      status-error: Erro
     messaging-discord:
       description: Chat e chat de voz via Discord
       title: Discord

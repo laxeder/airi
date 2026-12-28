@@ -356,3 +356,68 @@ Registro das alterações feitas neste fork em relação ao `upstream/main`. A c
 
 - O painel "Conjuntos de trabalho da tarefa · Experimental" aparecia sempre no compositor do chat quando o recurso estava disponível, mesmo desligado.
 - Adicionada a feature flag local `task-working-sets` (desligada por padrão, desktop) em Configurações → Sistema → Experimental. O painel só aparece com a flag ligada ou se já houver uma tarefa ativa no chat; assim, um chat sem o experimento fica limpo.
+
+## 2026-12-28 — Módulo Integrações (webhooks/APIs, WhatsApp e prompts por chat)
+
+### Objetivo
+
+- Adicionar **Configurações → Módulos → Integrações** para cadastrar vários recursos externos baseados em API/webhook.
+- Cada integração recebe mensagens por um endpoint local, processa o conteúdo com roteiros prontos, prompt geral, prompt específico por chat e modelo global ou sobrescrito pela integração, e devolve ao dono o que precisa ser dito/feito.
+- Incluir um preset de **WhatsApp** com seleção de todos os chats ou somente chats escolhidos, prompt por chat e suporte a texto, áudio, imagem e documento.
+
+### Principais alterações
+
+- **Servidor local de webhooks** (`apps/stage-tamagotchi/src/main/services/airi/integrations/`): `POST /api/integrations/:id/webhook?token=...` em `127.0.0.1:8788` (configurável por `AIRI_INTEGRATIONS_HOST`/`AIRI_INTEGRATIONS_PORT`), com validação de token, limite de corpo, `GET /health`, repasse do evento ao renderer líder via Eventa e encerramento no ciclo de vida do app. Também expõe IPC para notificações do sistema, envio opcional de webhook de saída e download de mídia sem CORS.
+- **Contrato Eventa** em `apps/stage-tamagotchi/src/shared/eventa/integrations.ts` e bridge em `apps/stage-tamagotchi/src/renderer/bridges/integrations.ts`, inicializada em `App.vue` e registrada em `main/index.ts`.
+- **Runtime compartilhado** (`packages/stage-ui/src/stores/integrations.ts` e `packages/stage-ui/src/libs/integrations/`):
+  - normalização de payloads genéricos e formatos comuns de bridge de WhatsApp (Evolution API, campos aninhados `data`/`payload`, arrays `messages`, mídia em URL/base64, menções);
+  - filtro por todos os chats ou chats selecionados, com descoberta automática de chats e prompt por chat;
+  - roteiros prontos: avisar menções/pedidos, sugerir resposta, resumir, extrair tarefas e personalizado;
+  - transcrição de áudio com o provedor configurado em Ouvir/Fala (STT local), descrição opcional de imagem pelo modelo de visão configurado e extração de texto de documentos textuais;
+  - modelo global do chat ou sobrescrita por integração (provedor + modelo);
+  - resposta enviada por notificação do sistema, histórico na página, opcionalmente por webhook de saída com token Bearer; saída `IGNORAR` não notifica;
+  - detecção simples de menções ao dono por nome/IDs e limite de histórico/deduplicação.
+- **Página** `packages/stage-pages/src/pages/settings/modules/integrations.vue` com cadastro das integrações, URL do webhook, roteiro, prompts, modelo, chats/prompts por chat, identidade do dono, webhook de saída e histórico de mensagens processadas. Item adicionado em `use-modules-list.ts`, busca de configurações e i18n pt-BR/en.
+- **Prompts configuráveis**: `integrations.system` e `integrations.event` adicionados ao catálogo em `packages/stage-shared/src/prompts/catalog.ts` e grupo **Integrações** na página de prompts.
+
+### Validação
+
+- Typecheck de `@proj-airi/stage-ui`, `@proj-airi/stage-pages`, `@proj-airi/stage-tamagotchi` e `@proj-airi/stage-shared`; testes de payload/recipes (6) e de autenticação do webhook (1) passando; eslint sem erros.
+- No app Electron: webhook real aceito (202), token inválido recusado (401), integração removida retorna 404; resposta gerada pelo modelo global com menção ao dono; filtro “somente chats selecionados” ignorou chat novo e o cadastrou automaticamente; prompt específico do chat foi obedecido; áudio WAV base64 foi transcrito pelo STT local e processado; webhook de saída recebeu o JSON com `Authorization: Bearer`; página renderizou integrações, URLs, formulários e histórico.
+
+### Reversão
+
+- `git revert <commit>` remove o módulo, o servidor de webhooks, a página, as entradas de i18n e o item do menu. Como a configuração fica no perfil local (`integrations.items`/`integrations.events`), remova essas chaves se necessário; o servidor deixa de subir junto com o app.
+
+## 2026-12-28 — Ponte WhatsApp em Go com Whatsmeow subindo junto com o AIRI
+
+### Objetivo
+
+- Fazer a integração de WhatsApp conectar de fato ao WhatsApp, em vez de depender apenas de um conector externo.
+- Usar Go + Whatsmeow para parear por QR code e encaminhar mensagens recebidas para os webhooks das integrações WhatsApp do AIRI.
+- Subir e encerrar a ponte junto com o app, com QR e status visíveis na página **Integrações**.
+
+### Principais alterações
+
+- **Serviço Go** em `services/whatsapp-bridge/`:
+  - `main.go` usa `go.mau.fi/whatsmeow` com sessão SQLite (`whatsmeow/store/sqlstore` + `go-sqlite3`) em `WHATSAPP_BRIDGE_DATA_DIR` (padrão local fora do repo);
+  - pareamento por QR code (PNG data URL, renovado automaticamente), status de conexão/JID/nome, logout e configuração de webhooks via HTTP local em `127.0.0.1:8790` (`GET /health`, `GET /status`, `POST /config`, `POST /logout`);
+  - encaminha texto, áudio, imagem, documento e vídeo como JSON canônico aceito pelo normalizador do AIRI, incluindo `mediaBase64`/`mediaMimeType`/`fileName` para mídias até 12 MB e menções (`mentionedJid`);
+  - ignora mensagens próprias (`fromMe`), status/broadcast e newsletters; guarda nomes de grupos em cache; README com build/execução e contrato do payload.
+- **Supervisor no processo main** `apps/stage-tamagotchi/src/main/services/airi/integrations/whatsapp-bridge.ts`:
+  - inicia o binário `~/.local/share/airi-local/whatsapp-bridge/whatsapp-bridge` (configurável por `AIRI_WHATSAPP_BRIDGE_BIN`/`AIRI_WHATSAPP_BRIDGE_RUNTIME_DIR`) junto com o início do AIRI e encerra no stop do app; reutiliza uma instância já ativa e tenta reiniciar se cair;
+  - envia automaticamente para `POST /config` as URLs dos webhooks de todas as integrações `kind: 'whatsapp'` ativas, atualizando quando tokens/estado mudam;
+  - registra IPC `integrationsGetWhatsAppBridgeInfo` para a UI saber URL/disponibilidade da ponte.
+- **Contrato/estado**: `IntegrationWebhookRegistration.kind` e `IntegrationsWhatsAppBridgeInfo` em `packages/stage-ui/src/libs/integrations/types.ts`; store expõe `whatsappBridge`; bridge do renderer atualiza a informação em qualquer janela (inclusive Configurações) e só processa webhooks na janela líder.
+- **Página Integrações**: seção **Conexão WhatsApp (Go + Whatsmeow)** em cada integração WhatsApp, com status (aguardando pareamento/conectado), QR code, nome/JID, contagem de webhooks ativos e botão **Desconectar** com confirmação.
+- **Sincronização no início**: a bridge do renderer reenvia os webhooks quando a janela principal vira líder, garantindo que os destinos da ponte Go sejam configurados mesmo quando o evento de liderança chega depois do carregamento inicial.
+
+### Validação
+
+- `go test ./...` em `services/whatsapp-bridge` passando (3 testes); binário compilado em `~/.local/share/airi-local/whatsapp-bridge/whatsapp-bridge`.
+- No app Electron: a ponte sobe automaticamente com o AIRI em `127.0.0.1:8790`, gera QR code, recebe `/config` com 1 webhook ao criar uma integração WhatsApp e a página em Configurações exibe o QR (320×320) e status; endpoint `/health` e `/status` respondem; integração existente configurada para o webhook do AIRI.
+- Typecheck de `stage-ui`/`stage-pages`/`stage-tamagotchi`/`stage-shared` e eslint dos arquivos alterados (sem erros).
+
+### Reversão
+
+- `git revert <commit>` remove o serviço Go, o supervisor, a seção de QR e a sincronização de webhooks da ponte. O binário e os dados de sessão ficam fora do repo em `~/.local/share/airi-local/whatsapp-bridge` e podem ser removidos manualmente; o app deixa de iniciar a ponte.

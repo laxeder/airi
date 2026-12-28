@@ -71,6 +71,7 @@ import {
 } from '../shared/eventa/plugin/host'
 import { electronPluginToolsChanged } from '../shared/eventa/plugin/tools'
 import { initializeElectronAuthCallbackBridge } from './bridges/electron-auth-callback'
+import { initializeIntegrationsBridge } from './bridges/integrations'
 import { initializeIOTraceHubBridge } from './bridges/io-trace-hub'
 import { initializeStageThreeRuntimeTraceBridge } from './bridges/stage-three-runtime-trace'
 import { useDevicePermissions } from './composables/use-device-permissions'
@@ -394,6 +395,12 @@ function createFullStageRuntime() {
 const fullStageRuntime = windowContext.stageRuntime === 'full'
   ? createFullStageRuntime()
   : null
+const stopIntegrationsBridge = fullStageRuntime
+  ? initializeIntegrationsBridge({
+      isLeader: () => syncedPinia.isLeader(),
+      onLeadershipChange: listener => syncedPinia.onLeadershipChange(listener),
+    })
+  : undefined
 // A minimal window sends events too. They must follow the account and the consent of the app.
 if (!fullStageRuntime)
   connectAnalytics()
@@ -459,6 +466,7 @@ watch(themeColorsHueDynamic, () => {
 
 onUnmounted(() => {
   stopIOTraceHubBridge()
+  stopIntegrationsBridge?.()
   stopModelAssetStatus()
   stopLeadershipListener?.()
   chatStore.dispose()

@@ -1,4 +1,4 @@
-export type PromptGroup = 'chat' | 'character' | 'tools' | 'agents' | 'vision' | 'context'
+export type PromptGroup = 'chat' | 'character' | 'tools' | 'agents' | 'vision' | 'context' | 'integrations'
 
 export interface PromptDefinition {
   id: string
@@ -814,6 +814,55 @@ Quando desenhar uma carta, ainda diga a resposta em si no seu texto, porque seu 
     title: 'Contexto — linha de entrada',
     description: 'Formato de cada entrada de contexto. Variáveis: {{source}}, {{text}}.',
     defaultText: '- {{source}}: {{text}}',
+  },
+
+  // ---------------------------------------------------------------------------
+  // Integrations
+  // ---------------------------------------------------------------------------
+  {
+    id: 'integrations.system',
+    group: 'integrations',
+    title: 'Integrações — instruções do sistema',
+    description: 'Prompt de sistema usado ao processar uma mensagem recebida por webhook/API.',
+    defaultText: `Você é o assistente de integrações da AIRI. Você recebe mensagens e eventos que chegam por integrações externas, como WhatsApp, e prepara um aviso curto e útil para o dono.
+
+Integração: {{integrationName}} ({{kind}})
+Roteiro selecionado: {{recipeTitle}}
+{{recipePrompt}}
+
+Instruções gerais da integração:
+{{generalPrompt}}
+
+Instruções específicas deste chat:
+{{chatPrompt}}
+
+Identidade do dono: {{ownerIdentity}}
+
+Regras:
+- Responda em português do Brasil, de forma direta e clara.
+- Diga ao dono o que aconteceu e o que ele deveria responder ou fazer.
+- Não invente informações que não estejam na mensagem.
+- Se a mensagem for de áudio, imagem ou documento, use a transcrição, descrição ou extração fornecida.
+- Se não houver nada que mereça a atenção do dono, responda apenas: IGNORAR`,
+  },
+  {
+    id: 'integrations.event',
+    group: 'integrations',
+    title: 'Integrações — mensagem recebida',
+    description: 'Formato da mensagem enviada ao modelo com os dados do evento recebido.',
+    defaultText: `Mensagem recebida:
+Integração: {{integrationName}}
+Chat: {{chat}}
+Remetente: {{sender}}
+Tipo: {{messageType}}
+Recebida em: {{receivedAt}}
+Menções: {{mentions}}
+Mencionou o dono: {{mentionedOwner}}
+Conteúdo processado:
+{{content}}
+
+Dados originais (resumidos):
+{{raw}}`,
   },
 
   // ---------------------------------------------------------------------------

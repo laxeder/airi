@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n'
 
 import factorioIcon from '../assets/factorio-simple.png'
 
+import { useIntegrationsStore } from '../stores/integrations'
 import { useMcpStore } from '../stores/mcp'
 import { useArtistryStore } from '../stores/modules/artistry'
 import { useConsciousnessStore } from '../stores/modules/consciousness'
@@ -48,6 +49,7 @@ export function useModulesList() {
   const minecraftStore = useMinecraftStore()
   const factorioStore = useFactorioStore()
   const homeAssistantStore = useHomeAssistantStore()
+  const integrationsStore = useIntegrationsStore()
   const artistryStore = useArtistryStore()
   const mcpStore = useMcpStore()
   const toolCardsStore = useToolCardsStore()
@@ -148,6 +150,15 @@ export function useModulesList() {
       category: 'essential',
     },
     {
+      id: 'integrations',
+      name: t('settings.pages.modules.integrations.title'),
+      description: t('settings.pages.modules.integrations.description'),
+      icon: 'i-solar:link-circle-bold-duotone',
+      to: '/settings/modules/integrations',
+      configured: integrationsStore.configured,
+      category: 'integrations',
+    },
+    {
       id: 'messaging-discord',
       name: t('settings.pages.modules.messaging-discord.title'),
       description: t('settings.pages.modules.messaging-discord.description'),
@@ -229,6 +240,7 @@ export function useModulesList() {
   const categoryNames = computed(() => ({
     essential: t('settings.pages.modules.categories.essential'),
     messaging: t('settings.pages.modules.categories.messaging'),
+    integrations: t('settings.pages.modules.categories.integrations'),
     gaming: t('settings.pages.modules.categories.gaming'),
   }))
 

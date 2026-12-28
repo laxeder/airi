@@ -1159,6 +1159,7 @@ pages:
     categories:
       essential: Essential
       messaging: Messaging
+      integrations: Integrations
       gaming: Gaming
       artistry: Artistry
     consciousness:
@@ -1637,6 +1638,87 @@ pages:
     memory-short-term:
       description: Short-term memory specific settings and management
       title: Short-Term Memory
+    integrations:
+      title: Integrations
+      description: External webhooks and APIs processed by the AI
+      page-description: Add external resources that send messages and events through webhooks or APIs. The AI reads each message with the selected recipe, general prompt, chat prompt, and model, then tells you what to do or reply.
+      server-title: Webhook server
+      server-description: Local address that integrations use to send events. Copy each integration URL and configure it in the external service, such as a WhatsApp bridge.
+      add-whatsapp: Add WhatsApp
+      add-webhook: Add API/Webhook
+      empty: No integrations yet. Add WhatsApp or a generic API/webhook to start.
+      processing: Processing {count} message(s)...
+      enabled: Enabled
+      disabled: Disabled
+      enabled-description: When off, this integration webhook is refused and nothing is processed.
+      name: Integration name
+      webhook-url: Webhook URL (configure it in the external service)
+      copy: Copy URL
+      copied: Copied!
+      regenerate-token: Generate new token
+      recipe: Ready-made recipe
+      recipe-description: Defines the main focus of the AI analysis. General and chat instructions are added to it.
+      chat-mode: Monitored chats
+      chat-mode-description: Process every incoming conversation or only the chats checked below.
+      chat-mode-all: All chats
+      chat-mode-selected: Only selected chats
+      general-prompt: Integration general prompt
+      general-prompt-description: Instructions applied to every message received by this integration.
+      general-prompt-placeholder: 'Example: tell me when someone mentions me or asks something important.'
+      provider: Model provider (optional)
+      provider-description: Use the global chat model or choose a provider only for this integration.
+      model-global-option: Use global model
+      model-global-missing: No global model configured
+      model-id: Model (optional)
+      model-id-description: Overrides the global model only for this integration.
+      model-placeholder: Model ID, e.g. xiaomi/mimo-v2.6-flash
+      owner-name: Your name (optional)
+      owner-name-description: Name used by the AI to recognize mentions of you.
+      owner-name-placeholder: 'Example: John'
+      owner-ids: Your IDs or numbers (optional)
+      owner-ids-description: IDs, numbers, or JIDs separated by commas, used to detect mentions of you.
+      owner-ids-placeholder: 'Example: 5500000000000, 1234567890'
+      chats-title: Chats and per-chat prompts
+      chats-description: Chats appear here as messages arrive. Check chats when using Only selected chats and add a specific prompt for each one.
+      no-chats: No known chat yet. You can also add a chat manually below.
+      chat-selected: Selected
+      chat-prompt: Prompt for this chat
+      chat-prompt-placeholder: 'Example: in this group, focus only on messages that mention my name.'
+      chat-id: Chat ID
+      chat-id-placeholder: 'Chat ID, e.g. group-123'
+      chat-name: Chat name
+      chat-name-placeholder: Chat name (optional)
+      add-chat: Add chat
+      remove-chat: Remove
+      response-title: Outgoing webhook (optional)
+      response-description: When the AI finishes, also send the result to an external API or webhook. When empty, the result stays in the notification and the history below.
+      response-url: Outgoing webhook URL
+      response-url-placeholder: https://example.com/webhook
+      response-token: Authorization token (optional)
+      response-token-placeholder: Sent as Bearer in the Authorization header
+      whatsapp-title: WhatsApp connection (Go + Whatsmeow)
+      whatsapp-description: The local Go bridge uses Whatsmeow to pair your WhatsApp and forward incoming messages to this integration.
+      whatsapp-connected: Connected
+      whatsapp-waiting: Waiting for pairing
+      whatsapp-paired: Connected as {name}{jid}.
+      whatsapp-qr-description: Open WhatsApp on your phone, go to Linked devices, and scan the QR below. It refreshes automatically.
+      whatsapp-qr-alt: QR code to connect WhatsApp
+      whatsapp-connecting: Connecting to WhatsApp and preparing the QR code...
+      whatsapp-unavailable: Go/Whatsmeow bridge binary not found. Build the services/whatsapp-bridge service to enable the direct connection.
+      whatsapp-disconnect: Disconnect
+      whatsapp-confirm-disconnect: Confirm disconnect?
+      whatsapp-error: 'Failed to query the WhatsApp bridge: {error}'
+      whatsapp-targets: 'Active webhooks: {count} · bridge at {url}'
+      delete: Delete
+      confirm-delete: Confirm delete?
+      delete-confirm: Delete integration "{name}" and all of its settings?
+      events-title: Processed messages
+      events-description: Latest AI results so you can review what should be said.
+      events-empty: No processed message yet. Use the webhook URL to send a test event.
+      clear-events: Clear history
+      status-answered: Answered
+      status-ignored: Ignored
+      status-error: Error
     messaging-discord:
       description: Chat & voice chat over Discord
       title: Discord

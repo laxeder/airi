@@ -56,6 +56,7 @@ import { setupChatRequests } from './services/airi/computer-use/requests'
 import { setupGodotStageManager } from './services/airi/godot-stage'
 import { setupHomeAssistant } from './services/airi/home-assistant'
 import { setupBuiltInServer } from './services/airi/http-server'
+import { setupIntegrations } from './services/airi/integrations'
 import { IOTraceHub } from './services/airi/io-trace-hub'
 import { registerIOTraceHub } from './services/airi/io-trace-hub/register'
 import { IOTraceRecordingService } from './services/airi/io-trace-recording'
@@ -339,6 +340,10 @@ app.whenReady().then(async () => {
 
   const airiHttpServer = injeca.provide('modules:airi-http-server', {
     build: async () => setupBuiltInServer({ servers: [] }),
+  })
+
+  injeca.provide('modules:integrations', {
+    build: ({ on }) => setupIntegrations({ on }),
   })
 
   const godotStageManager = injeca.provide('modules:godot-stage-manager', {
