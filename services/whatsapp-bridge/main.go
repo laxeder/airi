@@ -208,10 +208,17 @@ func (m *manager) listChats(ctx context.Context) []chatInfo {
 	result := map[string]chatInfo{}
 	m.mu.RLock()
 	client := m.client
-	for id, chat := range m.knownChats {
-		result[id] = chat
+	known := make([]chatInfo, 0, len(m.knownChats))
+	for _, chat := range m.knownChats {
+		known = append(known, chat)
 	}
 	m.mu.RUnlock()
+
+	for _, chat := range known {
+		canonical := m.canonicalKnownChatID(ctx, client, chat.ID)
+		chat.ID = canonical
+		mergeChatInfo(result, chat)
+	}
 
 	if client != nil && client.IsLoggedIn() {
 		if groups, err := client.GetJoinedGroups(ctx); err != nil {
@@ -226,7 +233,7 @@ func (m *manager) listChats(ctx context.Context) []chatInfo {
 				if name == "" {
 					name = "Grupo sem nome"
 				}
-				result[id] = chatInfo{ID: id, Name: name, IsGroup: true}
+				mergeChatInfo(result, chatInfo{ID: id, Name: name, IsGroup: true})
 				m.mu.Lock()
 				m.groupNames[id] = name
 				m.mu.Unlock()
@@ -245,11 +252,12 @@ func (m *manager) listChats(ctx context.Context) []chatInfo {
 					if name == "" {
 						continue
 					}
-					id := jid.String()
+					id := jid.ToNonAD().String()
 					if existing, ok := result[id]; ok && existing.IsGroup {
 						continue
 					}
-					result[id] = chatInfo{ID: id, Name: name, IsGroup: false}
+					previous := result[id]
+					result[id] = chatInfo{ID: id, Name: name, IsGroup: false, LastSeenAt: previous.LastSeenAt}
 				}
 			}
 		}
@@ -273,6 +281,133 @@ func (m *manager) listChats(ctx context.Context) []chatInfo {
 		return strings.ToLower(items[i].Name) < strings.ToLower(items[j].Name)
 	})
 	return items
+}
+
+func mergeChatInfo(result map[string]chatInfo, chat chatInfo) {
+	if existing, ok := result[chat.ID]; ok {
+		if existing.LastSeenAt > chat.LastSeenAt {
+			chat.LastSeenAt = existing.LastSeenAt
+		}
+		if (chat.Name == "" || chat.Name == "Contato sem nome" || chat.Name == "Grupo sem nome") && existing.Name != "" {
+			chat.Name = existing.Name
+		}
+	}
+	result[chat.ID] = chat
+}
+
+func normalizePNJID(jid types.JID) types.JID {
+	normalized := jid.ToNonAD()
+	switch normalized.Server {
+	case types.LegacyUserServer, types.HostedServer:
+		normalized.Server = types.DefaultUserServer
+	}
+	return normalized
+}
+
+func isPNJID(jid types.JID) bool {
+	return jid.Server == types.DefaultUserServer || jid.Server == types.LegacyUserServer || jid.Server == types.HostedServer
+}
+
+func firstPNJID(candidates ...types.JID) (types.JID, bool) {
+	for _, candidate := range candidates {
+		if candidate.IsEmpty() {
+			continue
+		}
+		if isPNJID(candidate) {
+			return normalizePNJID(candidate), true
+		}
+	}
+	return types.JID{}, false
+}
+
+func isLIDJID(jid types.JID) bool {
+	return jid.Server == types.HiddenUserServer || jid.Server == types.HostedLIDServer
+}
+
+func normalizeLIDJID(jid types.JID) types.JID {
+	normalized := jid.ToNonAD()
+	if normalized.Server == types.HostedLIDServer {
+		normalized.Server = types.HiddenUserServer
+	}
+	return normalized
+}
+
+func (m *manager) lidToPN(ctx context.Context, lid types.JID) types.JID {
+	if !isLIDJID(lid) {
+		if isPNJID(lid) {
+			return normalizePNJID(lid)
+		}
+		return lid.ToNonAD()
+	}
+	m.mu.RLock()
+	client := m.client
+	m.mu.RUnlock()
+	if client == nil || client.Store == nil || client.Store.LIDs == nil {
+		return normalizeLIDJID(lid)
+	}
+	lid = normalizeLIDJID(lid)
+	lookupCtx, cancel := context.WithTimeout(ctx, 3*time.Second)
+	defer cancel()
+	pn, err := client.Store.LIDs.GetPNForLID(lookupCtx, lid)
+	if err != nil || pn.IsEmpty() {
+		return lid
+	}
+	if isPNJID(pn) {
+		return normalizePNJID(pn)
+	}
+	return pn.ToNonAD()
+}
+
+func (m *manager) canonicalKnownChatID(ctx context.Context, client *whatsmeow.Client, id string) string {
+	if client == nil || !strings.Contains(id, "@") {
+		return id
+	}
+	jid, err := types.ParseJID(id)
+	if err != nil || jid.Server == types.GroupServer || !isLIDJID(jid) {
+		if err == nil && isPNJID(jid) {
+			return normalizePNJID(jid).String()
+		}
+		return id
+	}
+	resolved := m.lidToPN(ctx, jid)
+	if resolved.String() != normalizeLIDJID(jid).String() {
+		return resolved.String()
+	}
+	return id
+}
+
+func resolveMessageJIDs(ctx context.Context, m *manager, evt *events.Message) (types.JID, types.JID) {
+	chat := evt.Info.Chat.ToNonAD()
+	sender := evt.Info.Sender.ToNonAD()
+
+	if evt.Info.IsGroup || chat.Server == types.GroupServer {
+		if isPNJID(sender) {
+			sender = normalizePNJID(sender)
+		} else if pn, ok := firstPNJID(evt.Info.SenderAlt); ok {
+			sender = pn
+		} else if isLIDJID(sender) {
+			sender = m.lidToPN(ctx, sender)
+		}
+		return chat, sender
+	}
+
+	if isPNJID(chat) {
+		chat = normalizePNJID(chat)
+	} else if pn, ok := firstPNJID(evt.Info.SenderAlt, evt.Info.RecipientAlt); ok {
+		chat = pn
+	} else if isLIDJID(chat) {
+		chat = m.lidToPN(ctx, chat)
+	}
+
+	if isPNJID(sender) {
+		sender = normalizePNJID(sender)
+	} else if pn, ok := firstPNJID(evt.Info.SenderAlt); ok {
+		sender = pn
+	} else if isLIDJID(sender) {
+		sender = m.lidToPN(ctx, sender)
+	}
+
+	return chat, sender
 }
 
 func firstNonEmpty(values ...string) string {
@@ -530,12 +665,13 @@ func (m *manager) handleMessage(evt *events.Message) {
 	text, messageType, media, mime, fileName, contextInfo := extractMessage(evt.Message)
 	mentions := extractMentions(contextInfo)
 
+	chatJID, senderJID := resolveMessageJIDs(ctx, m, evt)
 	payload := outgoingPayload{
 		Event:      "message",
 		Source:     "whatsmeow",
-		ChatID:     evt.Info.Chat.String(),
+		ChatID:     chatJID.String(),
 		IsGroup:    evt.Info.IsGroup,
-		SenderID:   evt.Info.Sender.String(),
+		SenderID:   senderJID.String(),
 		SenderName: evt.Info.PushName,
 		MessageID:  string(evt.Info.ID),
 		Type:       messageType,
@@ -549,7 +685,8 @@ func (m *manager) handleMessage(evt *events.Message) {
 	if payload.SenderName == "" {
 		payload.SenderName = "Remetente"
 	}
-	payload.ChatName = m.chatName(ctx, evt)
+	payload.ChatName = m.chatName(ctx, evt, chatJID, senderJID)
+	payload.IsGroup = evt.Info.IsGroup || chatJID.Server == types.GroupServer
 	m.rememberChat(payload.ChatID, payload.ChatName, payload.IsGroup)
 
 	if media != nil && (messageType == "audio" || messageType == "image" || messageType == "document") {
@@ -604,24 +741,36 @@ func (m *manager) snapshotWebhooks() []string {
 	return append([]string(nil), m.webhooks...)
 }
 
-func (m *manager) chatName(ctx context.Context, evt *events.Message) string {
-	if !evt.Info.IsGroup {
+func (m *manager) contactName(ctx context.Context, jid types.JID) string {
+	m.mu.RLock()
+	client := m.client
+	m.mu.RUnlock()
+	if client == nil || client.Store == nil || client.Store.Contacts == nil || jid.IsEmpty() {
+		return ""
+	}
+	lookupCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	contact, err := client.Store.Contacts.GetContact(lookupCtx, jid)
+	if err != nil {
+		return ""
+	}
+	return firstNonEmpty(contact.FullName, contact.PushName, contact.BusinessName, contact.FirstName)
+}
+
+func (m *manager) chatName(ctx context.Context, evt *events.Message, chatJID types.JID, senderJID types.JID) string {
+	if !evt.Info.IsGroup && chatJID.Server != types.GroupServer {
+		if name := m.contactName(ctx, chatJID); name != "" {
+			return name
+		}
+		if name := m.contactName(ctx, senderJID); name != "" {
+			return name
+		}
 		if name := strings.TrimSpace(evt.Info.PushName); name != "" {
 			return name
 		}
-		if m.client != nil && m.client.Store != nil && m.client.Store.Contacts != nil {
-			contactCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
-			contact, err := m.client.Store.Contacts.GetContact(contactCtx, evt.Info.Sender)
-			cancel()
-			if err == nil {
-				if name := firstNonEmpty(contact.FullName, contact.PushName, contact.BusinessName, contact.FirstName); name != "" {
-					return name
-				}
-			}
-		}
 		return "Contato sem nome"
 	}
-	chatID := evt.Info.Chat.String()
+	chatID := chatJID.String()
 	m.mu.RLock()
 	cached := m.groupNames[chatID]
 	m.mu.RUnlock()
@@ -630,7 +779,7 @@ func (m *manager) chatName(ctx context.Context, evt *events.Message) string {
 	}
 	groupCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
-	info, err := m.client.GetGroupInfo(groupCtx, evt.Info.Chat)
+	info, err := m.client.GetGroupInfo(groupCtx, chatJID)
 	if err != nil {
 		log.Printf("Falha ao obter nome do grupo: %v", err)
 		return "Grupo sem nome"

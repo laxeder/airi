@@ -5,6 +5,8 @@ import (
 	"testing"
 
 	"go.mau.fi/whatsmeow/proto/waE2E"
+	"go.mau.fi/whatsmeow/types"
+	"go.mau.fi/whatsmeow/types/events"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -70,5 +72,33 @@ func TestKnownChatsListing(t *testing.T) {
 	}
 	if chats[1].Name != "Contato sem nome" {
 		t.Fatalf("expected unnamed contact fallback, got %#v", chats[1])
+	}
+}
+
+func TestFirstPNJIDPrefersPhoneOverLID(t *testing.T) {
+	alt, ok := firstPNJID(types.NewJID("230988273717357", types.HiddenUserServer), types.NewJID("5515000000000", types.DefaultUserServer))
+	if !ok || alt.Server != types.DefaultUserServer || alt.User != "5515000000000" {
+		t.Fatalf("expected phone JID from alternative, got %#v ok=%v", alt, ok)
+	}
+	lidOnly, ok := firstPNJID(types.NewJID("230988273717357", types.HiddenUserServer))
+	if ok || !lidOnly.IsEmpty() {
+		t.Fatalf("expected no phone JID, got %#v ok=%v", lidOnly, ok)
+	}
+}
+
+func TestResolveMessageJIDsUsesPhoneAlt(t *testing.T) {
+	m := &manager{ctx: context.Background(), knownChats: map[string]chatInfo{}}
+	evt := &events.Message{Info: types.MessageInfo{
+		Chat:      types.NewJID("230988273717357", types.HiddenUserServer),
+		Sender:    types.NewJID("230988273717357", types.HiddenUserServer),
+		SenderAlt: types.NewJID("5515000000000", types.DefaultUserServer),
+		IsGroup:   false,
+	}}
+	chat, sender := resolveMessageJIDs(context.Background(), m, evt)
+	if chat.Server != types.DefaultUserServer || chat.User != "5515000000000" {
+		t.Fatalf("expected canonical phone chat JID, got %#v", chat)
+	}
+	if sender.Server != types.DefaultUserServer || sender.User != "5515000000000" {
+		t.Fatalf("expected canonical phone sender JID, got %#v", sender)
 	}
 }

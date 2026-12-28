@@ -2,6 +2,25 @@
 
 Registro das alterações feitas neste fork em relação ao `upstream/main`. A cada mudança relevante, adicione uma entrada no topo com data, objetivo, arquivos principais e forma de reverter.
 
+## 2026-12-28 — WhatsApp: mensagens de contatos com LID voltam a casar com os chats selecionados
+
+### Objetivo
+
+- Corrigir o caso em que mensagens reais chegavam à ponte e ao processo main do AIRI, mas não eram processadas nem apareciam no histórico: contatos recentes do WhatsApp chegam com JID `@lid`, enquanto a lista de chats usa o JID de telefone `@s.whatsapp.net`; a comparação por id falhava.
+
+### Principais alterações
+
+- `services/whatsapp-bridge/main.go`: `resolveMessageJIDs` escolhe o JID de telefone alternativo (`SenderAlt`/`RecipientAlt`) ou resolve o LID pelo mapa do whatsmeow (`Store.LIDs.GetPNForLID`) antes de montar `chatId`/`senderId`; `chatName` busca o nome do contato pelo JID canônico; `/chats` canoniza chats conhecidos com LID e mescla com o contato de telefone equivalente, preservando `lastSeenAt` e evitando duplicatas; contatos usam JID sem dispositivo.
+- Testes em `services/whatsapp-bridge/main_test.go` para preferência PN sobre LID e resolução de mensagem direta com `SenderAlt`; binário Go recompilado fora do repositório.
+
+### Validação
+
+- `go test ./...` passando; após reiniciar o app, `/chats` mesclou o chat conhecido com LID em `Laxeder Pessoal` (`@s.whatsapp.net`) com o `lastSeenAt` da mensagem recebida, mantendo 1008 chats; o processamento via webhook interno com chat selecionado respondeu pelo modelo Ollama configurado e gravou evento no histórico.
+
+### Reversão
+
+- `git revert <commit>` e recompilar `services/whatsapp-bridge`; mensagens com LID voltam a não casar com a seleção por telefone.
+
 ## 2026-12-28 — WhatsApp como módulo nativo no lugar do módulo Integrações
 
 ### Objetivo
