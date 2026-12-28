@@ -64,6 +64,19 @@ def _wav_bytes(audio: np.ndarray, sample_rate: int) -> bytes:
     return output.getvalue()
 
 
+def _trim_silence(audio: np.ndarray, sample_rate: int, threshold: float = 0.005, padding_ms: int = 25) -> np.ndarray:
+    """Removes leading/trailing silence so consecutive speech clips play without long gaps."""
+    if audio.size == 0:
+        return audio
+    above = np.flatnonzero(np.abs(audio) > threshold)
+    if above.size == 0:
+        return audio
+    padding = max(0, int(sample_rate * padding_ms / 1000))
+    start = max(0, int(above[0]) - padding)
+    end = min(audio.size, int(above[-1]) + 1 + padding)
+    return np.ascontiguousarray(audio[start:end])
+
+
 VOICE_LABELS = {
     "nyra": {
         "name": "Nyra",
@@ -309,6 +322,8 @@ class KitsuneRequestHandler(BaseHTTPRequestHandler):
                     noise_scale=noise_scale,
                     length_scale=length_scale,
                 )
+
+            audio = _trim_silence(audio, model.sample_rate)
 
             if response_format == "pcm":
                 pcm = (np.clip(audio, -1.0, 1.0) * 32767).astype("<i2")

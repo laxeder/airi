@@ -60,7 +60,7 @@ export interface MarkdownSegmenterOptions {
   earlyFlush?: boolean
   /** Minimum words before soft punctuation can end an early segment. @default 3 */
   minimumWords?: number
-  /** Maximum words before an early segment ends at a whitespace boundary. @default 6 */
+  /** Maximum words before an early segment ends at a whitespace boundary. @default 20 */
   maximumWords?: number
 }
 
@@ -104,7 +104,7 @@ export class MarkdownSegmenter {
   private safeEnd(atEnd: boolean): number {
     const text = this.buffer
     const state: ScanState = { brackets: 0, url: false, emphasis: false, strong: false, table: false }
-    const { earlyFlush = false, minimumWords = 3, maximumWords = 6 } = this.options
+    const { earlyFlush = false, minimumWords = 4, maximumWords = 20 } = this.options
     let last = 0
     let lineStart = true
     let words = 0

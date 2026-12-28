@@ -2,6 +2,32 @@
 
 Registro das alterações feitas neste fork em relação ao `upstream/main`. A cada mudança relevante, adicione uma entrada no topo com data, objetivo, arquivos principais e forma de reverter.
 
+## 2026-12-27 — Áudio contínuo: cortar silêncio do Kitsune, flush imediato e frases maiores
+
+### Objetivo
+
+- O áudio saía picotado e com pausas longas entre trechos. Três causas:
+  1. o Kitsune-TTS devolvia ~0,8 s de silêncio no início e ~0,2 s no fim de cada clip;
+  2. o corte antecipado estava agressivo demais (máximo 6 palavras), gerando vários clips curtos por frase;
+  3. o `writeFlush` após cada segmento não era processado imediatamente pelo leitor de graphemes do chunker (lookahead de 1 grapheme), atrasando a síntese até chegar mais texto ou fechar o stream.
+
+### Principais alterações
+
+- **Kitsune TTS** (`scripts/local/kitsune-tts/server.py`): `_trim_silence` remove silêncio inicial/final antes de responder (threshold 0.005, padding 25 ms); válido para WAV e PCM.
+- **Segmentação natural** (`packages/core-agent/src/voice/output/speech-transformation/segmenter.ts`): `earlyFlush` agora corta em pontuação fraca após 4 palavras e só usa o limite de palavras em 20 (antes 6), evitando picotar frases.
+- **Flush imediato** (`packages/pipelines-audio/src/processors/tts-chunker.ts`): `createTtsSegmentStream` envia dois `TTS_FLUSH_INSTRUCTION` (e `special + flush`) para liberar o primeiro do lookahead do `readGraphemeClusters`, fazendo o trecho atual ir para TTS sem esperar o próximo token/fim do stream.
+- Dists de `@proj-airi/pipelines-audio` e `@proj-airi/core-agent` reconstruídos.
+
+### Validação
+
+- Clip Kitsune: antes 4,27 s com 0,80 s de silêncio inicial; depois 3,53 s com 25 ms de padding em cada ponta, síntese em ~0,69 s.
+- Teste de `VoiceController` com `earlySpeechFlush` passa a sintetizar o primeiro trecho imediatamente após o `write`, sem esperar `end()`; 32 testes de segmentador/response passando.
+- Serviço `kitsune-tts` reiniciado; app reiniciado.
+
+### Reversão
+
+- `git revert <commit>`. Para desligar o trim, remova a chamada `_trim_silence` em `server.py`; para voltar ao limite anterior, altere `maximumWords` em `segmenter.ts`.
+
 ## 2026-12-27 — Correção do salvamento de memória (modelos que liam pattern \S como um caractere)
 
 ### Objetivo

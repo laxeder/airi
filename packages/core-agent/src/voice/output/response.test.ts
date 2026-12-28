@@ -376,7 +376,7 @@ describe('voiceController output', () => {
     const speech = response.openSpeech({ purpose: 'answer' })
     speech.write('Vou verificar a previsão do tempo para você agora e já te digo o resultado completo sem esperar a mensagem inteira.')
     await vi.waitFor(() => expect(requested.length).toBeGreaterThan(0))
-    expect(requested[0]).toBe('Vou verificar a previsão do tempo')
+    expect(requested[0]).toBe('Vou verificar a previsão do tempo para você agora e já te digo o resultado completo sem esperar a mensagem')
     speech.end()
     expect(await response.finish()).toBe('finished')
     expect(requested.length).toBeGreaterThan(1)

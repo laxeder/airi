@@ -513,10 +513,12 @@ export function createTtsSegmentStream(
 
           if (value.type === 'special') {
             pendingSpecials.push(value.value ?? '')
-            writeBytes(encoder.encode(TTS_SPECIAL_TOKEN))
+            // A followed flush releases this grapheme from the reader's lookahead; a trailing control alone waits.
+            writeBytes(encoder.encode(TTS_SPECIAL_TOKEN + TTS_FLUSH_INSTRUCTION))
           }
           else if (value.type === 'flush') {
-            writeBytes(encoder.encode(TTS_FLUSH_INSTRUCTION))
+            // The grapheme reader keeps one lookahead grapheme; a second flush makes the first one visible immediately.
+            writeBytes(encoder.encode(TTS_FLUSH_INSTRUCTION + TTS_FLUSH_INSTRUCTION))
           }
         }
       }
