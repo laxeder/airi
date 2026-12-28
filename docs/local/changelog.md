@@ -2,6 +2,27 @@
 
 Registro das alterações feitas neste fork em relação ao `upstream/main`. A cada mudança relevante, adicione uma entrada no topo com data, objetivo, arquivos principais e forma de reverter.
 
+## 2026-12-28 — Ferramentas globais/por personagem
+
+### Objetivo
+
+- Permitir habilitar/desabilitar qualquer ferramenta em escopo global ou por personagem.
+
+### Principais alterações
+
+- **Preferências de ferramentas**: `packages/stage-ui/src/stores/tool-preferences.ts` (`tools.disabled` global + overrides no card em `extensions.airi.tools.overrides`, ações sincronizadas via `pinia-plugin-synced`); tipos em `packages/stage-ui/src/types/airiCard.ts`; normalização/preservação em `packages/stage-ui/src/stores/modules/airi-card.ts`.
+- **Catálogo e UI**: `packages/stage-ui/src/libs/tool-catalog.ts` com as ferramentas criadas sob demanda; página `packages/stage-pages/src/pages/settings/modules/tools.vue` (busca, ativar/desativar todas, escopo global e por personagem, reset de override); entrada em `use-modules-list.ts`; i18n pt-BR/en; `mcp-catalog` store replicada para listar as ferramentas MCP descobertas.
+- **Filtragem**: `resolveLlmTools` ganhou `isToolEnabled`; `useLLM.stream` repassa o filtro; `chat.ts` aplica a política da persona do turno e também deixa de injetar prompts de memória/cartões/perguntas/receitas quando a ferramenta correspondente está desligada; o executor MCP (`mcp-runtime.ts`) bloqueia chamadas a ferramentas MCP individuais desabilitadas, inclusive pelo proxy `server::tool`.
+
+### Validação
+
+- Typecheck/lint: `stage-ui`, `stage-pages`, `stage-tamagotchi` OK; teste novo de filtro em `tool-resolver.test.ts` passando.
+- App Electron (CDP): página Ferramentas listando os itens; toggle global e override por personagem sincronizando da janela de Configurações para o líder; chamada via proxy MCP bloqueada quando desabilitada.
+
+### Reversão
+
+- `git revert <commit>`. Remover a página/store de ferramentas desativa os interruptores.
+
 ## 2026-12-27 — Áudio contínuo: cortar silêncio do Kitsune, flush imediato e frases maiores
 
 ### Objetivo

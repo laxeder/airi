@@ -6,9 +6,12 @@ import { useElectronEventaContext, useElectronEventaInvoke } from '@proj-airi/el
 import { bundledTerminalServerName } from '@proj-airi/stage-shared/terminal-approval'
 import { getSpeechBusContext, voiceGenerationEnded } from '@proj-airi/stage-ui/services/speech/bus'
 import { useLlmToolsStore } from '@proj-airi/stage-ui/stores/ai/chat-llm/tools'
+import { useCharacterRuntimeConfig } from '@proj-airi/stage-ui/stores/character/runtime-config'
 import { useChatStore } from '@proj-airi/stage-ui/stores/chat'
 import { createLiveComputerUseReceipts } from '@proj-airi/stage-ui/stores/live-computer-use-receipts'
+import { useMcpCatalogStore } from '@proj-airi/stage-ui/stores/mcp-catalog'
 import { useRecipesStore } from '@proj-airi/stage-ui/stores/recipes'
+import { useToolPreferencesStore } from '@proj-airi/stage-ui/stores/tool-preferences'
 import { createMcpTools } from '@proj-airi/stage-ui/tools/mcp'
 import { onScopeDispose } from 'vue'
 
@@ -24,6 +27,9 @@ export function useMcpRuntime() {
   const chat = useChatStore()
   const recipes = useRecipesStore()
   const llmToolsStore = useLlmToolsStore()
+  const mcpCatalogStore = useMcpCatalogStore()
+  const toolPreferences = useToolPreferencesStore()
+  const runtimeConfig = useCharacterRuntimeConfig()
   const listMcpTools = useElectronEventaInvoke(electronMcpListTools)
   const getRuntimeStatus = useElectronEventaInvoke(electronMcpGetRuntimeStatus)
   const callMcpTool = useElectronEventaInvoke(electronMcpCallTool)
@@ -136,6 +142,16 @@ export function useMcpRuntime() {
   function executor(action: string | undefined, generation: number): McpToolRuntime['callTool'] {
     return async (payload, options) => {
       const attribution = options?.attribution
+      const characterId = attribution?.sessionId ? runtimeConfig.resolveForSession(attribution.sessionId)?.characterId : undefined
+      const separator = payload.name.indexOf('::')
+      const shortName = separator > 0 ? payload.name.slice(separator + 2) : payload.name
+      if (!toolPreferences.isEnabled(payload.name, characterId) || (shortName !== payload.name && !toolPreferences.isEnabled(shortName, characterId))) {
+        return {
+          dispatchOutcome: 'failed_before_dispatch',
+          isError: true,
+          content: [{ type: 'text', text: `A ferramenta MCP "${payload.name}" está desabilitada neste escopo.` }],
+        }
+      }
       const requestId = attribution ? requests.get(keyOf(attribution.sessionId, attribution.turnId)) : undefined
       const signal = options?.signal
       if (requestId && signal) {
@@ -200,8 +216,10 @@ export function useMcpRuntime() {
       proxyServers,
       proxy: proxyServers.length ? 'active' : 'none',
     })
-    if (generation === refreshGeneration)
+    if (generation === refreshGeneration) {
+      mcpCatalogStore.setDescriptors(catalog ?? [])
       return { tools, connected: Boolean(servers?.length || catalog?.length) }
+    }
   }
 
   return { discover, reset }

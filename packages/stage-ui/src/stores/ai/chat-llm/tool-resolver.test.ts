@@ -85,6 +85,24 @@ describe('resolveLlmTools', () => {
     expect(describeImage).toHaveBeenCalledTimes(2)
   })
 
+  it('filters every resolved tool by the enablement policy, including request tools', async () => {
+    const enabledTool = createTool('enabled_tool')
+    const disabledTool = createTool('disabled_tool')
+    const customEnabled = createTool('custom_enabled')
+    const customDisabled = createTool('custom_disabled')
+
+    const tools = await resolveLlmTools({
+      builtInTools: [enabledTool, disabledTool],
+      sparkCommandTools: [],
+      webSearchTools: [],
+      customTools: [customEnabled, customDisabled],
+      activeTools: [],
+      isToolEnabled: name => name === 'enabled_tool' || name === 'custom_enabled',
+    })
+
+    expect(tools.map(toolNameFrom)).toEqual(['enabled_tool', 'custom_enabled'])
+  })
+
   it('prefers a later runtime tool with the same name over an earlier built-in tool', async () => {
     const builtInTool = createTool('duplicate_tool', 'Built-in version.')
     const runtimeTool = createTool('duplicate_tool', 'Runtime version.')

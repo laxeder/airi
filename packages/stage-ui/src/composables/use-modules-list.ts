@@ -130,6 +130,15 @@ export function useModulesList() {
       category: 'essential',
     },
     {
+      id: 'tools',
+      name: t('settings.pages.modules.tools.title'),
+      description: t('settings.pages.modules.tools.description'),
+      icon: 'i-solar:checklist-minimalistic-bold-duotone',
+      to: '/settings/modules/tools',
+      configured: true,
+      category: 'essential',
+    },
+    {
       id: 'tool-cards',
       name: t('settings.pages.modules.tool-cards.title'),
       description: t('settings.pages.modules.tool-cards.description'),

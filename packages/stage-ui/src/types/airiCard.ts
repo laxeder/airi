@@ -19,6 +19,11 @@ export interface AiriExtension {
 
   wakeWords?: WakeWord[]
 
+  /** Character-scoped tool switches. Missing names follow the global switch. */
+  tools?: {
+    overrides?: Record<string, boolean>
+  }
+
   /** Character-owned references to stored display-model resources. */
   avatarModels: CharacterAvatarModelReference[]
 

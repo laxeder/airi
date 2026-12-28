@@ -19,6 +19,11 @@ export interface LlmStreamOptions extends StreamOptions {
   /** Reads the images in tool results as text. See {@link resolveLlmTools}. */
   describeToolImage?: DescribeToolImage
   /**
+   * Decides whether one model-facing tool name stays in the request.
+   * Used by the global and character tool switches.
+   */
+  isToolEnabled?: (name: string) => boolean
+  /**
    * The only tools of a task beside the chat, for example the icon search of a tool card. The request gets them in
    * place of the tools of the chat, and without the tools of the provider, so a task runs nothing else.
    */
@@ -33,7 +38,7 @@ export const useLLM = defineStore('llm', () => {
     // Compatibility belongs to the model that received the failing request.
     let key = modelKey(model, chatProvider.generation(model))
     let toolExecutionStarted = false
-    const { tools: customTools, describeToolImage, taskTools, ...streamOptions } = options ?? {}
+    const { tools: customTools, describeToolImage, isToolEnabled, taskTools, ...streamOptions } = options ?? {}
     const correlation = streamOptions.requestCorrelation
     const attribution = correlation?.conversationId
       ? {
@@ -45,6 +50,7 @@ export const useLLM = defineStore('llm', () => {
       customTools,
       describeImage: describeToolImage,
       attribution,
+      ...(isToolEnabled ? { isToolEnabled } : {}),
     })
     const builtinToolsResolver = resolveTools
     const resolveStep = streamOptions.resolveStep

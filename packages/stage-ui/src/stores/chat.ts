@@ -60,8 +60,8 @@ import { createTimerTools, LIST_TIMERS_TOOL_NAME, listTimersContent } from '../t
 import { composeDrawCardPrompt, createDrawCardTool, DRAW_CARD_TOOL_NAME, drawCardContent } from '../tools/draw-card'
 import { askedQuestionOf, createJudgeRecipeTool, decisionCopy } from '../tools/judge-recipe'
 import { projectMcpCatalogHistory } from '../tools/mcp-catalog-projection'
-import { composeMemoryPrompt, createMemoryApprovalTools, createMemoryTools } from '../tools/memory'
-import { composeRecipeProposalPrompt, createProposeRecipeTool, dropUnheldProposals, releaseProposals } from '../tools/propose-recipe'
+import { composeMemoryPrompt, createMemoryApprovalTools, createMemoryTools, FORGET_MEMORY_TOOL_NAME, READ_MEMORY_TOOL_NAME, WRITE_MEMORY_TOOL_NAME } from '../tools/memory'
+import { composeRecipeProposalPrompt, createProposeRecipeTool, dropUnheldProposals, PROPOSE_RECIPE_TOOL_NAME, releaseProposals } from '../tools/propose-recipe'
 import { recipeManualOf } from '../tools/recipe-reference'
 import { createRecipeTools } from '../tools/recipe-tools'
 import { createSearchIconsTool } from '../tools/search-icons'
@@ -107,6 +107,7 @@ import { useRecipeStorageStore } from './recipe-storage'
 import { useRecipesStore } from './recipes'
 import { executeToolCallRerun } from './tool-call-rerun'
 import { useToolCardsStore } from './tool-cards'
+import { useToolPreferencesStore } from './tool-preferences'
 import { useTrashStore } from './trash'
 import { useWakeWordsStore } from './wake-words'
 
@@ -324,6 +325,7 @@ export const useChatStore = defineStore('chat', () => {
   const llmStore = useLLM()
   const llmToolsStore = useLlmToolsStore()
   const llmToolsetPromptsStore = useLlmToolsetPromptsStore()
+  const toolPreferences = useToolPreferencesStore()
   // Instantiate the web-search store eagerly so its `configured` watcher registers
   // WEB_SEARCH_TOOLSET_PROMPT before getSystemPromptSupplement is read below. The
   // tool resolver that would otherwise be the first to create this store runs after
@@ -365,12 +367,13 @@ export const useChatStore = defineStore('chat', () => {
    */
   function sessionSystemPrompt(sessionId: string, scoped = false) {
     const persona = personaOf(sessionId)
+    const memoryPromptEnabled = [READ_MEMORY_TOOL_NAME, WRITE_MEMORY_TOOL_NAME, FORGET_MEMORY_TOOL_NAME].some(name => toolPreferences.isEnabled(name, persona))
     const identity = [
       composeSystemPrompt(cardStore.getSystemPrompt(persona), promptOverrides.resolve),
-      !scoped && memory.enabled ? composeMemoryPrompt(memory.indexFor(persona), { approvals: asksApprovals(sessionId), recipes: isOwnerSession(sessionId) }) : '',
-      !scoped && drawsCards(sessionId) ? composeDrawCardPrompt(toolCards.replyCardFrequency, { askQuestions: asksQuestions(sessionId) }) : '',
-      !scoped && asksQuestions(sessionId) ? composeAskQuestionsPrompt() : '',
-      !scoped && isOwnerSession(sessionId) && !isTaskSession(sessionId) ? composeRecipeProposalPrompt() : '',
+      !scoped && memory.enabled && memoryPromptEnabled ? composeMemoryPrompt(memory.indexFor(persona), { approvals: asksApprovals(sessionId), recipes: isOwnerSession(sessionId) }) : '',
+      !scoped && drawsCards(sessionId) && toolPreferences.isEnabled(DRAW_CARD_TOOL_NAME, persona) ? composeDrawCardPrompt(toolCards.replyCardFrequency, { askQuestions: asksQuestions(sessionId) && toolPreferences.isEnabled(ASK_QUESTIONS_TOOL_NAME, persona) }) : '',
+      !scoped && asksQuestions(sessionId) && toolPreferences.isEnabled(ASK_QUESTIONS_TOOL_NAME, persona) ? composeAskQuestionsPrompt() : '',
+      !scoped && isOwnerSession(sessionId) && !isTaskSession(sessionId) && toolPreferences.isEnabled(PROPOSE_RECIPE_TOOL_NAME, persona) ? composeRecipeProposalPrompt() : '',
     ].filter(part => part.trim().length > 0).join('')
     const recipeId = chatSession.sessionMetas[sessionId]?.recipeId
     const recipe = recipeId ? recipes.recipes.find(entry => entry.id === recipeId) : undefined
@@ -1278,6 +1281,7 @@ export const useChatStore = defineStore('chat', () => {
       await llmStore.stream(model, chatProvider, providerContext, {
         ...options,
         tools: task ? options?.tools : withRunTools(options?.tools, options?.requestCorrelation),
+        isToolEnabled: name => toolPreferences.isEnabled(name, sessionId ? personaOf(sessionId) : undefined),
         prepareStringContent: task ? undefined : prepareTextOnlyAudioContext,
         headers: requestHeaders(options?.providerId),
         resolveStep: resolveStep

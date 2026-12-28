@@ -2008,6 +2008,105 @@ pages:
         water_heater: Water heater
         weather: Weather
         zone: Zone
+    tools:
+      title: Tools
+      description: Enable or disable any tool globally or per character
+      page-description: Choose which tools the model can see and call. The global switch applies to every character; the per-character switch overrides the global switch for that character only.
+      search-placeholder: Search tools by name, title, or description…
+      counts:
+        enabled: '{enabled} of {total} enabled'
+      empty: No tools found.
+      global:
+        title: Global scope
+        description: Default for every character. Uncheck a tool to remove it from the model catalog everywhere.
+        enable-all: Enable all
+        disable-all: Disable all
+      character:
+        title: Per character
+        description: Adjust tools for one character only. By default it follows the global scope.
+        select-label: Character
+        custom: Custom
+        use-global: Use global default
+        clear: Clear overrides
+      groups:
+        memory: Memory
+        recipes: Recipes and cards
+        cards: Interaction
+        voice: Voice
+        web: Web
+        spark: Spark
+        mcp: MCP
+        registered: Other registered tools
+      items:
+        read-memory:
+          title: Read memory
+          description: Reads long-term memory entries by id.
+        write-memory:
+          title: Write memory
+          description: Creates or updates long-term memory entries.
+        forget-memory:
+          title: Forget memory
+          description: Removes a memory entry by id.
+        share-memory:
+          title: Share memory
+          description: Shares one of the character's memories with the owner, with approval.
+        change-general-memory:
+          title: Change general memory
+          description: Proposes changes to general memories, with approval.
+        use-recipe:
+          title: Use recipe
+          description: Loads a recipe manual or starts a background recipe.
+        propose-recipe:
+          title: Propose recipe
+          description: Proposes creating or editing a recipe, waiting for approval.
+        read-recipe:
+          title: Read recipe
+          description: Reads the current content of a recipe.
+        judge-recipe:
+          title: Judge recipe decision
+          description: Answers a decision recipe's question.
+        show-part:
+          title: Show recipe card
+          description: Shows a recipe card part in the reply.
+        card-event:
+          title: Card event
+          description: Sends an event to a card already shown in the conversation.
+        list-timers:
+          title: List timers
+          description: Lists card timers and shows the timers card.
+        stop-timer:
+          title: Stop timer
+          description: Stops a listed timer or removes a stalled timer.
+        draw-card:
+          title: Draw card
+          description: Creates a visual card in the chat reply.
+        ask-questions:
+          title: Ask questions
+          description: Shows questions to the user inside the chat.
+        search-icons:
+          title: Search icons
+          description: Searches icon names for cards.
+        wake-words:
+          title: Configure wake words
+          description: Edits the character's own wake words.
+        web-search:
+          title: Web search
+          description: Searches the web for current information.
+        emit-spark-command:
+          title: Emit Spark command
+          description: Emits a Spark command to other modules.
+        spark-command:
+          title: Reply with Spark command
+          description: Replies to a Spark notice with a command.
+        spark-no-response:
+          title: Stay silent in Spark
+          description: Lets the character stay silent on a Spark notice.
+        mcp-list-tools:
+          title: List MCP tools
+          description: Discovers available tools on connected MCP servers.
+        mcp-call-tool:
+          title: Call MCP tool
+          description: Calls an MCP tool by its qualified name.
     tool-cards:
       title: Tool cards
       description: Cards that the chat model makes for the results of tools

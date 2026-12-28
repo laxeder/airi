@@ -785,12 +785,17 @@ export const useAiriCardStore = defineStore('airi-card', () => {
     const hasDefaultAvatarModel = avatarModels.some(model => model.id === defaultAvatarModelId)
     const existingModules = { ...existingExtension.modules }
     Reflect.deleteProperty(existingModules, 'displayModelId')
+    const { tools: existingTools, ...restExtension } = existingExtension
+    const toolOverrides = existingTools?.overrides && typeof existingTools.overrides === 'object'
+      ? Object.fromEntries(Object.entries(existingTools.overrides).filter((entry): entry is [string, boolean] => typeof entry[1] === 'boolean'))
+      : undefined
 
     // Fill known fields without discarding settings owned by imported extensions.
     return {
-      ...existingExtension,
+      ...restExtension,
       contextWindow: normalizeContextWindow(existingExtension.contextWindow),
       ...(existingExtension.wakeWords === undefined ? {} : { wakeWords: parse(array(wakeWordSchema), existingExtension.wakeWords) }),
+      ...(toolOverrides && Object.keys(toolOverrides).length > 0 ? { tools: { overrides: toolOverrides } } : {}),
       avatarModels,
       defaultAvatarModelId: hasDefaultAvatarModel ? defaultAvatarModelId : undefined,
       modules: {

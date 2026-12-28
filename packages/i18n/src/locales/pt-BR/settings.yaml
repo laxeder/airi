@@ -1946,6 +1946,105 @@ pages:
         water_heater: Aquecedor de água
         weather: Clima
         zone: Zona
+    tools:
+      title: Ferramentas
+      description: Habilite ou desabilite qualquer ferramenta globalmente ou por personagem
+      page-description: Escolha quais ferramentas o modelo pode ver e chamar. O controle global vale para todos os personagens; o controle por personagem sobrescreve o global só naquele personagem.
+      search-placeholder: Buscar ferramenta por nome, título ou descrição…
+      counts:
+        enabled: '{enabled} de {total} ativas'
+      empty: Nenhuma ferramenta encontrada.
+      global:
+        title: Escopo global
+        description: Padrão para todos os personagens. Desmarque uma ferramenta para removê-la do catálogo do modelo em todo lugar.
+        enable-all: Ativar todas
+        disable-all: Desativar todas
+      character:
+        title: Por personagem
+        description: Ajuste ferramentas só para um personagem. O padrão é seguir o escopo global.
+        select-label: Personagem
+        custom: Personalizado
+        use-global: Usar padrão global
+        clear: Limpar personalizações
+      groups:
+        memory: Memória
+        recipes: Receitas e cartões
+        cards: Interação
+        voice: Voz
+        web: Web
+        spark: Spark
+        mcp: MCP
+        registered: Outras ferramentas registradas
+      items:
+        read-memory:
+          title: Ler memória
+          description: Lê entradas de memória de longo prazo pelo id.
+        write-memory:
+          title: Salvar memória
+          description: Cria ou atualiza entradas de memória de longo prazo.
+        forget-memory:
+          title: Esquecer memória
+          description: Remove uma entrada de memória pelo id.
+        share-memory:
+          title: Compartilhar memória
+          description: Compartilha uma memória própria com o dono, com aprovação.
+        change-general-memory:
+          title: Alterar memória geral
+          description: Propõe mudanças em memórias gerais, com aprovação.
+        use-recipe:
+          title: Usar receita
+          description: Carrega o manual de uma receita ou inicia uma receita em segundo plano.
+        propose-recipe:
+          title: Propor receita
+          description: Propõe criar ou editar uma receita, aguardando aprovação.
+        read-recipe:
+          title: Ler receita
+          description: Lê o conteúdo atual de uma receita.
+        judge-recipe:
+          title: Julgar decisão de receita
+          description: Responde a uma pergunta de uma receita de decisão.
+        show-part:
+          title: Mostrar cartão de receita
+          description: Mostra uma parte de cartão de uma receita na resposta.
+        card-event:
+          title: Evento de cartão
+          description: Envia um evento a um cartão já exibido na conversa.
+        list-timers:
+          title: Listar timers
+          description: Lista os timers dos cartões e mostra o cartão de timers.
+        stop-timer:
+          title: Parar timer
+          description: Para um timer listado ou remove um timer atrasado.
+        draw-card:
+          title: Desenhar cartão
+          description: Cria um cartão visual na resposta do chat.
+        ask-questions:
+          title: Fazer perguntas
+          description: Mostra perguntas ao usuário dentro do chat.
+        search-icons:
+          title: Buscar ícones
+          description: Busca nomes de ícones para os cartões.
+        wake-words:
+          title: Configurar palavras de ativação
+          description: Edita as palavras de ativação do próprio personagem.
+        web-search:
+          title: Pesquisa na web
+          description: Pesquisa informações atuais na web.
+        emit-spark-command:
+          title: Enviar comando Spark
+          description: Emite um comando Spark para outros módulos.
+        spark-command:
+          title: Responder com comando Spark
+          description: Responde a um aviso Spark com um comando.
+        spark-no-response:
+          title: Silêncio no Spark
+          description: Permite que o personagem fique em silêncio em um aviso Spark.
+        mcp-list-tools:
+          title: Listar ferramentas MCP
+          description: Descobre as ferramentas disponíveis nos servidores MCP conectados.
+        mcp-call-tool:
+          title: Chamar ferramenta MCP
+          description: Chama uma ferramenta MCP pelo nome qualificado.
     tool-cards:
       title: Cartões de ferramenta
       description: Cartões que o modelo de chat cria para os resultados das ferramentas

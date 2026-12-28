@@ -70,6 +70,11 @@ export interface ResolveLlmToolsOptions {
    * Bound to tools in the request's execution closure.
    */
   attribution?: ToolAttributionContext
+  /**
+   * Decides whether one model-facing tool name stays in the request.
+   * Used by the global and character tool switches.
+   */
+  isToolEnabled?: (name: string) => boolean
 }
 
 /**
@@ -192,7 +197,7 @@ export async function resolveLlmTools(options: ResolveLlmToolsOptions = {}): Pro
     resolveCustomTools(options.customTools),
   ])
 
-  const tools = uniqBy(
+  const merged = uniqBy(
     [
       ...builtInTools,
       ...sparkCommandTools,
@@ -201,7 +206,15 @@ export async function resolveLlmTools(options: ResolveLlmToolsOptions = {}): Pro
       ...activeTools,
     ].toReversed(),
     tool => toolNameFrom(tool) ?? tool,
-  ).toReversed().map(tool => withToolAttribution(tool, options.attribution)).map(withCallSummary)
+  ).toReversed()
+  const isToolEnabled = options.isToolEnabled
+  const filtered = isToolEnabled
+    ? merged.filter((tool) => {
+        const name = toolNameFrom(tool)
+        return !name || isToolEnabled(name)
+      })
+    : merged
+  const tools = filtered.map(tool => withToolAttribution(tool, options.attribution)).map(withCallSummary)
 
   const describeImage = options.describeImage
   return (describeImage ? tools.map(tool => withDescribedImages(tool as ExecutableTool, describeImage)) : tools) as ExecutableTool[]
