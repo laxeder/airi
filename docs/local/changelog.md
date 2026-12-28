@@ -2,6 +2,26 @@
 
 Registro das alterações feitas neste fork em relação ao `upstream/main`. A cada mudança relevante, adicione uma entrada no topo com data, objetivo, arquivos principais e forma de reverter.
 
+## 2026-12-28 — Timeout configurável por servidor MCP
+
+### Objetivo
+
+- Permitir que ferramentas MCP legítimas com tarefas longas (esperas de vários minutos) não sejam abortadas pelo timeout fixo de 10 s do host, sem aumentar o tempo de todas as chamadas.
+
+### Principais alterações
+
+- `ElectronMcpStdioServerConfig`/`ElectronMcpHttpServerConfig` (`apps/stage-tamagotchi/src/shared/eventa/index.ts`) e schemas em `apps/stage-tamagotchi/src/shared/mcp-config.ts` aceitam `timeoutMs` opcional (inteiro positivo, até 24 h).
+- `apps/stage-tamagotchi/src/main/services/airi/mcp-servers/index.ts`: `callTool` usa `timeoutMs` do servidor (quando definido) como `timeout` e `timeout + 5 s` como `maxTotalTimeout`; sem `timeoutMs`, mantém os padrões anteriores (10 s / 15 s). Requisições bundled de captura Wayland continuam com seu timeout próprio.
+- Configuração fica no `mcp.json` de cada máquina (fora do repositório), por servidor.
+
+### Validação
+
+- Typecheck de `stage-tamagotchi` e testes de `mcp-config`/`mcp-servers` (padrões antigos preservados).
+
+### Reversão
+
+- `git revert <commit>`; remover `timeoutMs` dos servidores em `mcp.json` volta ao timeout padrão.
+
 ## 2026-12-28 — Ferramentas globais/por personagem
 
 ### Objetivo

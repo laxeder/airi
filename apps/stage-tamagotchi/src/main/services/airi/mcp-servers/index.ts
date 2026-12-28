@@ -140,6 +140,15 @@ const toolNameSeparator = '::'
 const mcpRequestTimeoutMsec = 10_000
 const mcpRequestMaxTotalTimeoutMsec = 15_000
 const waylandMcpRequestTimeoutMsec = waylandCaptureTimeoutMs + mcpRequestTimeoutMsec
+
+function requestTimeoutsFor(config: ElectronMcpServerConfig) {
+  const configured = typeof config.timeoutMs === 'number' && Number.isFinite(config.timeoutMs) && config.timeoutMs > 0
+    ? Math.floor(config.timeoutMs)
+    : undefined
+  if (configured === undefined)
+    return { timeout: mcpRequestTimeoutMsec, maxTotalTimeout: mcpRequestMaxTotalTimeoutMsec }
+  return { timeout: configured, maxTotalTimeout: configured + 5_000 }
+}
 const mcpTestStderrMaxChars = 16_000
 function stringifyError(error: unknown) {
   if (error instanceof Error) {
@@ -561,13 +570,15 @@ export function createMcpManager(terminalApproval?: TerminalApprovalOptions): Mc
 
     const capturesWaylandDisplay = isBundledWaylandSession(session)
       && (toolName === 'computer_observe' || (toolName === 'computer_verify' && payload.arguments?.check === 'screenshot_ready'))
+    const requestTimeouts = capturesWaylandDisplay
+      ? { timeout: waylandMcpRequestTimeoutMsec, maxTotalTimeout: waylandMcpRequestTimeoutMsec }
+      : requestTimeoutsFor(session.config)
     const result = await session.client.callTool({
       name: toolName,
       arguments: payload.arguments ?? {},
       ...(terminalNonce ? { _meta: { [terminalOriginMetaKey]: { nonce: terminalNonce, requestId, toolCallId: attribution?.toolCallId } } } : {}),
     }, undefined, {
-      timeout: capturesWaylandDisplay ? waylandMcpRequestTimeoutMsec : mcpRequestTimeoutMsec,
-      maxTotalTimeout: capturesWaylandDisplay ? waylandMcpRequestTimeoutMsec : mcpRequestMaxTotalTimeoutMsec,
+      ...requestTimeouts,
       ...(callSignal ? { signal: callSignal } : {}),
     })
 

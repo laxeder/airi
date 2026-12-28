@@ -59,6 +59,7 @@ export const electronMcpStdioServerConfigSchema = z.object({
   env: z.record(z.string(), z.string()).optional(),
   cwd: z.string().optional(),
   enabled: z.boolean().optional(),
+  timeoutMs: z.number().int().positive().max(24 * 60 * 60 * 1000).optional(),
 }).strict() satisfies z.ZodType<ElectronMcpStdioServerConfig>
 
 /**
@@ -82,6 +83,7 @@ export const electronMcpHttpServerConfigSchema = z.object({
   url: z.string().min(1).refine(isHttpUrl, { message: 'must be an absolute http or https URL' }),
   headers: z.record(z.string(), z.string()).optional(),
   enabled: z.boolean().optional(),
+  timeoutMs: z.number().int().positive().max(24 * 60 * 60 * 1000).optional(),
 }).strict() satisfies z.ZodType<ElectronMcpHttpServerConfig>
 
 /**

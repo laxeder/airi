@@ -587,6 +587,8 @@ export interface ElectronMcpStdioServerConfig {
   env?: Record<string, string>
   cwd?: string
   enabled?: boolean
+  /** Tempo máximo (ms) para uma chamada de ferramenta neste servidor; padrão do host quando omitido. */
+  timeoutMs?: number
 }
 
 /**
@@ -603,6 +605,8 @@ export interface ElectronMcpHttpServerConfig {
   url: string
   headers?: Record<string, string>
   enabled?: boolean
+  /** Tempo máximo (ms) para uma chamada de ferramenta neste servidor; padrão do host quando omitido. */
+  timeoutMs?: number
 }
 
 /**
