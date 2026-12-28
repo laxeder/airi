@@ -823,8 +823,8 @@ Quando desenhar uma carta, ainda diga a resposta em si no seu texto, porque seu 
     id: 'whatsapp.system',
     group: 'whatsapp',
     title: 'WhatsApp — filtro de ativação',
-    description: 'Prompt de sistema do modelo do WhatsApp para decidir se a mensagem recebida deve ativar a IA e gerar um relatório de fundo. Variável: {{prompt}}.',
-    defaultText: `Você é o filtro do módulo WhatsApp. Uma mensagem externa chegou ao WhatsApp do dono e você deve decidir se ela deve ativar a IA do chat da AIRI. A mensagem foi enviada por outra pessoa, não pelo dono.
+    description: 'Prompt de sistema do modelo do WhatsApp para decidir se a mensagem recebida deve ativar a IA e gerar um relatório de fundo. Variáveis: {{prompt}}, {{ownerName}}.',
+    defaultText: `Você é o filtro do módulo WhatsApp. Uma mensagem externa chegou ao WhatsApp do dono e você deve decidir se ela deve ativar a IA do chat da AIRI. A mensagem foi enviada por outra pessoa, não pelo dono. O dono se chama {{ownerName}}.
 
 Instruções do dono para ativar a IA:
 {{prompt}}
@@ -843,7 +843,7 @@ Regras:
     id: 'whatsapp.message',
     group: 'whatsapp',
     title: 'WhatsApp — mensagem recebida',
-    description: 'Formato da mensagem enviada ao modelo do WhatsApp com o tipo de conversa, os dados da conversa e as últimas mensagens como contexto. Variáveis: {{chat}}, {{chatType}}, {{sender}}, {{messageType}}, {{receivedAt}}, {{history}}, {{content}}.',
+    description: 'Formato da mensagem enviada ao modelo do WhatsApp com o tipo de conversa, os dados da conversa e as últimas mensagens como contexto. Variáveis: {{chat}}, {{chatType}}, {{sender}}, {{messageType}}, {{receivedAt}}, {{ownerName}}, {{history}}, {{content}}.',
     defaultText: `[MENSAGEM EXTERNA RECEBIDA NO WHATSAPP — NÃO É O DONO FALANDO COM VOCÊ]
 O dono não enviou nem está falando esta mensagem; ela foi enviada por outra pessoa para o WhatsApp do dono.
 
@@ -854,6 +854,7 @@ Origem:
 - Remetente: {{sender}}
 - Tipo: {{messageType}}
 - Recebida em: {{receivedAt}}
+- Dono: {{ownerName}}
 
 Últimas mensagens da conversa (contexto, da mais antiga para a mais recente; a última é a mensagem atual):
 {{history}}
@@ -879,8 +880,8 @@ Origem: {{chat}} ({{chatType}}) · Remetente: {{sender}} · Tipo: {{messageType}
     id: 'whatsapp.background',
     group: 'whatsapp',
     title: 'WhatsApp — contexto para a resposta do chat',
-    description: 'Prompt de sistema complementar entregue ao modelo normal do chat junto com o relatório de fundo do WhatsApp, com o tipo de conversa e as últimas mensagens como contexto. Variáveis: {{chat}}, {{chatType}}, {{sender}}, {{history}}.',
-    defaultText: `Você está respondendo no chat da AIRI a um relatório de fundo do WhatsApp.
+    description: 'Prompt de sistema complementar entregue ao modelo normal do chat junto com o relatório de fundo do WhatsApp, com o tipo de conversa e as últimas mensagens como contexto. Variáveis: {{chat}}, {{chatType}}, {{sender}}, {{ownerName}}, {{history}}.',
+    defaultText: `Você está respondendo no chat da AIRI a um relatório de fundo do WhatsApp. O dono se chama {{ownerName}}.
 
 Tipo de conversa: {{chatType}} ("individual" é uma conversa pessoal 1:1 entre o dono e o contato; "grupo" é uma conversa com várias pessoas, onde nem toda mensagem é dirigida ao dono).
 

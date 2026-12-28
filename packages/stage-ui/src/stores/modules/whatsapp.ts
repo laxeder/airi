@@ -564,9 +564,11 @@ export const useWhatsAppStore = defineStore('whatsapp', () => {
         throw new Error('Nenhum modelo configurado no módulo WhatsApp (ou no personagem ativo).')
 
       const chatType = message.isGroup ? 'grupo' : 'individual'
+      const ownerName = message.ownerName?.trim() || 'Dono'
       const history = formatConversationHistory(message.recentMessages)
       const systemText = promptOverrides.resolve('whatsapp.system', {
         prompt: prompt.value.trim(),
+        ownerName,
       })
       const messageText = promptOverrides.resolve('whatsapp.message', {
         chat: chatName,
@@ -574,6 +576,7 @@ export const useWhatsAppStore = defineStore('whatsapp', () => {
         sender: senderName,
         messageType: message.type,
         receivedAt,
+        ownerName,
         history,
         content,
       })
@@ -590,7 +593,7 @@ export const useWhatsAppStore = defineStore('whatsapp', () => {
       const timeout = setTimeout(() => controller.abort(new Error('Tempo esgotado ao avaliar a mensagem.')), PROCESS_TIMEOUT_MS)
       let evaluation = ''
       try {
-        evaluation = (await generateText({ providerId: model.providerId, model: model.model, maxTokens: 3072, reasoning: 'default' })({ turns }, controller.signal)).trim()
+        evaluation = (await generateText({ providerId: model.providerId, model: model.model, maxTokens: 1024, temperature: 0, reasoning: 'disabled' })({ turns }, controller.signal)).trim()
       }
       finally {
         clearTimeout(timeout)
@@ -629,6 +632,7 @@ export const useWhatsAppStore = defineStore('whatsapp', () => {
         sender: senderName,
         messageType: message.type,
         receivedAt,
+        ownerName,
         history,
       })
 

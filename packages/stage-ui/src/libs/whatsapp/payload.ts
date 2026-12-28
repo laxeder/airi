@@ -16,6 +16,7 @@ export interface NormalizedIncomingMessage {
   mediaMimeType: string
   fileName: string
   mentions: string[]
+  ownerName: string
   fromMe: boolean
   timestamp?: string
   recentMessages: WhatsAppHistoryMessage[]
@@ -447,6 +448,12 @@ function normalizeOne(candidate: unknown, wrapper?: UnknownRecord): NormalizedIn
   const mediaBase64 = base64Of(roots, message)
   const mediaMimeType = mimeOf(roots, message)
   const fileName = fileNameOf(roots, message)
+  const ownerName = firstPath(roots, [
+    ['ownerName'],
+    ['owner', 'name'],
+    ['data', 'ownerName'],
+    ['payload', 'ownerName'],
+  ])
   const timestamp = timestampOf(firstValue(roots, [
     ['timestamp'],
     ['messageTimestamp'],
@@ -469,6 +476,7 @@ function normalizeOne(candidate: unknown, wrapper?: UnknownRecord): NormalizedIn
     mediaMimeType,
     fileName,
     mentions: extractMentions(roots),
+    ownerName,
     fromMe,
     timestamp,
     recentMessages: recentMessagesOf(roots),

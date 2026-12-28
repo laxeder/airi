@@ -83,6 +83,7 @@ describe('whatsapp payload', () => {
       chatName: 'Família',
       isGroup: true,
       senderName: 'Ana',
+      ownerName: 'Alex Sandro',
       text: 'alex, você viu?',
       recentMessages: [
         { messageId: 'm1', senderName: 'Ana', fromMe: false, type: 'text', text: 'bom dia', timestamp: 1767225600 },
@@ -90,6 +91,7 @@ describe('whatsapp payload', () => {
       ],
     })
 
+    expect(message.ownerName).toBe('Alex Sandro')
     expect(message.recentMessages).toEqual([
       { messageId: 'm1', senderName: 'Ana', fromMe: false, type: 'text', text: 'bom dia', timestamp: '2026-01-01T00:00:00.000Z' },
       { messageId: 'm2', senderName: 'Alex', fromMe: true, type: 'text', text: 'bom dia!', timestamp: '2026-01-01T00:01:00.000Z' },

@@ -759,6 +759,7 @@ type outgoingPayload struct {
 	MediaMime      string           `json:"mediaMimeType,omitempty"`
 	FileName       string           `json:"fileName,omitempty"`
 	Mentions       []string         `json:"mentions,omitempty"`
+	OwnerName      string           `json:"ownerName,omitempty"`
 	FromMe         bool             `json:"fromMe"`
 	Timestamp      int64            `json:"timestamp"`
 	MediaError     string           `json:"mediaError,omitempty"`
@@ -794,6 +795,7 @@ func (m *manager) handleMessage(evt *events.Message) {
 	}
 	payload.ChatName = m.chatName(ctx, evt, chatJID, senderJID)
 	payload.IsGroup = evt.Info.IsGroup || chatJID.Server == types.GroupServer
+	payload.OwnerName = m.ownerPushName()
 	m.rememberChat(payload.ChatID, payload.ChatName, payload.IsGroup)
 	m.recordHistory(payload.ChatID, historyMessage{
 		MessageID:  payload.MessageID,
