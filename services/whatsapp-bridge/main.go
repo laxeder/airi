@@ -176,7 +176,7 @@ func (m *manager) startClient() error {
 			m.setError(fmt.Errorf("connect for pairing: %w", err))
 			return err
 		}
-		go m.consumeQR(qrChan)
+		go m.consumeQR(qrChan, client)
 		return nil
 	}
 
@@ -187,7 +187,7 @@ func (m *manager) startClient() error {
 	return nil
 }
 
-func (m *manager) consumeQR(qrChan <-chan whatsmeow.QRChannelItem) {
+func (m *manager) consumeQR(qrChan <-chan whatsmeow.QRChannelItem, client *whatsmeow.Client) {
 	for item := range qrChan {
 		switch item.Event {
 		case whatsmeow.QRChannelEventCode:
@@ -213,6 +213,40 @@ func (m *manager) consumeQR(qrChan <-chan whatsmeow.QRChannelItem) {
 		}
 	}
 	m.clearQR()
+	m.scheduleQRReconnect(client)
+}
+
+func (m *manager) scheduleQRReconnect(client *whatsmeow.Client) {
+	if m.ctx.Err() != nil {
+		return
+	}
+	m.mu.RLock()
+	current := m.client == client
+	m.mu.RUnlock()
+	if !current {
+		return
+	}
+	if client.Store != nil && client.Store.ID != nil {
+		return
+	}
+	go func() {
+		select {
+		case <-time.After(3 * time.Second):
+		case <-m.ctx.Done():
+			return
+		}
+		m.mu.RLock()
+		stillCurrent := m.client == client
+		m.mu.RUnlock()
+		if !stillCurrent || m.ctx.Err() != nil {
+			return
+		}
+		client.Disconnect()
+		if err := m.startClient(); err != nil {
+			m.setError(fmt.Errorf("reconectar QR: %w", err))
+			log.Printf("Falha ao gerar novo QR: %v", err)
+		}
+	}()
 }
 
 func (m *manager) setQR(code string) {

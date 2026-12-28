@@ -410,6 +410,7 @@ Registro das alterações feitas neste fork em relação ao `upstream/main`. A c
   - registra IPC `integrationsGetWhatsAppBridgeInfo` para a UI saber URL/disponibilidade da ponte.
 - **Contrato/estado**: `IntegrationWebhookRegistration.kind` e `IntegrationsWhatsAppBridgeInfo` em `packages/stage-ui/src/libs/integrations/types.ts`; store expõe `whatsappBridge`; bridge do renderer atualiza a informação em qualquer janela (inclusive Configurações) e só processa webhooks na janela líder.
 - **Acesso direto**: a página Integrações também tem `settingsEntry: true` e aparece na lista inicial de Configurações, como a página Ferramentas, além de ficar dentro de Configurações → Módulos.
+- **QR resiliente**: quando o canal de pareamento expira ou cai antes de ler o QR, a ponte desconecta o cliente antigo e reinicia o fluxo de QR automaticamente após alguns segundos.
 - **Página Integrações**: seção **Conexão WhatsApp (Go + Whatsmeow)** em cada integração WhatsApp, com status (aguardando pareamento/conectado), QR code, nome/JID, contagem de webhooks ativos e botão **Desconectar** com confirmação.
 - **Sincronização no início**: a bridge do renderer reenvia os webhooks quando a janela principal vira líder, garantindo que os destinos da ponte Go sejam configurados mesmo quando o evento de liderança chega depois do carregamento inicial.
 
