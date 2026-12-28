@@ -1,3 +1,12 @@
+export interface WhatsAppHistoryMessage {
+  messageId?: string
+  senderName: string
+  fromMe: boolean
+  type: string
+  text: string
+  timestamp?: string
+}
+
 export interface WhatsAppChat {
   id: string
   name: string

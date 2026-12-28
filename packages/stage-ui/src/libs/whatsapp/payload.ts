@@ -1,3 +1,5 @@
+import type { WhatsAppHistoryMessage } from './types'
+
 export type IncomingMessageType = 'text' | 'audio' | 'image' | 'document' | 'video' | 'location' | 'contact' | 'unknown'
 
 export interface NormalizedIncomingMessage {
@@ -16,6 +18,7 @@ export interface NormalizedIncomingMessage {
   mentions: string[]
   fromMe: boolean
   timestamp?: string
+  recentMessages: WhatsAppHistoryMessage[]
   raw: unknown
 }
 
@@ -282,6 +285,53 @@ function timestampOf(value: unknown): string | undefined {
   return undefined
 }
 
+function normalizeHistoryMessage(candidate: unknown): WhatsAppHistoryMessage | undefined {
+  const record = asRecord(candidate)
+  if (!record)
+    return undefined
+  const fromMe = boolOf(record.fromMe)
+  const type = firstText(record.type, record.messageType).toLowerCase() || 'text'
+  const text = firstText(record.text, record.body, record.content, record.caption)
+  const senderName = firstPath([record], [['senderName'], ['sender', 'name'], ['authorName'], ['pushName']])
+    || firstText(record.sender)
+    || (fromMe ? 'Dono' : 'Remetente')
+  const timestamp = timestampOf(firstValue([record], [['timestamp'], ['time']]))
+  const messageId = firstText(record.messageId, record.id)
+  return {
+    ...(messageId ? { messageId } : {}),
+    senderName,
+    fromMe,
+    type,
+    text,
+    ...(timestamp ? { timestamp } : {}),
+  }
+}
+
+function recentMessagesOf(roots: UnknownRecord[]): WhatsAppHistoryMessage[] {
+  const paths = [
+    ['recentMessages'],
+    ['history'],
+    ['recent'],
+    ['data', 'recentMessages'],
+    ['payload', 'recentMessages'],
+    ['data', 'history'],
+    ['payload', 'history'],
+  ]
+  for (const path of paths) {
+    for (const root of roots) {
+      const value = getPath(root, path)
+      if (!Array.isArray(value))
+        continue
+      const items = value
+        .map(normalizeHistoryMessage)
+        .filter((item): item is WhatsAppHistoryMessage => Boolean(item))
+      if (items.length)
+        return items.slice(-20)
+    }
+  }
+  return []
+}
+
 function normalizeOne(candidate: unknown, wrapper?: UnknownRecord): NormalizedIncomingMessage {
   const root = asRecord(candidate) ?? {}
   const wrapperRoot = wrapper ?? {}
@@ -421,6 +471,7 @@ function normalizeOne(candidate: unknown, wrapper?: UnknownRecord): NormalizedIn
     mentions: extractMentions(roots),
     fromMe,
     timestamp,
+    recentMessages: recentMessagesOf(roots),
     raw: candidate,
   }
 }

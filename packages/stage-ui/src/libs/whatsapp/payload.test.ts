@@ -77,6 +77,25 @@ describe('whatsapp payload', () => {
     expect(document?.mediaBase64).toBe('SGVsbG8=')
   })
 
+  it('normalizes recent conversation messages as context', () => {
+    const [message] = normalizeWebhookPayload({
+      chatId: 'grupo-1@g.us',
+      chatName: 'Família',
+      isGroup: true,
+      senderName: 'Ana',
+      text: 'alex, você viu?',
+      recentMessages: [
+        { messageId: 'm1', senderName: 'Ana', fromMe: false, type: 'text', text: 'bom dia', timestamp: 1767225600 },
+        { messageId: 'm2', senderName: 'Alex', fromMe: true, type: 'text', text: 'bom dia!', timestamp: 1767225660 },
+      ],
+    })
+
+    expect(message.recentMessages).toEqual([
+      { messageId: 'm1', senderName: 'Ana', fromMe: false, type: 'text', text: 'bom dia', timestamp: '2026-01-01T00:00:00.000Z' },
+      { messageId: 'm2', senderName: 'Alex', fromMe: true, type: 'text', text: 'bom dia!', timestamp: '2026-01-01T00:01:00.000Z' },
+    ])
+  })
+
   it('recognizes ignore outputs and truncates long text', () => {
     expect(isIgnoreOutput('IGNORAR')).toBe(true)
     expect(isIgnoreOutput('[ignore]')).toBe(true)

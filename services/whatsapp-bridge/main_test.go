@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"testing"
 
 	"go.mau.fi/whatsmeow/proto/waE2E"
@@ -100,5 +101,46 @@ func TestResolveMessageJIDsUsesPhoneAlt(t *testing.T) {
 	}
 	if sender.Server != types.DefaultUserServer || sender.User != "5515000000000" {
 		t.Fatalf("expected canonical phone sender JID, got %#v", sender)
+	}
+}
+
+func TestRecentMessagesKeepsLastTwentyAndPersists(t *testing.T) {
+	dir := t.TempDir()
+	m := &manager{
+		ctx:            context.Background(),
+		dataDir:        dir,
+		knownChats:     map[string]chatInfo{},
+		messageHistory: map[string][]historyMessage{},
+	}
+	for i := 1; i <= 25; i++ {
+		m.recordHistory("chat-1", historyMessage{
+			MessageID:  fmt.Sprintf("m%d", i),
+			SenderName: "Ana",
+			Type:       "text",
+			Text:       fmt.Sprintf("msg %d", i),
+			Timestamp:  int64(i),
+		})
+	}
+	// Duplicate message ids are ignored.
+	m.recordHistory("chat-1", historyMessage{MessageID: "m25", SenderName: "Ana", Type: "text", Text: "duplicada"})
+
+	got := m.recentMessages("chat-1")
+	if len(got) != 20 {
+		t.Fatalf("expected 20 recent messages, got %d", len(got))
+	}
+	if got[0].MessageID != "m6" || got[19].MessageID != "m25" || got[19].Text != "msg 25" {
+		t.Fatalf("unexpected window: first=%#v last=%#v", got[0], got[19])
+	}
+
+	reloaded := &manager{
+		ctx:            context.Background(),
+		dataDir:        dir,
+		knownChats:     map[string]chatInfo{},
+		messageHistory: map[string][]historyMessage{},
+	}
+	reloaded.loadHistory()
+	persisted := reloaded.recentMessages("chat-1")
+	if len(persisted) != 20 || persisted[0].Text != "msg 6" || persisted[19].Text != "msg 25" {
+		t.Fatalf("expected persisted history window, got %#v", persisted)
 	}
 }

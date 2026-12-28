@@ -2,6 +2,30 @@
 
 Registro das alterações feitas neste fork em relação ao `upstream/main`. A cada mudança relevante, adicione uma entrada no topo com data, objetivo, arquivos principais e forma de reverter.
 
+## 2026-12-28 — WhatsApp: tipo de conversa (pessoal/grupo) e últimas 20 mensagens como contexto
+
+### Objetivo
+
+- Fazer a IA distinguir conversa individual (pessoal 1:1) de conversa em grupo e receber as últimas 20 mensagens da conversa como contexto, tanto no filtro do módulo WhatsApp quanto no modelo normal que responde no chat.
+
+### Principais alterações
+
+- `services/whatsapp-bridge/main.go`: mantém um histórico por conversa com as últimas 20 mensagens (recebidas e enviadas pelo dono, estas últimas via `handleOwnMessage`), persistido em `history.json`; cada payload de webhook ganha `recentMessages` (mais antigas primeiro). Comunicação continua sem expor IDs na UI.
+- `packages/stage-ui/src/libs/whatsapp/types.ts` e `payload.ts`: novo tipo `WhatsAppHistoryMessage` e normalização de `recentMessages` (até 20 itens), com `senderName`, `fromMe`, `type`, `text`, `timestamp` e `messageId` opcional.
+- `packages/stage-ui/src/stores/modules/whatsapp.ts`: formata o histórico para os prompts (`- Remetente: texto`) e o injeta em `whatsapp.message`; envia também `whatsapp.background` como `systemPromptSupplement` ao modelo normal do chat.
+- `packages/stage-shared/src/prompts/catalog.ts`: `whatsapp.system` e `whatsapp.message` explicam `individual` (pessoal 1:1) versus `grupo` (várias pessoas, nem toda mensagem é para o dono) e incluem `{{history}}`; novo prompt `whatsapp.background` leva tipo de conversa e histórico ao modelo normal do chat; `whatsapp.report` mantém o aviso visível.
+- `services/whatsapp-bridge/README.md`: documenta `history.json`, mensagens próprias e `recentMessages`.
+- Testes: Go `TestRecentMessagesKeepsLastTwentyAndPersists`; TS `payload.test.ts` com normalização de `recentMessages`.
+
+### Validação
+
+- `go test ./...` (services/whatsapp-bridge), typecheck de `stage-shared`/`stage-ui`, testes de payload (5/5) e prompts (5/5) OK; binário Go recompilado.
+- Simulação no app real com grupo `Teste Contexto`, histórico de Ana/Bruno/Alex e mensagem atual mencionando Alex: filtro ativou, relatório de fundo entrou no chat e a Megu (modelo normal do chat) respondeu ao dono resumindo que a Ana perguntou se o deploy sai hoje. Mensagens/eventos de teste removidos.
+
+### Reversão
+
+- `git revert <commit>`; recompilar o binário Go e reiniciar o app. O histórico antigo em `history.json` pode ser removido manualmente se necessário.
+
 ## 2026-12-28 — WhatsApp em duas etapas: filtro do módulo + resposta pelo modelo normal do chat
 
 ### Objetivo

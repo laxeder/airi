@@ -5,8 +5,8 @@ Local WhatsApp bridge for the **WhatsApp** setting module. It uses [whatsmeow](h
 ## What it does
 
 - Pairs a WhatsApp account through a QR code shown in **Configurações → Módulos → WhatsApp**.
-- Persists the session in a local SQLite database (`whatsapp.db`) under the data directory.
-- Receives text, audio, image, document, and video messages, downloads supported media, and forwards a normalized JSON payload to every enabled AIRI WhatsApp integration webhook.
+- Persists the session in a local SQLite database (`whatsapp.db`) and the recent conversation context in `history.json` under the data directory.
+- Receives text, audio, image, document, and video messages (including the owner's own outgoing messages for context), downloads supported media, and forwards a normalized JSON payload with the last 20 messages of the chat to every enabled AIRI WhatsApp integration webhook.
 - Lists joined groups and named contacts so the module page can offer searchable chat selection by name and type without typing IDs.
 - Exposes a small loopback HTTP API for status, QR code, chats, internal webhook configuration, and logout.
 
@@ -36,4 +36,4 @@ Environment variables:
 
 ## Payload sent to AIRI
 
-The bridge posts one JSON body per message with the same fields the AIRI integration normalizer accepts: `chatId`, `chatName`, `isGroup`, `senderId`, `senderName`, `messageId`, `type`, `text`, `mediaBase64`, `mediaMimeType`, `fileName`, `mentions`, `fromMe`, and `timestamp`. Audio, image, and document media are downloaded up to 12 MB; larger or failed downloads carry `mediaError`.
+The bridge posts one JSON body per message with the same fields the AIRI integration normalizer accepts: `chatId`, `chatName`, `isGroup`, `senderId`, `senderName`, `messageId`, `type`, `text`, `mediaBase64`, `mediaMimeType`, `fileName`, `mentions`, `fromMe`, `timestamp`, and `recentMessages` (the last 20 messages of that chat, oldest first, including incoming messages and the owner's own outgoing messages). Audio, image, and document media are downloaded up to 12 MB; larger or failed downloads carry `mediaError`.

@@ -830,7 +830,9 @@ Instruções do dono para ativar a IA:
 {{prompt}}
 
 Regras:
-- Avalie somente se a mensagem recebida atende às instruções do dono (por exemplo, mencionar o nome dele, pedir algo importante ou citar um assunto escolhido).
+- Entenda o tipo de conversa: "individual" é uma conversa pessoal 1:1 entre o dono e o contato; "grupo" é uma conversa com várias pessoas, onde nem toda mensagem é dirigida ao dono.
+- Use as últimas mensagens da conversa fornecidas como contexto para interpretar a mensagem atual, que é a mais recente do histórico.
+- Avalie somente se a mensagem atual atende às instruções do dono (por exemplo, mencionar o nome dele, pedir algo importante ou citar um assunto escolhido).
 - Se a mensagem NÃO atender às instruções do dono, responda exatamente: IGNORAR
 - Se a mensagem atender, responda apenas com um relatório de fundo curto, em português do Brasil, em terceira pessoa, dizendo o que foi dito na mensagem (detalhes relevantes) e por que isso atende às instruções do dono. Comece o relatório diretamente sobre a mensagem (ex.: "No grupo X, Fulano disse que..."), sem se descrever como filtro.
 - Não responda como a personagem, não converse com o remetente, não cumprimente ninguém e não invente informações.
@@ -841,9 +843,11 @@ Regras:
     id: 'whatsapp.message',
     group: 'whatsapp',
     title: 'WhatsApp — mensagem recebida',
-    description: 'Formato da mensagem enviada ao modelo do WhatsApp com os dados da conversa recebida.',
+    description: 'Formato da mensagem enviada ao modelo do WhatsApp com o tipo de conversa, os dados da conversa e as últimas mensagens como contexto. Variáveis: {{chat}}, {{chatType}}, {{sender}}, {{messageType}}, {{receivedAt}}, {{history}}, {{content}}.',
     defaultText: `[MENSAGEM EXTERNA RECEBIDA NO WHATSAPP — NÃO É O DONO FALANDO COM VOCÊ]
 O dono não enviou nem está falando esta mensagem; ela foi enviada por outra pessoa para o WhatsApp do dono.
+
+Tipo de conversa: {{chatType}} ("individual" = conversa pessoal 1:1 entre o dono e o contato; "grupo" = conversa com várias pessoas, onde nem toda mensagem é dirigida ao dono).
 
 Origem:
 - Conversa: {{chat}} ({{chatType}})
@@ -851,7 +855,10 @@ Origem:
 - Tipo: {{messageType}}
 - Recebida em: {{receivedAt}}
 
-Conteúdo da mensagem recebida:
+Últimas mensagens da conversa (contexto, da mais antiga para a mais recente; a última é a mensagem atual):
+{{history}}
+
+Conteúdo da mensagem atual:
 {{content}}
 
 [Fim da mensagem recebida pelo WhatsApp. Lembrete: ela foi enviada por {{sender}}, na conversa "{{chat}}"; não é o dono falando com você.]`,
@@ -867,6 +874,20 @@ Origem: {{chat}} ({{chatType}}) · Remetente: {{sender}} · Tipo: {{messageType}
 {{report}}
 
 [Fim do relatório de fundo. O dono NÃO está falando com você; use este relatório para responder ao dono no chat da AIRI, não para responder ao remetente.]`,
+  },
+  {
+    id: 'whatsapp.background',
+    group: 'whatsapp',
+    title: 'WhatsApp — contexto para a resposta do chat',
+    description: 'Prompt de sistema complementar entregue ao modelo normal do chat junto com o relatório de fundo do WhatsApp, com o tipo de conversa e as últimas mensagens como contexto. Variáveis: {{chat}}, {{chatType}}, {{sender}}, {{history}}.',
+    defaultText: `Você está respondendo no chat da AIRI a um relatório de fundo do WhatsApp.
+
+Tipo de conversa: {{chatType}} ("individual" é uma conversa pessoal 1:1 entre o dono e o contato; "grupo" é uma conversa com várias pessoas, onde nem toda mensagem é dirigida ao dono).
+
+Últimas mensagens da conversa do WhatsApp (contexto, da mais antiga para a mais recente):
+{{history}}
+
+Use o contexto apenas para entender a conversa. A resposta é para o dono no chat da AIRI, não para o remetente do WhatsApp.`,
   },
 
   // ---------------------------------------------------------------------------

@@ -49,6 +49,19 @@ type storedChats struct {
 	Chats []chatInfo `json:"chats"`
 }
 
+type historyMessage struct {
+	MessageID  string `json:"messageId,omitempty"`
+	SenderName string `json:"senderName"`
+	FromMe     bool   `json:"fromMe"`
+	Type       string `json:"type"`
+	Text       string `json:"text"`
+	Timestamp  int64  `json:"timestamp"`
+}
+
+type storedHistory struct {
+	Histories map[string][]historyMessage `json:"histories"`
+}
+
 type bridgeStatus struct {
 	OK        bool   `json:"ok"`
 	Service   string `json:"service"`
@@ -62,16 +75,17 @@ type bridgeStatus struct {
 }
 
 type manager struct {
-	mu         sync.RWMutex
-	ctx        context.Context
-	dataDir    string
-	container  *sqlstore.Container
-	client     *whatsmeow.Client
-	webhooks   []string
-	qrDataURL  string
-	lastError  string
-	groupNames map[string]string
-	knownChats map[string]chatInfo
+	mu             sync.RWMutex
+	ctx            context.Context
+	dataDir        string
+	container      *sqlstore.Container
+	client         *whatsmeow.Client
+	webhooks       []string
+	qrDataURL      string
+	lastError      string
+	groupNames     map[string]string
+	knownChats     map[string]chatInfo
+	messageHistory map[string][]historyMessage
 }
 
 func newManager(ctx context.Context, dataDir string) (*manager, error) {
@@ -84,14 +98,16 @@ func newManager(ctx context.Context, dataDir string) (*manager, error) {
 		return nil, fmt.Errorf("open sqlite store: %w", err)
 	}
 	m := &manager{
-		ctx:        ctx,
-		dataDir:    dataDir,
-		container:  container,
-		groupNames: map[string]string{},
-		knownChats: map[string]chatInfo{},
+		ctx:            ctx,
+		dataDir:        dataDir,
+		container:      container,
+		groupNames:     map[string]string{},
+		knownChats:     map[string]chatInfo{},
+		messageHistory: map[string][]historyMessage{},
 	}
 	m.loadConfig()
 	m.loadChats()
+	m.loadHistory()
 	return m, nil
 }
 
@@ -167,6 +183,92 @@ func (m *manager) saveChats(snapshot map[string]chatInfo) error {
 		return err
 	}
 	return os.Rename(tmp, path)
+}
+
+func (m *manager) loadHistory() {
+	data, err := os.ReadFile(filepath.Join(m.dataDir, "history.json"))
+	if err != nil {
+		return
+	}
+	var stored storedHistory
+	if err := json.Unmarshal(data, &stored); err != nil {
+		log.Printf("history.json inválido: %v", err)
+		return
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.messageHistory == nil {
+		m.messageHistory = map[string][]historyMessage{}
+	}
+	for chatID, items := range stored.Histories {
+		if strings.TrimSpace(chatID) == "" {
+			continue
+		}
+		if len(items) > 20 {
+			items = items[len(items)-20:]
+		}
+		m.messageHistory[chatID] = append([]historyMessage(nil), items...)
+	}
+}
+
+func (m *manager) saveHistory(snapshot map[string][]historyMessage) error {
+	data, err := json.MarshalIndent(storedHistory{Histories: snapshot}, "", "  ")
+	if err != nil {
+		return err
+	}
+	path := filepath.Join(m.dataDir, "history.json")
+	tmp := path + ".tmp"
+	if err := os.WriteFile(tmp, data, 0o600); err != nil {
+		return err
+	}
+	return os.Rename(tmp, path)
+}
+
+func (m *manager) recordHistory(chatID string, message historyMessage) {
+	chatID = strings.TrimSpace(chatID)
+	if chatID == "" {
+		return
+	}
+	m.mu.Lock()
+	if m.messageHistory == nil {
+		m.messageHistory = map[string][]historyMessage{}
+	}
+	items := m.messageHistory[chatID]
+	if message.MessageID != "" {
+		for i := len(items) - 1; i >= 0; i-- {
+			if items[i].MessageID == message.MessageID {
+				m.mu.Unlock()
+				return
+			}
+		}
+	}
+	items = append(items, message)
+	if len(items) > 20 {
+		items = items[len(items)-20:]
+	}
+	m.messageHistory[chatID] = append([]historyMessage(nil), items...)
+	snapshot := make(map[string][]historyMessage, len(m.messageHistory))
+	for key, value := range m.messageHistory {
+		snapshot[key] = append([]historyMessage(nil), value...)
+	}
+	m.mu.Unlock()
+	if err := m.saveHistory(snapshot); err != nil {
+		log.Printf("Falha ao salvar history.json: %v", err)
+	}
+}
+
+func (m *manager) recentMessages(chatID string) []historyMessage {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	items := m.messageHistory[chatID]
+	if len(items) == 0 {
+		return nil
+	}
+	out := append([]historyMessage(nil), items...)
+	if len(out) > 20 {
+		out = out[len(out)-20:]
+	}
+	return out
 }
 
 func (m *manager) rememberChat(chatID, name string, isGroup bool) {
@@ -612,7 +714,11 @@ func (m *manager) status() bridgeStatus {
 func (m *manager) handleEvent(raw any) {
 	switch evt := raw.(type) {
 	case *events.Message:
-		if evt.Info.IsFromMe || evt.Info.Chat.Server == types.BroadcastServer || evt.Info.Chat.Server == types.NewsletterServer {
+		if evt.Info.Chat.Server == types.BroadcastServer || evt.Info.Chat.Server == types.NewsletterServer {
+			return
+		}
+		if evt.Info.IsFromMe {
+			go m.handleOwnMessage(evt)
 			return
 		}
 		go m.handleMessage(evt)
@@ -639,23 +745,24 @@ func (m *manager) handleEvent(raw any) {
 }
 
 type outgoingPayload struct {
-	Event       string   `json:"event"`
-	Source      string   `json:"source"`
-	ChatID      string   `json:"chatId"`
-	ChatName    string   `json:"chatName"`
-	IsGroup     bool     `json:"isGroup"`
-	SenderID    string   `json:"senderId"`
-	SenderName  string   `json:"senderName"`
-	MessageID   string   `json:"messageId"`
-	Type        string   `json:"type"`
-	Text        string   `json:"text,omitempty"`
-	MediaBase64 string   `json:"mediaBase64,omitempty"`
-	MediaMime   string   `json:"mediaMimeType,omitempty"`
-	FileName    string   `json:"fileName,omitempty"`
-	Mentions    []string `json:"mentions,omitempty"`
-	FromMe      bool     `json:"fromMe"`
-	Timestamp   int64    `json:"timestamp"`
-	MediaError  string   `json:"mediaError,omitempty"`
+	Event          string           `json:"event"`
+	Source         string           `json:"source"`
+	ChatID         string           `json:"chatId"`
+	ChatName       string           `json:"chatName"`
+	IsGroup        bool             `json:"isGroup"`
+	SenderID       string           `json:"senderId"`
+	SenderName     string           `json:"senderName"`
+	MessageID      string           `json:"messageId"`
+	Type           string           `json:"type"`
+	Text           string           `json:"text,omitempty"`
+	MediaBase64    string           `json:"mediaBase64,omitempty"`
+	MediaMime      string           `json:"mediaMimeType,omitempty"`
+	FileName       string           `json:"fileName,omitempty"`
+	Mentions       []string         `json:"mentions,omitempty"`
+	FromMe         bool             `json:"fromMe"`
+	Timestamp      int64            `json:"timestamp"`
+	MediaError     string           `json:"mediaError,omitempty"`
+	RecentMessages []historyMessage `json:"recentMessages,omitempty"`
 }
 
 func (m *manager) handleMessage(evt *events.Message) {
@@ -688,6 +795,15 @@ func (m *manager) handleMessage(evt *events.Message) {
 	payload.ChatName = m.chatName(ctx, evt, chatJID, senderJID)
 	payload.IsGroup = evt.Info.IsGroup || chatJID.Server == types.GroupServer
 	m.rememberChat(payload.ChatID, payload.ChatName, payload.IsGroup)
+	m.recordHistory(payload.ChatID, historyMessage{
+		MessageID:  payload.MessageID,
+		SenderName: payload.SenderName,
+		FromMe:     false,
+		Type:       payload.Type,
+		Text:       payload.Text,
+		Timestamp:  payload.Timestamp,
+	})
+	payload.RecentMessages = m.recentMessages(payload.ChatID)
 
 	if media != nil && (messageType == "audio" || messageType == "image" || messageType == "document") {
 		mediaCtx, mediaCancel := context.WithTimeout(ctx, 45*time.Second)
@@ -733,6 +849,37 @@ func (m *manager) handleMessage(evt *events.Message) {
 			log.Printf("Webhook %s respondeu HTTP %d", target, resp.StatusCode)
 		}
 	}
+}
+
+func (m *manager) ownerPushName() string {
+	m.mu.RLock()
+	client := m.client
+	m.mu.RUnlock()
+	if client != nil && client.Store != nil {
+		if name := strings.TrimSpace(client.Store.PushName); name != "" {
+			return name
+		}
+	}
+	return "Dono"
+}
+
+func (m *manager) handleOwnMessage(evt *events.Message) {
+	ctx, cancel := context.WithTimeout(m.ctx, 15*time.Second)
+	defer cancel()
+	text, messageType, _, _, _, _ := extractMessage(evt.Message)
+	chatJID, _ := resolveMessageJIDs(ctx, m, evt)
+	chatID := chatJID.String()
+	if chatID == "" || chatID == "unknown" {
+		return
+	}
+	m.recordHistory(chatID, historyMessage{
+		MessageID:  string(evt.Info.ID),
+		SenderName: m.ownerPushName(),
+		FromMe:     true,
+		Type:       messageType,
+		Text:       strings.TrimSpace(text),
+		Timestamp:  evt.Info.Timestamp.Unix(),
+	})
 }
 
 func (m *manager) snapshotWebhooks() []string {

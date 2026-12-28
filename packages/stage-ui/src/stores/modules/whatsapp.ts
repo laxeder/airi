@@ -94,6 +94,22 @@ function displaySenderName(message: Pick<NormalizedIncomingMessage, 'senderName'
   return message.senderName?.trim() || 'Remetente'
 }
 
+function formatConversationHistory(messages: NormalizedIncomingMessage['recentMessages']) {
+  const items = (messages ?? []).slice(-20)
+  if (!items.length)
+    return '(nenhuma mensagem recente disponível)'
+  return items.map((item) => {
+    const speaker = item.fromMe
+      ? `${item.senderName?.trim() || 'Dono'} (dono)`
+      : (item.senderName?.trim() || 'Remetente')
+    const typeTag = item.type && item.type !== 'text' ? ` [${item.type}]` : ''
+    const body = item.text?.trim()
+      ? item.text.trim().replace(/\s+/g, ' ')
+      : `[${item.type || 'mensagem'}]`
+    return `- ${speaker}${typeTag}: ${body}`
+  }).join('\n')
+}
+
 function messageKey(message: NormalizedIncomingMessage) {
   return `whatsapp:${message.messageId || `${message.chatId}:${message.senderId}:${message.text}:${message.timestamp ?? ''}`}`
 }
@@ -548,6 +564,7 @@ export const useWhatsAppStore = defineStore('whatsapp', () => {
         throw new Error('Nenhum modelo configurado no módulo WhatsApp (ou no personagem ativo).')
 
       const chatType = message.isGroup ? 'grupo' : 'individual'
+      const history = formatConversationHistory(message.recentMessages)
       const systemText = promptOverrides.resolve('whatsapp.system', {
         prompt: prompt.value.trim(),
       })
@@ -557,6 +574,7 @@ export const useWhatsAppStore = defineStore('whatsapp', () => {
         sender: senderName,
         messageType: message.type,
         receivedAt,
+        history,
         content,
       })
       if (!systemText.trim() || !messageText.trim())
@@ -605,6 +623,15 @@ export const useWhatsAppStore = defineStore('whatsapp', () => {
       if (!reportText.trim())
         throw new Error('O prompt de relatório do WhatsApp está desativado. Restaure os prompts em Configurações → Prompts.')
 
+      const backgroundText = promptOverrides.resolve('whatsapp.background', {
+        chat: chatName,
+        chatType,
+        sender: senderName,
+        messageType: message.type,
+        receivedAt,
+        history,
+      })
+
       const chat = useChatStore()
       const chatSession = useChatSessionStore()
       const sessionId = chatSession.activeSessionId
@@ -616,6 +643,7 @@ export const useWhatsAppStore = defineStore('whatsapp', () => {
         source: 'WhatsApp',
         messageId: `whatsapp:${eventId}`,
         text: reportText,
+        ...(backgroundText.trim() ? { systemPromptSupplement: backgroundText } : {}),
       }, { waitForCompletion: true })
       if (!receipt)
         throw new Error('A conversa ativa do chat da IA não aceitou o aviso do WhatsApp.')
