@@ -2,6 +2,28 @@
 
 Registro das alterações feitas neste fork em relação ao `upstream/main`. A cada mudança relevante, adicione uma entrada no topo com data, objetivo, arquivos principais e forma de reverter.
 
+## 2026-12-28 — WhatsApp em duas etapas: filtro do módulo + resposta pelo modelo normal do chat
+
+### Objetivo
+
+- Usar o modelo do módulo WhatsApp apenas para decidir se a mensagem recebida deve ativar a IA (e produzir um relatório de fundo). Quando ativar, o relatório entra no chat como aviso e a resposta é gerada pelo modelo normal do personagem no chat, mantendo personalidade, histórico, memória, ferramentas e voz.
+
+### Principais alterações
+
+- `packages/stage-ui/src/stores/modules/whatsapp.ts`: `processMessage` agora chama o modelo do WhatsApp em uma etapa separada (`whatsapp.system` + `whatsapp.message`) para avaliar a mensagem; se retornar vazio/`IGNORAR`, o evento fica `ignored` sem tocar no chat; se ativar, monta o relatório com `whatsapp.report` e chama `chat.notifyConversation` sem `systemPromptSupplement` nem `modelOverride`, então o modelo normal do chat responde ao dono.
+- `packages/stage-ui/src/composables/text-generation.ts`: opção `reasoning?: 'disabled' | 'enabled' | 'default'` em `generateText`; o WhatsApp usa `reasoning: 'default'` para respeitar o modo de raciocínio configurado no provedor (modelos locais de raciocínio, como `nemotron-3.5-bolt`, precisam do raciocínio ativo para seguir o filtro).
+- `packages/stage-shared/src/prompts/catalog.ts`: `whatsapp.system` vira o prompt do filtro de ativação; `whatsapp.message` ajustado como entrada do filtro; novo `whatsapp.report` (template do relatório de fundo adicionado ao chat, com variáveis de origem e `{{report}}`).
+- `packages/i18n/src/locales/{pt-BR,en}/settings.yaml`: descrições de prompt e modelo do WhatsApp atualizadas para explicar o filtro e a resposta pelo modelo normal do personagem.
+
+### Validação
+
+- Typecheck de `stage-shared`/`stage-ui`, testes de prompts (5/5) e de `text-generation` (3/3) OK.
+- Simulação no app real com grupo `Teste Filtro`: mensagem sem menção ao dono → `ignored` sem aviso no chat; mensagem mencionando `alex` → relatório de fundo adicionado como aviso e resposta gerada pelo modelo normal da personagem (Megu), dirigida ao dono. Mensagens/eventos de teste removidos.
+
+### Reversão
+
+- `git revert <commit>`; o módulo volta a usar o modelo do WhatsApp para gerar a resposta diretamente no chat.
+
 ## 2026-12-28 — WhatsApp: deixar explícito que a mensagem é externa e a resposta é para o dono
 
 ### Objetivo

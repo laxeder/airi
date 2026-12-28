@@ -1602,11 +1602,11 @@ pages:
       confirm-disconnect: Confirmar desconexão?
       error: 'Falha ao consultar a ponte do WhatsApp: {error}'
       prompt-title: Prompt para a IA
-      prompt-description: Diga o que a IA deve fazer com cada mensagem recebida. Ela interpreta a mensagem e prepara um aviso para você.
+      prompt-description: Diga quando a IA deve ser ativada com as mensagens recebidas. O modelo do WhatsApp avalia cada mensagem e, quando ativar, adiciona um relatório de fundo no chat para o modelo normal responder.
       prompt-placeholder: 'Ex.: me avise quando alguém pedir algo importante ou mencionar meu nome.'
       prompt-missing: Defina um prompt para a IA começar a processar as mensagens.
       model-title: Modelo do WhatsApp
-      model-description: Escolha o provedor e o modelo usados para interpretar as mensagens. Em cada personagem você pode herdar este modelo ou escolher outro.
+      model-description: Escolha o provedor e o modelo usados para decidir se a mensagem ativa a IA. A resposta no chat usa o modelo normal do personagem. Em cada personagem você pode herdar este modelo ou escolher outro.
       no-providers-configured-title: Nenhum provedor configurado
       no-providers-configured-description: Configure um provedor de chat em Provedores para escolher o modelo do WhatsApp.
       chats-title: Chats monitorados

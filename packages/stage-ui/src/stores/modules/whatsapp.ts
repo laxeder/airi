@@ -19,6 +19,7 @@ import { nanoid } from 'nanoid'
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 
+import { useTextGeneration } from '../../composables/text-generation'
 import { useVisionInference } from '../../composables/vision/use-vision-inference'
 import { extractMessageText } from '../../libs/chat-sync'
 import { isIgnoreOutput, normalizeWebhookPayload, truncateText } from '../../libs/whatsapp/payload'
@@ -46,6 +47,7 @@ const DEFAULT_HOST = '127.0.0.1'
 const DEFAULT_PORT = 8788
 const MAX_EVENTS = 100
 const MAX_DEDUPE = 500
+const PROCESS_TIMEOUT_MS = 120_000
 
 let bridge: WhatsAppBridge | undefined
 
@@ -545,12 +547,13 @@ export const useWhatsAppStore = defineStore('whatsapp', () => {
       if (!model.providerId || !model.model)
         throw new Error('Nenhum modelo configurado no módulo WhatsApp (ou no personagem ativo).')
 
+      const chatType = message.isGroup ? 'grupo' : 'individual'
       const systemText = promptOverrides.resolve('whatsapp.system', {
         prompt: prompt.value.trim(),
       })
       const messageText = promptOverrides.resolve('whatsapp.message', {
         chat: chatName,
-        chatType: message.isGroup ? 'grupo' : 'individual',
+        chatType,
         sender: senderName,
         messageType: message.type,
         receivedAt,
@@ -559,18 +562,60 @@ export const useWhatsAppStore = defineStore('whatsapp', () => {
       if (!systemText.trim() || !messageText.trim())
         throw new Error('Os prompts do WhatsApp estão desativados. Restaure os prompts em Configurações → Prompts.')
 
+      // O modelo do módulo primeiro só decide se a mensagem ativa a IA e produz o relatório de fundo.
+      const turns = [
+        { id: `whatsapp-system-${eventId}`, type: 'system' as const, authority: 'system' as const, content: [{ type: 'text' as const, text: systemText }] },
+        { id: `whatsapp-message-${eventId}`, type: 'user' as const, content: [{ type: 'text' as const, text: messageText }] },
+      ]
+      const { generateText } = useTextGeneration()
+      const controller = new AbortController()
+      const timeout = setTimeout(() => controller.abort(new Error('Tempo esgotado ao avaliar a mensagem.')), PROCESS_TIMEOUT_MS)
+      let evaluation = ''
+      try {
+        evaluation = (await generateText({ providerId: model.providerId, model: model.model, maxTokens: 3072, reasoning: 'default' })({ turns }, controller.signal)).trim()
+      }
+      finally {
+        clearTimeout(timeout)
+      }
+
+      const activated = evaluation.length > 0 && !isIgnoreOutput(evaluation)
+      if (!activated) {
+        pushEvent({
+          id: eventId,
+          chatName,
+          isGroup: message.isGroup,
+          senderName,
+          messageType: message.type,
+          receivedAt,
+          processedAt: nowIso(),
+          result: '',
+          status: 'ignored',
+        })
+        return
+      }
+
+      const reportText = promptOverrides.resolve('whatsapp.report', {
+        chat: chatName,
+        chatType,
+        sender: senderName,
+        messageType: message.type,
+        receivedAt,
+        report: evaluation,
+      })
+      if (!reportText.trim())
+        throw new Error('O prompt de relatório do WhatsApp está desativado. Restaure os prompts em Configurações → Prompts.')
+
       const chat = useChatStore()
       const chatSession = useChatSessionStore()
       const sessionId = chatSession.activeSessionId
       if (!sessionId || !await chatSession.loadSession(sessionId))
         throw new Error('Nenhuma conversa ativa no chat da IA para receber a mensagem do WhatsApp.')
 
+      // O relatório entra como aviso e o modelo normal do chat (personagem) gera a resposta ao dono.
       const receipt = await chat.notifyConversation(sessionId, {
         source: 'WhatsApp',
         messageId: `whatsapp:${eventId}`,
-        text: messageText,
-        systemPromptSupplement: systemText,
-        modelOverride: { providerId: model.providerId, model: model.model },
+        text: reportText,
       }, { waitForCompletion: true })
       if (!receipt)
         throw new Error('A conversa ativa do chat da IA não aceitou o aviso do WhatsApp.')

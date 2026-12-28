@@ -28,10 +28,15 @@ export function useTextGeneration() {
     temperature?: number
     /** Output token cap for this task. Omit it to keep the provider default. */
     maxTokens?: number
+    /**
+     * Reasoning choice for this task. Defaults to `disabled`; `default` keeps the provider configuration
+     * (for example a local thinking model that needs its reasoning enabled to follow instructions).
+     */
+    reasoning?: 'disabled' | 'enabled' | 'default'
   }, guard?: TextGenerationRouteGuard): GenerateText {
     return async (conversation, signal, tools) => {
       guard?.contextDispatch.assertCurrent()
-      const provider = await providers.getChatProviderInstance(selection.providerId, { reasoning: 'disabled' })
+      const provider = await providers.getChatProviderInstance(selection.providerId, selection.reasoning === 'default' ? undefined : { reasoning: selection.reasoning ?? 'disabled' })
       const guardedOptions: Pick<StreamOptions, 'providerId' | 'contextDispatch' | 'providerTools' | 'prepareConversation'> | undefined = guard && {
         providerId: selection.providerId,
         contextDispatch: guard.contextDispatch,

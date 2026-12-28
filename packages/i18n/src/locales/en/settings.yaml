@@ -1660,11 +1660,11 @@ pages:
       confirm-disconnect: Confirm disconnect?
       error: 'Failed to query the WhatsApp bridge: {error}'
       prompt-title: Prompt for the AI
-      prompt-description: Tell the AI what to do with each incoming message. It interprets the message and prepares a notice for you.
+      prompt-description: Tell when the AI should be activated by incoming messages. The WhatsApp model evaluates each message and, when it activates, adds a background report to the chat for the normal chat model to answer.
       prompt-placeholder: 'Example: tell me when someone asks something important or mentions my name.'
       prompt-missing: Set a prompt so the AI can start processing messages.
       model-title: WhatsApp model
-      model-description: Choose the provider and model used to interpret messages. In each character you can inherit this model or choose another.
+      model-description: Choose the provider and model used to decide whether the message activates the AI. The chat reply uses the normal character model. In each character you can inherit this model or choose another.
       no-providers-configured-title: No providers configured
       no-providers-configured-description: Configure a chat provider in Providers to choose the WhatsApp model.
       chats-title: Monitored chats
