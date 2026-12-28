@@ -39,6 +39,7 @@ import { onMounted, onUnmounted, watch } from 'vue'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 import { toast, Toaster } from 'vue-sonner'
 
+import WebPanelWatcher from './components/fullscreen/web-panel-watcher.vue'
 import ResizeHandler from './components/ResizeHandler.vue'
 import SettingsWindowFrame from './components/Window/settings-window-frame.vue'
 
@@ -474,6 +475,7 @@ onUnmounted(() => {
   <SettingsWindowFrame :enabled="!windowContext.fullscreenHost">
     <RouterView />
   </SettingsWindowFrame>
+  <WebPanelWatcher v-if="windowContext.fullscreenHost" />
 </template>
 
 <style>

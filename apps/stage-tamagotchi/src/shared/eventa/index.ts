@@ -56,7 +56,7 @@ export const electronAnnouncementsSelect = defineEventa<{ announcementId: string
  * - `settings`: the settings pages.
  * - `chat`: the chat, in the `fullscreen` chat mode.
  */
-export type FullscreenSurfaceId = 'settings' | 'chat'
+export type FullscreenSurfaceId = 'settings' | 'chat' | 'web'
 /** The surface that the fullscreen mode shows when a request names none. */
 export const defaultFullscreenSurface: FullscreenSurfaceId = 'settings'
 

@@ -6,6 +6,8 @@ import type { FullscreenHost } from '../../window-context'
 
 import { defineAsyncComponent } from 'vue'
 
+import { hasWebPanel, webPanelLabel } from './web-panel-config'
+
 /** The settings home. A settings page that opens from outside settings keeps it under itself in the history. */
 const SETTINGS_HOME = '/settings'
 
@@ -53,6 +55,15 @@ export const fullscreenSurfaces: Record<FullscreenSurfaceId, FullscreenSurface> 
     icon: 'i-mingcute:chat-2-line',
     label: t => t('tamagotchi.stage.fullscreen-island.chat'),
     panel: defineAsyncComponent(() => import('./chat-panel.vue')),
+  },
+  web: {
+    icon: 'i-mingcute:terminal-line',
+    label: t => webPanelLabel || t('tamagotchi.stage.fullscreen-island.web'),
+    panel: defineAsyncComponent(() => import('./web-panel.vue')),
+    async prepare() {
+      if (!hasWebPanel())
+        throw new Error('O painel web não está configurado (VITE_AIRI_WEB_PANEL_URL).')
+    },
   },
 }
 

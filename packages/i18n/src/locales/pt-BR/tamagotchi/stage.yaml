@@ -16,6 +16,7 @@ docs:
 fullscreen-island:
   settings: Configurações
   chat: Chat
+  web: Painel Web
   switch-to-dark-mode: Alternar para o modo escuro
   switch-to-system-mode: Seguir o tema do sistema
   switch-to-light-mode: Alternar para o modo claro

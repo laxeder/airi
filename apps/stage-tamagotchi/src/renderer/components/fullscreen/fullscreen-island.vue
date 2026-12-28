@@ -8,6 +8,7 @@ import { useI18n } from 'vue-i18n'
 
 import { useFullscreenStore } from '../../stores/fullscreen'
 import { fullscreenSurfaces } from './surfaces'
+import { hasWebPanel } from './web-panel-config'
 
 // The island of the fullscreen mode: a button for each registered surface and the theme switch. The way out of the
 // mode is an island of its own below it, like the feed settings beside the floating chat dock. Only the icon of the
@@ -16,7 +17,7 @@ const { t } = useI18n()
 const fullscreen = useFullscreenStore()
 const { surface } = storeToRefs(fullscreen)
 
-const surfaces = Object.entries(fullscreenSurfaces).map(([id, definition]) => ({ id: id as FullscreenSurfaceId, ...definition }))
+const surfaces = Object.entries(fullscreenSurfaces).filter(([id]) => id !== 'web' || hasWebPanel()).map(([id, definition]) => ({ id: id as FullscreenSurfaceId, ...definition }))
 
 function show(id: FullscreenSurfaceId) {
   void fullscreen.open(id).catch(error => console.error('[Fullscreen island] Failed to show the surface:', error))

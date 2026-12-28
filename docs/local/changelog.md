@@ -2,6 +2,27 @@
 
 Registro das alterações feitas neste fork em relação ao `upstream/main`. A cada mudança relevante, adicione uma entrada no topo com data, objetivo, arquivos principais e forma de reverter.
 
+## 2026-12-28 — Painel Web genérico na ilha de tela cheia
+
+### Objetivo
+
+- Permitir abrir uma URL local configurada (por variável de ambiente) como um terceiro painel na ilha flutuante do modo tela cheia, ao lado de Configurações e Chat, com abertura automática quando o serviço local informa uma sessão ativa em `/healthz`.
+
+### Principais alterações
+
+- `FullscreenSurfaceId` ganhou `'web'` (`apps/stage-tamagotchi/src/shared/eventa/index.ts`); `fullscreenSurfaces.web` em `apps/stage-tamagotchi/src/renderer/components/fullscreen/surfaces.ts` (ícone de terminal, painel assíncrono e `prepare` que exige URL configurada); o botão só aparece na ilha quando `VITE_AIRI_WEB_PANEL_URL` está definida.
+- Novos `web-panel-config.ts`, `web-panel.vue` (iframe em tela cheia do painel, com sandbox e permissões de clipboard) e `web-panel-watcher.vue` (consulta `healthz` do serviço a cada 1 s e abre o painel quando `activeSessionId` muda para um id ativo; não reabre se o usuário fechar enquanto a mesma sessão continua ativa). Configurável por `VITE_AIRI_WEB_PANEL_URL`, `VITE_AIRI_WEB_PANEL_LABEL` e `VITE_AIRI_WEB_PANEL_AUTO_OPEN=0` para desligar a abertura automática.
+- `apps/stage-tamagotchi/src/renderer/App.vue` monta o watcher apenas em janelas que hospedam o modo tela cheia; i18n pt-BR/en recebeu `fullscreen-island.web`.
+- A URL/label reais ficam fora do repositório, exportadas pelo launcher local.
+
+### Validação
+
+- Typecheck de `stage-tamagotchi`; o watcher e o painel são genéricos e não referenciam serviços ou protocolos específicos no código do repositório.
+
+### Reversão
+
+- `git revert <commit>`; remover as variáveis `VITE_AIRI_WEB_PANEL_*` do launcher também oculta o botão e desliga a abertura automática.
+
 ## 2026-12-28 — Timeout configurável por servidor MCP
 
 ### Objetivo
